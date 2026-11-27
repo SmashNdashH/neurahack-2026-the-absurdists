@@ -7,12 +7,6 @@
 # Local working notes and handoffs
 **/HANDOFF*.md
 
-# Raw competition datasets and large prediction CSVs
-preliminary/nsucec-neurahack-2026-preliminary/
-preliminary/submissions/
-**/test.csv
-**/sample_submission.csv
-
 # Python and Jupyter artifacts
 __pycache__/
 *.py[cod]
