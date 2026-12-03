@@ -4,9 +4,11 @@
 *.token
 *.key
 
-# Local working notes, handoffs, and results sheets
+# Local working notes, handoffs, emails, and results sheets
 **/HANDOFF*.md
 *Top_35_Teams_Preliminary_Results*.pdf
+*.eml
+Hackathon_Winners_Context.md
 
 # Python and Jupyter artifacts
 __pycache__/
