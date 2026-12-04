@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NRW Command Platform - System Architecture</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #F3F6F5;
+      --color-paper-2: #E6ECEB;
+      --color-ink:     #0C1B24;
+      --color-muted:   #3D525E;
+      --color-soft:    #475D6B;
+      --color-accent:  #0B6E75;
+      --color-link:    #1D4ED8;
+      --font-sans:     'IBM Plex Sans', 'Geist', system-ui, -apple-system, sans-serif;
+      --font-serif:    'Georgia', 'Instrument Serif', serif;
+      --font-mono:     'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .frame { max-width: 1120px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.2vw + 0.7rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.25rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.9fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .sum-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(12, 27, 36, 0.14);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+    .sum-card h2 {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-accent);
+      margin-bottom: 6px;
+    }
+    .sum-card p {
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: var(--color-muted);
+    }
+
+    @media (max-width: 780px) {
+      .cards { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Dhaka Utility NRW Decision Intelligence</p>
+    <h1>Water Loss &amp; Leak Prioritization Command Platform</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="nrw-arch-title nrw-arch-desc">
+        <title id="nrw-arch-title">NRW Command Platform Architecture</title>
+        <desc id="nrw-arch-desc">End-to-end CPU-only pipeline from schema-validated ingest through four intelligence roles, conflict-aware fusion policy, MILP crew optimization, and the human-in-the-loop operator workbench.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3D525E"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0B6E75"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1D4ED8"/></marker>
+        </defs>
+
+        <!-- Paper background -->
+        <rect width="100%" height="100%" fill="#F3F6F5"/>
+
+        <!-- ZONES (drawn first) -->
+        <!-- Zone 1: Ingest & Store -->
+        <rect x="20" y="44" width="184" height="412" rx="8" fill="rgba(12,27,36,0.02)" stroke="rgba(12,27,36,0.12)" stroke-width="0.8"/>
+        <rect x="32" y="48" width="112" height="12" rx="2" fill="#F3F6F5"/>
+        <text x="88" y="57" fill="#475D6B" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">INGEST &amp; STORE</text>
+
+        <!-- Zone 2: 4 CPU Intelligence Roles -->
+        <rect x="264" y="44" width="228" height="412" rx="8" fill="rgba(12,27,36,0.02)" stroke="rgba(12,27,36,0.12)" stroke-width="0.8"/>
+        <rect x="276" y="48" width="144" height="12" rx="2" fill="#F3F6F5"/>
+        <text x="348" y="57" fill="#475D6B" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">4 CPU INTELLIGENCE</text>
+
+        <!-- Zone 3: Decision & Operations -->
+        <rect x="548" y="44" width="388" height="412" rx="8" fill="rgba(12,27,36,0.02)" stroke="rgba(12,27,36,0.12)" stroke-width="0.8"/>
+        <rect x="560" y="48" width="144" height="12" rx="2" fill="#F3F6F5"/>
+        <text x="632" y="57" fill="#475D6B" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">DECISION &amp; OPS</text>
+
+        <!-- ARROWS (drawn before boxes, strictly orthogonal, zero overlaps) -->
+        <!-- 1. Data Pack -> SQLite WAL (vertical straight) -->
+        <line x1="112" y1="184" x2="112" y2="284" stroke="#3D525E" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="120" y="226" width="60" height="16" rx="2" fill="#F3F6F5"/>
+        <text x="150" y="237" fill="#3D525E" font-size="8" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">VALIDATE</text>
+
+        <!-- 2-5. SQLite WAL right edge (x=192, y=288..364 -> ports 304,320,336,352) -> 4 Roles left edge (x=272) -->
+        <path d="M 192,304 H 208 Q 216,304 216,296 V 124 Q 216,116 224,116 H 272" fill="none" stroke="#3D525E" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 192,320 H 220 Q 228,320 228,312 V 220 Q 228,212 236,212 H 272" fill="none" stroke="#3D525E" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 192,336 H 232 Q 240,336 240,328 V 316 Q 240,308 248,308 H 272" fill="none" stroke="#3D525E" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 192,352 H 244 Q 252,352 252,360 V 396 Q 252,404 260,404 H 272" fill="none" stroke="#3D525E" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- 6-9. 4 Roles right edge (x=480) -> Fusion Policy Gate left edge (x=564, y=140..224 -> ports 156,172,188,204) -->
+        <path d="M 480,116 H 532 Q 540,116 540,124 V 148 Q 540,156 548,156 H 564" fill="none" stroke="#0B6E75" stroke-width="1.3" marker-end="url(#arrow-accent)"/>
+        <path d="M 480,212 H 496 Q 504,212 504,204 V 180 Q 504,172 512,172 H 564" fill="none" stroke="#0B6E75" stroke-width="1.3" marker-end="url(#arrow-accent)"/>
+        <path d="M 480,308 H 508 Q 516,308 516,300 V 196 Q 516,188 524,188 H 564" fill="none" stroke="#0B6E75" stroke-width="1.3" marker-end="url(#arrow-accent)"/>
+        <path d="M 480,404 H 520 Q 528,404 528,396 V 212 Q 528,204 536,204 H 564" fill="none" stroke="#0B6E75" stroke-width="1.3" marker-end="url(#arrow-accent)"/>
+
+        <!-- 10. Fusion Policy Gate bottom (x=652, y=224) -> MILP Crew Optimizer top (x=652, y=296) -->
+        <line x1="652" y1="224" x2="652" y2="296" stroke="#0B6E75" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <rect x="660" y="252" width="76" height="16" rx="2" fill="#F3F6F5"/>
+        <text x="698" y="263" fill="#0B6E75" font-size="8" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">RANKED DMAS</text>
+
+        <!-- 11. Fusion Policy Gate right (x=740, y=180) -> Operator Workbench top (x=848, y=216) -->
+        <path d="M 740,180 H 840 Q 848,180 848,188 V 216" fill="none" stroke="#1D4ED8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="760" y="156" width="68" height="16" rx="2" fill="#F3F6F5"/>
+        <text x="794" y="167" fill="#1D4ED8" font-size="8" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">QUEUE API</text>
+
+        <!-- 12. MILP Crew Optimizer right (x=740, y=340) -> Operator Workbench bottom (x=848, y=304) -->
+        <path d="M 740,340 H 840 Q 848,340 848,332 V 304" fill="none" stroke="#1D4ED8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="760" y="348" width="68" height="16" rx="2" fill="#F3F6F5"/>
+        <text x="794" y="359" fill="#1D4ED8" font-size="8" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CREW PLAN</text>
+
+        <!-- NODES (drawn after arrows, all coordinates on 4px grid) -->
+        <!-- Node 1: Data Pack & Live Feeds -->
+        <rect x="32" y="108" width="160" height="76" rx="6" fill="#F3F6F5"/>
+        <rect x="32" y="108" width="160" height="76" rx="6" fill="#FFFFFF" stroke="#0C1B24" stroke-width="1.2"/>
+        <rect x="44" y="116" width="44" height="14" rx="2" fill="#E6ECEB"/>
+        <text x="66" y="126" fill="#3D525E" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">INPUT</text>
+        <text x="44" y="150" fill="#0C1B24" font-size="12" font-weight="600" font-family="'IBM Plex Sans', 'Geist', system-ui, sans-serif">Data Pack &amp; Feeds</text>
+        <text x="44" y="168" fill="#475D6B" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">8 CSVs + GeoJSON + API</text>
+
+        <!-- Node 2: Schema Guard & SQLite WAL -->
+        <rect x="32" y="288" width="160" height="76" rx="6" fill="#F3F6F5"/>
+        <rect x="32" y="288" width="160" height="76" rx="6" fill="#FFFFFF" stroke="#0C1B24" stroke-width="1.2"/>
+        <rect x="44" y="296" width="44" height="14" rx="2" fill="#E6ECEB"/>
+        <text x="66" y="306" fill="#3D525E" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">STORE</text>
+        <text x="44" y="330" fill="#0C1B24" font-size="12" font-weight="600" font-family="'IBM Plex Sans', 'Geist', system-ui, sans-serif">Guard &amp; SQLite WAL</text>
+        <text x="44" y="348" fill="#475D6B" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">jsonschema + PII redact</text>
+
+        <!-- Node 3: Role 1 Temporal NRW -->
+        <rect x="272" y="80" width="208" height="72" rx="6" fill="#F3F6F5"/>
+        <rect x="272" y="80" width="208" height="72" rx="6" fill="#FFFFFF" stroke="#3D525E" stroke-width="1.1"/>
+        <rect x="284" y="88" width="48" height="14" rx="2" fill="#E6ECEB"/>
+        <text x="308" y="98" fill="#3D525E" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">ROLE 1</text>
+        <text x="284" y="120" fill="#0C1B24" font-size="12" font-weight="600" font-family="'IBM Plex Sans', 'Geist', system-ui, sans-serif">Temporal NRW Drift</text>
+        <text x="284" y="138" fill="#475D6B" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">STL + Page-Hinkley + IForest</text>
+
+        <!-- Node 4: Role 2 Hydraulic Stress -->
+        <rect x="272" y="176" width="208" height="72" rx="6" fill="#F3F6F5"/>
+        <rect x="272" y="176" width="208" height="72" rx="6" fill="#FFFFFF" stroke="#3D525E" stroke-width="1.1"/>
+        <rect x="284" y="184" width="48" height="14" rx="2" fill="#E6ECEB"/>
+        <text x="308" y="194" fill="#3D525E" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">ROLE 2</text>
+        <text x="284" y="216" fill="#0C1B24" font-size="12" font-weight="600" font-family="'IBM Plex Sans', 'Geist', system-ui, sans-serif">Hydraulic &amp; SLA Stress</text>
+        <text x="284" y="234" fill="#475D6B" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">Huber kPa + Freshness + WO</text>
+
+        <!-- Node 5: Role 3 Citizen NLP -->
+        <rect x="272" y="272" width="208" height="72" rx="6" fill="#F3F6F5"/>
+        <rect x="272" y="272" width="208" height="72" rx="6" fill="#FFFFFF" stroke="#3D525E" stroke-width="1.1"/>
+        <rect x="284" y="280" width="48" height="14" rx="2" fill="#E6ECEB"/>
+        <text x="308" y="290" fill="#3D525E" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">ROLE 3</text>
+        <text x="284" y="312" fill="#0C1B24" font-size="12" font-weight="600" font-family="'IBM Plex Sans', 'Geist', system-ui, sans-serif">Citizen Report NLP</text>
+        <text x="284" y="330" fill="#475D6B" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">BN/EN TF-IDF + LR + Graph</text>
+
+        <!-- Node 6: Role 4 Impact Ranker -->
+        <rect x="272" y="368" width="208" height="72" rx="6" fill="#F3F6F5"/>
+        <rect x="272" y="368" width="208" height="72" rx="6" fill="#FFFFFF" stroke="#3D525E" stroke-width="1.1"/>
+        <rect x="284" y="376" width="48" height="14" rx="2" fill="#E6ECEB"/>
+        <text x="308" y="386" fill="#3D525E" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">ROLE 4</text>
+        <text x="284" y="408" fill="#0C1B24" font-size="12" font-weight="600" font-family="'IBM Plex Sans', 'Geist', system-ui, sans-serif">Impact &amp; Site Ranker</text>
+        <text x="284" y="426" fill="#475D6B" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">Ridge Weights + Hospitals</text>
+
+        <!-- Node 7: Fusion Policy Gate (FOCAL ACCENT #1) -->
+        <rect x="564" y="140" width="176" height="84" rx="6" fill="#F3F6F5"/>
+        <rect x="564" y="140" width="176" height="84" rx="6" fill="rgba(11,110,117,0.08)" stroke="#0B6E75" stroke-width="1.6"/>
+        <rect x="576" y="148" width="52" height="14" rx="2" fill="#0B6E75"/>
+        <text x="602" y="158" fill="#FFFFFF" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">FUSION</text>
+        <text x="576" y="182" fill="#0C1B24" font-size="12" font-weight="600" font-family="'IBM Plex Sans', 'Geist', system-ui, sans-serif">Fusion Policy Gate</text>
+        <text x="576" y="200" fill="#3D525E" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">Conflicts + Degraded Mode</text>
+        <text x="576" y="214" fill="#3D525E" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">Confidence + Ablation</text>
+
+        <!-- Node 8: MILP Crew Optimizer (FOCAL ACCENT #2) -->
+        <rect x="564" y="296" width="176" height="84" rx="6" fill="#F3F6F5"/>
+        <rect x="564" y="296" width="176" height="84" rx="6" fill="rgba(11,110,117,0.08)" stroke="#0B6E75" stroke-width="1.6"/>
+        <rect x="576" y="304" width="60" height="14" rx="2" fill="#0B6E75"/>
+        <text x="606" y="314" fill="#FFFFFF" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">OPTIMIZE</text>
+        <text x="576" y="338" fill="#0C1B24" font-size="12" font-weight="600" font-family="'IBM Plex Sans', 'Geist', system-ui, sans-serif">MILP Crew Optimizer</text>
+        <text x="576" y="356" fill="#3D525E" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">scipy HiGHS + Haversine</text>
+        <text x="576" y="370" fill="#3D525E" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">Shift Cap + Safe Hold</text>
+
+        <!-- Node 9: Operator Workbench & Telemetry -->
+        <rect x="772" y="216" width="152" height="88" rx="6" fill="#F3F6F5"/>
+        <rect x="772" y="216" width="152" height="88" rx="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <rect x="784" y="224" width="60" height="14" rx="2" fill="#E6ECEB"/>
+        <text x="814" y="234" fill="#1D4ED8" font-size="7" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">OPERATOR</text>
+        <text x="784" y="258" fill="#0C1B24" font-size="12" font-weight="600" font-family="'IBM Plex Sans', 'Geist', system-ui, sans-serif">Workbench &amp; Ops</text>
+        <text x="784" y="276" fill="#475D6B" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">React + BN/EN Alerts</text>
+        <text x="784" y="290" fill="#475D6B" font-size="9" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">Audit + /metrics</text>
+
+        <!-- Bottom Legend Strip -->
+        <line x1="24" y1="484" x2="936" y2="484" stroke="rgba(12,27,36,0.12)" stroke-width="1"/>
+        <rect x="24" y="498" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#0C1B24" stroke-width="1.2"/>
+        <text x="44" y="508" fill="#3D525E" font-size="8" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">INGEST &amp; ROLES</text>
+
+        <rect x="164" y="498" width="12" height="12" rx="2" fill="rgba(11,110,117,0.08)" stroke="#0B6E75" stroke-width="1.5"/>
+        <text x="184" y="508" fill="#0B6E75" font-size="8" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">DECISION &amp; MILP CORE</text>
+
+        <rect x="336" y="498" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <text x="356" y="508" fill="#1D4ED8" font-size="8" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">HUMAN WORKBENCH &amp; API</text>
+
+        <line x1="516" y1="504" x2="544" y2="504" stroke="#0B6E75" stroke-width="1.3" marker-end="url(#arrow-accent)"/>
+        <text x="552" y="508" fill="#3D525E" font-size="8" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">FUSED DECISION FLOW</text>
+
+        <line x1="704" y1="504" x2="732" y2="504" stroke="#1D4ED8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="740" y="508" fill="#3D525E" font-size="8" font-family="'IBM Plex Mono', 'Geist Mono', ui-monospace, monospace">API &amp; HUMAN APPROVAL</text>
+      </svg>
+    </div>
+
+    <div class="cards">
+      <div class="sum-card">
+        <h2>Zero-Leakage Multi-Role ML</h2>
+        <p>Four independent CPU intelligence roles run in under 30 ms total and never read dataset ground-truth labels during inference. Live leave-one-role-out ablation verifies that every role shifts DMA rankings.</p>
+      </div>
+      <div class="sum-card">
+        <h2>Conflict &amp; Degraded Policy</h2>
+        <p>Billing artifacts and social report bursts against flat SCADA are separated from verified night-flow leaks. Stale or offline sensors trigger per-DMA degraded mode while retaining original observation timestamps.</p>
+      </div>
+      <div class="sum-card">
+        <h2>Human-Owned Safe Ops</h2>
+        <p>HiGHS MILP allocates available shift crews by priority, NRW relief, and Haversine distance, never auto-dispatching crews or mutating valves and billing systems without operator sign-off.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

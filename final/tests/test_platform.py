@@ -270,6 +270,75 @@ class TestNRWCommandPlatform(unittest.TestCase):
         self.assertIn("REDACTED_PHONE", redact_pii("Call 01712345678 immediately"))
         self.assertIn("REDACTED_EMAIL", redact_pii("Contact user@example.com"))
 
+    def test_12_milp_crew_optimization_and_role_ablation_proof(self):
+        self.client.post("/api/scenarios/reset")
+        q = self.client.get("/api/queue").json()
+        opt = q["crew_summary"]["optimization"]
+        self.assertEqual(opt["solver"], "scipy.optimize.milp (HiGHS)")
+        self.assertEqual(opt["status"], "OPTIMAL")
+        self.assertEqual(opt["available_crew_capacity"], 2)
+        self.assertEqual(opt["assigned_slots"], 2)
+        self.assertGreaterEqual(opt["total_expected_nrw_relief_kl_day"], 50.0)
+
+        # Verify Role 1 Page-Hinkley + Bootstrap CI, Role 2 Huber residual, Role 3 ML NLP, Role 4 Ridge attributions
+        top = q["items"][0]
+        self.assertEqual(top["role_scores"]["temporal_nrw"]["signals"]["ci_method"], "empirical_bootstrap_90pct_B200")
+        self.assertIn("page_hinkley_stat", top["role_scores"]["temporal_nrw"]["signals"])
+        self.assertIn("expected_pressure_kpa", top["role_scores"]["hydraulic_stress"]["signals"])
+        self.assertIn("ridge_feature_weights", top["role_scores"]["impact_ranker"]["signals"])
+
+        val_res = self.client.get("/api/intelligence/validation")
+        self.assertEqual(val_res.status_code, 200)
+        val = val_res.json()
+        self.assertEqual(len(val["model_registry"]), 4)
+        self.assertTrue(val["role_ablation_proof"]["all_roles_meaningful"])
+        self.assertEqual(len(val["role_ablation_proof"]["roles"]), 4)
+        self.assertTrue(val["offline_evaluation"]["all_holdout_passed"])
+        self.assertGreaterEqual(val["offline_evaluation"]["accuracy"], 0.90)
+        self.assertGreaterEqual(val["offline_evaluation"]["macro_f1"], 0.85)
+
+    def test_13_live_banglish_and_ambiguous_mirpur_ingest(self):
+        self.client.post("/api/scenarios/reset")
+        payload = {
+            "record_type": "citizen_report",
+            "records": [
+                {
+                    "report_id": "CR-LIVE-BN1",
+                    "ts": "2025-12-01T19:05:00Z",
+                    "channel": "call_center",
+                    "text": "Beribadh lane e pani kom, call 01799112233",
+                    "language": "mixed",
+                    "landmark": "Beribadh",
+                },
+                {
+                    "report_id": "CR-LIVE-AMB",
+                    "ts": "2025-12-01T19:06:00Z",
+                    "channel": "social",
+                    "text": "No water since afternoon near Mirpur area",
+                    "language": "en",
+                    "landmark": "Mirpur",
+                },
+            ],
+        }
+        r = self.client.post("/api/ingest/records", json=payload)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["accepted"], 2)
+
+        q = self.client.get("/api/queue").json()
+        unresolved_ids = {u["report_id"] for u in q["unresolved_reports"]}
+        self.assertIn("CR-LIVE-AMB", unresolved_ids)
+
+        gul = next(it for it in q["items"] if it["dma_id"] == "DMA-GUL-014")
+        gul_reps = gul["role_scores"]["citizen_nlp"]["signals"]["reports"]
+        live_rep = next((rep for rep in gul_reps if rep["report_id"] == "CR-LIVE-BN1"), None)
+        self.assertIsNotNone(live_rep)
+        self.assertEqual(live_rep["detected_language"], "banglish")
+        self.assertGreaterEqual(live_rep["intent_confidence"], 0.5)
+        self.assertNotIn("01799112233", live_rep["text"])
+
+        # Restore clean baseline
+        self.client.post("/api/scenarios/reset")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

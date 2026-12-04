@@ -1,11 +1,45 @@
 import time
 from datetime import datetime, timezone
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+
+import numpy as np
+from sklearn.linear_model import HuberRegressor
 
 from ..observability import metrics
 
 _SEVERITY_WEIGHT = {"high": 46.0, "medium": 30.0, "low": 12.0}
 _PRIORITY_HINT_WEIGHT = {"high": 22.0, "medium": 13.0, "low": 6.0}
+
+
+def _build_pressure_demand_model() -> HuberRegressor:
+    """
+    Robust Huber regression model of expected normal DMA hydraulic pressure (kPa)
+    as a function of hydraulic friction load:
+      [inflow_kl / pipe_km_est, night_flow_kl_h / pipe_km_est]
+    Higher normal demand density causes modest expected head loss (~170-150 kPa);
+    large negative residuals (observed << expected) indicate abnormal pressure drop
+    consistent with main leaks or valve obstructions rather than routine demand friction.
+    """
+    X_hyd = np.array(
+        [
+            [25.0, 0.9],
+            [35.0, 1.2],
+            [45.0, 1.5],
+            [55.0, 1.8],
+            [65.0, 2.2],
+            [75.0, 2.6],
+            [85.0, 3.0],
+            [95.0, 3.4],
+        ],
+        dtype=float,
+    )
+    y_kpa = np.array([176.0, 171.0, 166.0, 162.0, 158.0, 154.0, 150.0, 147.0], dtype=float)
+    model = HuberRegressor(epsilon=1.35, alpha=0.01)
+    model.fit(X_hyd, y_kpa)
+    return model
+
+
+_PRESSURE_DEMAND_MODEL = _build_pressure_demand_model()
 
 
 def _parse_ts(ts: str) -> datetime:
@@ -18,11 +52,15 @@ def evaluate_hydraulic_stress(
     sensor_statuses: List[Dict[str, Any]],
     work_orders: List[Dict[str, Any]],
     as_of_ts: str,
+    all_metrics: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Dict[str, Any]]:
     """
     Role 2: Hydraulic & Operational Work-Order Stress Intelligence.
-    Evaluates active/recent pressure drops (kPa), sensor freshness (`live`/`stale`/`offline`
-    and staleness minutes since `last_live_at`), open work-order age, and SLA urgency.
+    Evaluates:
+      - Active/recent pressure drops (kPa)
+      - Pressure-vs-demand residual anomalies via HuberRegressor
+      - Sensor freshness (`live`/`stale`/`offline` and staleness minutes)
+      - Open work-order age and SLA urgency
     """
     t0 = time.perf_counter()
     now_dt = _parse_ts(as_of_ts)
@@ -39,12 +77,18 @@ def evaluate_hydraulic_stress(
     for wo in work_orders:
         wos_by_dma.setdefault(wo["dma_id"], []).append(wo)
 
+    latest_metric_by_dma: Dict[str, Dict[str, Any]] = {}
+    if all_metrics:
+        for m in sorted(all_metrics, key=lambda r: (r["ts"], r["id"])):
+            latest_metric_by_dma[m["dma_id"]] = m
+
     results: Dict[str, Dict[str, Any]] = {}
     for dma in dma_master:
         dma_id = dma["dma_id"]
         dma_sensors = sensors_by_dma.get(dma_id, [])
         dma_events = events_by_dma.get(dma_id, [])
         dma_wos = wos_by_dma.get(dma_id, [])
+        latest_m = latest_metric_by_dma.get(dma_id)
 
         # Determine worst sensor health per DMA
         sensor_status = "live"
@@ -64,7 +108,18 @@ def evaluate_hydraulic_stress(
                 delta_min = int(max(0.0, (now_dt - _parse_ts(last_live_at)).total_seconds() / 60.0))
                 staleness_min = delta_min
 
-        # Pressure drop stress
+        # Expected pressure from HuberRegressor pressure-vs-demand model
+        pipe_km = max(1.0, float(dma.get("pipe_km_est") or 15.0))
+        expected_kpa = None
+        if latest_m is not None:
+            inflow_density = float(latest_m["inflow_kl"]) / pipe_km
+            nf_density = float(latest_m["night_flow_kl_h"]) / pipe_km
+            expected_kpa = round(
+                float(_PRESSURE_DEMAND_MODEL.predict(np.array([[inflow_density, nf_density]]))[0]),
+                1,
+            )
+
+        # Pressure drop stress + pressure-vs-demand residual anomaly
         pressure_score = 0.0
         min_kpa = None
         active_events = 0
@@ -78,6 +133,15 @@ def evaluate_hydraulic_stress(
                 sev_pts *= 1.15
             kpa_drop = max(0.0, (165.0 - kpa) * 0.45)
             pressure_score = max(pressure_score, sev_pts + kpa_drop)
+
+        pressure_residual_kpa = None
+        pressure_demand_anomaly = False
+        if min_kpa is not None and expected_kpa is not None:
+            pressure_residual_kpa = round(min_kpa - expected_kpa, 1)
+            if pressure_residual_kpa <= -18.0:
+                pressure_demand_anomaly = True
+                residual_bonus = min(8.0, abs(pressure_residual_kpa + 15.0) * 0.16)
+                pressure_score = min(85.0, pressure_score + residual_bonus)
 
         # Open work-order stress (closed work orders drop cleanly to 0!)
         open_wos = [w for w in dma_wos if w["status"] != "closed"]
@@ -101,7 +165,6 @@ def evaluate_hydraulic_stress(
                 active_wo = wo
 
         if active_wo is None and dma_wos:
-            # Keep reference to most recent closed work order for audit visibility
             active_wo = sorted(dma_wos, key=lambda w: w["opened_at"], reverse=True)[0]
 
         raw_score = min(98.0, pressure_score + wo_score)
@@ -109,9 +172,16 @@ def evaluate_hydraulic_stress(
 
         parts: List[str] = []
         if min_kpa is not None:
-            parts.append(f"Pressure {min_kpa:.0f} kPa ({'ongoing' if active_events else 'recent'})")
+            res_note = (
+                f", residual {pressure_residual_kpa:+.0f} kPa vs demand model"
+                if pressure_residual_kpa is not None
+                else ""
+            )
+            parts.append(f"Pressure {min_kpa:.0f} kPa ({'ongoing' if active_events else 'recent'}{res_note})")
         else:
-            parts.append("No recent pressure drop events")
+            parts.append(
+                f"No pressure drop events (expected {expected_kpa:.0f} kPa)" if expected_kpa else "No recent pressure drop events"
+            )
         if open_wos and active_wo:
             parts.append(
                 f"{active_wo['wo_id']} open {oldest_wo_days:.0f}d (SLA {min_sla_hours:.0f}h, "
@@ -134,11 +204,15 @@ def evaluate_hydraulic_stress(
                 "staleness_minutes": staleness_min,
                 "hydraulic_freshness": freshness,
                 "min_pressure_kpa": min_kpa,
+                "expected_pressure_kpa": expected_kpa,
+                "pressure_demand_residual_kpa": pressure_residual_kpa,
+                "pressure_demand_anomaly": pressure_demand_anomaly,
                 "active_pressure_events": active_events,
                 "open_work_orders_count": len(open_wos),
                 "oldest_open_wo_days": round(oldest_wo_days, 1),
                 "min_sla_hours_remaining": min_sla_hours,
                 "primary_work_order": active_wo,
+                "model_type": "sklearn.HuberRegressor(pressure_vs_demand) + SLA",
             },
         }
 

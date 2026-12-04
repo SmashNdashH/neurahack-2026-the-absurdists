@@ -37,7 +37,12 @@ _QUEUE_CACHE_LOCK = threading.Lock()
 _QUEUE_CACHE: Dict[Tuple[Any, ...], Dict[str, Any]] = {}
 
 
-def compute_fused_queue(db_path: Path = DB_PATH, force_fresh: bool = False) -> Dict[str, Any]:
+def compute_fused_queue(
+    db_path: Path = DB_PATH,
+    force_fresh: bool = False,
+    override_disabled_roles: Optional[set] = None,
+    record_metrics: bool = True,
+) -> Dict[str, Any]:
     """
     Dedicated Fusion Policy Layer:
       1. Runs all 4 enabled intelligence roles (handling disabled roles gracefully).
@@ -49,10 +54,11 @@ def compute_fused_queue(db_path: Path = DB_PATH, force_fresh: bool = False) -> D
       5. Uses mutation-versioned caching (invalidated on every ingest, replay, case edit,
          or resilience fault change) with `force_fresh=True` bypass for cold recompute benchmarks.
     """
+    is_shadow = override_disabled_roles is not None
     faults = resilience.get_state()
 
     # Degraded DB read-only snapshot mode (Section 10)
-    if faults["db_read_only_snapshot"]:
+    if faults["db_read_only_snapshot"] and not is_shadow:
         snap = resilience.get_snapshot()
         if snap is not None:
             snap["degraded_db_snapshot"] = True
@@ -64,7 +70,7 @@ def compute_fused_queue(db_path: Path = DB_PATH, force_fresh: bool = False) -> D
             return snap
 
     cache_k = (str(db_path), get_state_version(), resilience.cache_key())
-    if not force_fresh:
+    if not force_fresh and not is_shadow:
         with _QUEUE_CACHE_LOCK:
             cached = _QUEUE_CACHE.get(cache_k)
             if cached is not None:
@@ -84,8 +90,8 @@ def compute_fused_queue(db_path: Path = DB_PATH, force_fresh: bool = False) -> D
     active_scenarios = get_active_scenarios(db_path=db_path)
     as_of_ts = get_state("as_of_ts", DEFAULT_AS_OF_TS, db_path=db_path)
 
-    disabled_roles = set(faults["disabled_roles"])
-    use_fallback = bool(faults["model_service_down"])
+    disabled_roles = set(override_disabled_roles) if is_shadow else set(faults["disabled_roles"])
+    use_fallback = False if is_shadow else bool(faults["model_service_down"])
 
     # Execute intelligence roles unless simulated down
     if use_fallback:
@@ -100,7 +106,9 @@ def compute_fused_queue(db_path: Path = DB_PATH, force_fresh: bool = False) -> D
             else {}
         )
         hydraulic_out = (
-            evaluate_hydraulic_stress(dma_master, pressure_events, sensor_statuses, work_orders, as_of_ts)
+            evaluate_hydraulic_stress(
+                dma_master, pressure_events, sensor_statuses, work_orders, as_of_ts, all_metrics=all_metrics
+            )
             if "hydraulic_stress" not in disabled_roles
             else {}
         )
@@ -402,8 +410,8 @@ def compute_fused_queue(db_path: Path = DB_PATH, force_fresh: bool = False) -> D
     for idx, item in enumerate(items, start=1):
         item["rank"] = idx
 
-    # Allocate available crews strictly respecting shift capacity
-    crew_summary = allocate_crews(items, crews)
+    # Allocate available crews via constrained MILP strictly respecting shift capacity
+    crew_summary = allocate_crews(items, crews, dma_master=dma_master)
 
     # Generate grounded bilingual explanations + alternatives after final rank & crew slot are known
     for item in items:
@@ -414,20 +422,22 @@ def compute_fused_queue(db_path: Path = DB_PATH, force_fresh: bool = False) -> D
         item["alternatives_considered"] = exp["alternatives_considered"]
         item["human_decision_required"] = exp["human_decision_required"]
 
-    metrics.record_fusion(conflict_count=conflict_count, degraded_count=degraded_count, used_fallback=use_fallback)
-    metrics.log_event(
-        "INFO",
-        "fusion",
-        "queue_computed",
-        {
-            "top_dma": items[0]["dma_id"] if items else None,
-            "top_score": items[0]["priority_score"] if items else 0.0,
-            "conflicts": conflict_count,
-            "degraded_dmas": degraded_count,
-            "fallback": use_fallback,
-            "disabled_roles": sorted(disabled_roles),
-        },
-    )
+    if record_metrics and not is_shadow:
+        metrics.record_fusion(conflict_count=conflict_count, degraded_count=degraded_count, used_fallback=use_fallback)
+        metrics.log_event(
+            "INFO",
+            "fusion",
+            "queue_computed",
+            {
+                "top_dma": items[0]["dma_id"] if items else None,
+                "top_score": items[0]["priority_score"] if items else 0.0,
+                "conflicts": conflict_count,
+                "degraded_dmas": degraded_count,
+                "fallback": use_fallback,
+                "disabled_roles": sorted(disabled_roles),
+                "milp_status": crew_summary.get("optimization", {}).get("status"),
+            },
+        )
 
     payload = {
         "generated_at": as_of_ts,
@@ -442,9 +452,10 @@ def compute_fused_queue(db_path: Path = DB_PATH, force_fresh: bool = False) -> D
         "unresolved_reports": unresolved_reports,
         "items": items,
     }
-    resilience.save_snapshot(payload)
-    with _QUEUE_CACHE_LOCK:
-        if len(_QUEUE_CACHE) > 8:
-            _QUEUE_CACHE.clear()
-        _QUEUE_CACHE[cache_k] = copy.deepcopy(payload)
+    if not is_shadow:
+        resilience.save_snapshot(payload)
+        with _QUEUE_CACHE_LOCK:
+            if len(_QUEUE_CACHE) > 8:
+                _QUEUE_CACHE.clear()
+            _QUEUE_CACHE[cache_k] = copy.deepcopy(payload)
     return payload

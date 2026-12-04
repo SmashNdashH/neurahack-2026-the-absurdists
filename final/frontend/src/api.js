@@ -41,6 +41,7 @@ export const api = {
   setResilience: (payload) =>
     req("/api/resilience", { method: "POST", body: JSON.stringify(payload) }),
   getObservability: () => req("/api/observability/summary"),
+  getIntelligenceValidation: () => req("/api/intelligence/validation"),
   getPrometheusText: async () => {
     const res = await fetch(`${API_BASE}/metrics`);
     return res.text();

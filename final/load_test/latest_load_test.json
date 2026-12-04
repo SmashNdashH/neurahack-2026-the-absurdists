@@ -1,109 +1,109 @@
 {
-  "generated_at": "2026-12-04T04:53:51Z",
-  "target_base_url": "http://127.0.0.1:8011",
+  "generated_at": "2026-12-04T05:24:27Z",
+  "target_base_url": "http://127.0.0.1:8000",
   "method": "Async httpx concurrency load harness testing steady-state mutation-versioned cache (/api/queue) and forced cold full-pipeline recompute (/api/queue?fresh=true)",
   "tiers": [
     {
       "path": "/api/queue",
       "concurrency": 10,
-      "total_requests": 150,
-      "elapsed_sec": 0.163,
-      "rps": 921.94,
+      "total_requests": 200,
+      "elapsed_sec": 0.284,
+      "rps": 705.28,
       "errors": 0,
       "error_rate_pct": 0.0,
       "status_counts": {
-        "200": 150
+        "200": 200
       },
-      "p50_ms": 10.36,
-      "p95_ms": 11.34,
-      "p99_ms": 17.93,
-      "mean_ms": 10.4,
-      "max_ms": 17.97
+      "p50_ms": 13.47,
+      "p95_ms": 16.98,
+      "p99_ms": 23.46,
+      "mean_ms": 13.68,
+      "max_ms": 23.78
     },
     {
       "path": "/api/queue",
       "concurrency": 25,
-      "total_requests": 150,
-      "elapsed_sec": 0.218,
-      "rps": 688.95,
+      "total_requests": 200,
+      "elapsed_sec": 0.352,
+      "rps": 568.89,
       "errors": 0,
       "error_rate_pct": 0.0,
       "status_counts": {
-        "200": 150
+        "200": 200
       },
-      "p50_ms": 24.54,
-      "p95_ms": 90.31,
-      "p99_ms": 113.48,
-      "mean_ms": 33.1,
-      "max_ms": 113.92
+      "p50_ms": 43.2,
+      "p95_ms": 46.16,
+      "p99_ms": 48.98,
+      "mean_ms": 40.98,
+      "max_ms": 63.5
     },
     {
       "path": "/api/queue",
       "concurrency": 50,
-      "total_requests": 150,
-      "elapsed_sec": 0.222,
-      "rps": 674.74,
+      "total_requests": 200,
+      "elapsed_sec": 0.354,
+      "rps": 564.84,
       "errors": 0,
       "error_rate_pct": 0.0,
       "status_counts": {
-        "200": 150
+        "200": 200
       },
-      "p50_ms": 48.71,
-      "p95_ms": 167.28,
-      "p99_ms": 202.21,
-      "mean_ms": 62.92,
-      "max_ms": 210.18
+      "p50_ms": 84.15,
+      "p95_ms": 98.03,
+      "p99_ms": 123.77,
+      "mean_ms": 76.81,
+      "max_ms": 130.14
     },
     {
       "path": "/api/queue?fresh=true",
       "concurrency": 10,
-      "total_requests": 75,
-      "elapsed_sec": 3.513,
-      "rps": 21.35,
+      "total_requests": 100,
+      "elapsed_sec": 6.577,
+      "rps": 15.2,
       "errors": 0,
       "error_rate_pct": 0.0,
       "status_counts": {
-        "200": 75
+        "200": 100
       },
-      "p50_ms": 449.14,
-      "p95_ms": 545.15,
-      "p99_ms": 852.18,
-      "mean_ms": 448.16,
-      "max_ms": 1022.81
+      "p50_ms": 652.56,
+      "p95_ms": 697.88,
+      "p99_ms": 1187.8,
+      "mean_ms": 634.01,
+      "max_ms": 1451.61
     },
     {
       "path": "/api/map",
       "concurrency": 25,
       "total_requests": 100,
-      "elapsed_sec": 0.411,
-      "rps": 243.11,
+      "elapsed_sec": 0.474,
+      "rps": 211.09,
       "errors": 0,
       "error_rate_pct": 0.0,
       "status_counts": {
         "200": 100
       },
-      "p50_ms": 98.66,
-      "p95_ms": 110.39,
-      "p99_ms": 110.98,
-      "mean_ms": 90.88,
-      "max_ms": 111.57
+      "p50_ms": 114.0,
+      "p95_ms": 135.64,
+      "p99_ms": 136.18,
+      "mean_ms": 104.4,
+      "max_ms": 136.73
     },
     {
       "path": "/health",
       "concurrency": 50,
       "total_requests": 100,
-      "elapsed_sec": 0.497,
-      "rps": 201.28,
+      "elapsed_sec": 0.711,
+      "rps": 140.69,
       "errors": 0,
       "error_rate_pct": 0.0,
       "status_counts": {
         "200": 100
       },
-      "p50_ms": 234.43,
-      "p95_ms": 251.19,
-      "p99_ms": 271.18,
-      "mean_ms": 184.36,
-      "max_ms": 276.1
+      "p50_ms": 315.51,
+      "p95_ms": 397.11,
+      "p99_ms": 420.22,
+      "mean_ms": 282.86,
+      "max_ms": 425.58
     }
   ]
 }

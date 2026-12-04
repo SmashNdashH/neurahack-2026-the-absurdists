@@ -22,6 +22,7 @@ from .db import (
     init_db,
 )
 from .fusion.policy import compute_fused_queue
+from .intelligence.validation import get_intelligence_validation_report
 from .ingest.loader import load_baseline_data, replay_scenario, run_invalid_ingest_test
 from .ingest.validators import (
     normalize_and_validate_citizen_report,
@@ -493,7 +494,7 @@ async def api_ingest_records(req: CustomIngestRequest) -> Dict[str, Any]:
                         INSERT OR REPLACE INTO citizen_reports(report_id, ts, channel, text, language, landmark, dma_id_hint, lat, lon, duplicate_of, source_tag)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'api_live')
                         """,
-                        (rec["report_id"], rec["ts"], rec["channel"], rec["text"], rec["language"], rec["landmark"], rec["dma_id_hint"], rec["lat"], rec["lon"], rec["duplicate_of"]),
+                        (rec["report_id"], rec["ts"], rec["channel"], redact_pii(rec["text"]), rec["language"], rec["landmark"], rec["dma_id_hint"], rec["lat"], rec["lon"], rec["duplicate_of"]),
                     )
                     accepted += 1
                 else:
@@ -528,6 +529,11 @@ async def set_resilience(req: ResilienceUpdateRequest) -> Dict[str, Any]:
 @app.get("/api/logs")
 async def get_logs(limit: int = 80, component: Optional[str] = None) -> Dict[str, Any]:
     return {"logs": metrics.get_recent_logs(limit=limit, component=component)}
+
+
+@app.get("/api/intelligence/validation")
+async def get_intelligence_validation() -> Dict[str, Any]:
+    return get_intelligence_validation_report(db_path=DB_PATH)
 
 
 @app.get("/api/observability/summary")

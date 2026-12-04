@@ -8,6 +8,7 @@ from .config import DB_PATH, SAMPLES_DIR
 from .db import fetch_all, get_connection, _DB_LOCK
 from .fusion.policy import compute_fused_queue
 from .ingest.loader import load_baseline_data, replay_scenario, run_invalid_ingest_test
+from .intelligence.validation import get_intelligence_validation_report
 
 
 def _run_holdout_eval() -> dict:
@@ -89,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("invalid-test", help="Run samples/invalid_ingest.csv through validator and print rejected rows")
     sub.add_parser("holdout-eval", help="Run offline validation against samples/holdout_injection.csv")
+    sub.add_parser("validate", help="Run full offline F1, role-ablation proof, and MILP crew check")
     sub.add_parser("queue", help="Print current fused priority queue summary")
 
     args = parser.parse_args(argv)
@@ -116,6 +118,10 @@ def main(argv: list[str] | None = None) -> int:
         res = _run_holdout_eval()
         print(json.dumps(res, indent=2))
         return 0 if res["all_passed"] else 1
+    if args.cmd == "validate":
+        rep = get_intelligence_validation_report(db_path=DB_PATH)
+        print(json.dumps(rep, indent=2))
+        return 0 if (rep["offline_evaluation"]["all_holdout_passed"] and rep["role_ablation_proof"]["all_roles_meaningful"]) else 1
     if args.cmd == "queue":
         q = compute_fused_queue(db_path=DB_PATH)
         for x in q["items"]:

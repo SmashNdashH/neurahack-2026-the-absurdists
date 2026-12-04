@@ -8,12 +8,12 @@ flowchart TD
     VAL -->|"Invalid Rows (invalid_ingest.csv)"| REJ["ingest_rejections Table + Structured WARN Logs"]
     VAL -->|"Valid Rows"| DB["SQLite WAL Store (Original Starter Rows + Labeled 28d Synthetic Baseline)"]
 
-    DB --> R1["Role 1: Temporal NRW Anomaly (28d Median/MAD, CUSUM Drift, IsolationForest, Billing/Heat Artifact Signatures)"]
-    DB --> R2["Role 2: Hydraulic & Work-Order Stress (Pressure kPa, Sensor Freshness, Open WO Age & SLA)"]
-    DB --> R3["Role 3: Citizen Reports NLP (BN/EN/Banglish Norm, Gazetteer Resolution, 2-Stage TF-IDF Dedup)"]
-    DB --> R4["Role 4: Impact & Crew Ranker (sklearn Ridge + Critical Sites + CREW-N1 Capacity Allocator)"]
+    DB --> R1["Role 1: Temporal NRW Anomaly (STL-DoW, MAD-Z, CUSUM, Page-Hinkley Onset, IsolationForest, Bootstrap 90% CI)"]
+    DB --> R2["Role 2: Hydraulic & Work-Order Stress (Huber Pressure-vs-Demand Residual, Sensor Freshness, Open WO SLA)"]
+    DB --> R3["Role 3: Citizen Reports NLP (BN/EN/Banglish Lexicon, TF-IDF + LogisticRegression, Cosine-Graph Union-Find Dedup)"]
+    DB --> R4["Role 4: Impact & Crew Optimizer (sklearn Ridge Attribution + scipy.optimize.milp HiGHS with Haversine Travel)"]
 
-    R1 --> FUS["Dedicated Fusion Policy Layer (Conflict Resolution, Per-DMA Degraded Mode, Fallback Ranker)"]
+    R1 --> FUS["Dedicated Fusion Policy Layer (Conflict Resolution, Per-DMA Degraded Mode, Fallback Ranker, Role Ablation Proof)"]
     R2 --> FUS
     R3 --> FUS
     R4 --> FUS
@@ -31,9 +31,13 @@ flowchart TD
    - Normalizes CSV-to-schema differences (pipe-separated `data_quality_flags`, literal `"null"` strings in `assignee_role`) and verifies `dma_id` foreign keys against `dma_master.csv`.
    - Rejects malformed records cleanly without halting ingest, persisting each rejection with row number and exact error reasons in `ingest_rejections`.
 
-2. **Four Distinct CPU Intelligence Roles (`backend/intelligence/`):**
-   - Each role is an isolated Python module with its own input/output schema and independent p95 latency instrumentation (`nrw_role_p95_latency_ms`).
-   - Any single role can be toggled down live in the Resilience Lab; the Fusion Policy automatically re-normalizes weights across the remaining active roles, lowers confidence, and surfaces an explicit signal-gap caveat.
+2. **Four Distinct CPU Intelligence Roles & Live Validation (`backend/intelligence/`):**
+   - **Role 1 (`temporal_nrw.py`):** Additive day-of-week seasonal-trend decomposition (STL-style median profile), robust MAD Z-scores, one-sided CUSUM drift, Page-Hinkley change-point onset timestamping, cached 4D `IsolationForest`, and empirical bootstrap 90% confidence intervals (`B=200`) for daily excess NRW loss. Never reads `ground_truth_tag`.
+   - **Role 2 (`hydraulic_stress.py`):** `sklearn.linear_model.HuberRegressor` pressure-vs-demand friction residual model, sensor freshness decay (`live`/`stale`/`offline`), and open work-order age & SLA urgency.
+   - **Role 3 (`citizen_nlp.py`):** Cross-lingual Bangla/English/Banglish canonicalizer, trained `TfidfVectorizer(char_wb 2-4) + LogisticRegression` multilingual intent classifier, cosine-similarity graph Union-Find connected-component deduplication, and gazetteer ambiguity guard (flags bare `"Mirpur"` for operator review).
+   - **Role 4 (`impact_ranker.py`):** Interpretable `sklearn.linear_model.Ridge(alpha=0.15)` feature attributions paired with a true Binary Integer Linear Program (`scipy.optimize.milp` HiGHS solver) that allocates available shift crews maximizing priority and expected NRW relief minus Haversine travel distance while enforcing shift capacity and policy exclusions.
+   - **Live Role-Ablation & Offline Evaluation (`validation.py`, `GET /api/intelligence/validation`):** Runs leave-one-role-out shadow ablations proving mathematically (Kendall-tau and score deltas) that all 4 roles drive priority rankings, alongside strictly offline accuracy/Macro-F1 metrics on starter + holdout rows.
+   - **Interactive Diagram:** See self-contained offline SVG visual at `final/docs/architecture_diagram.html`.
 
 3. **Dedicated Fusion Policy & Fallback (`backend/fusion/policy.py`):**
    - Follows *"models propose, deterministic policy decides"*:
