@@ -17,6 +17,7 @@ import MetricsChart from "./components/MetricsChart.jsx";
 import CasePanel from "./components/CasePanel.jsx";
 import ResilienceTab from "./components/ResilienceTab.jsx";
 import ObservabilityTab from "./components/ObservabilityTab.jsx";
+import FusionPipelineDiagram from "./components/FusionPipelineDiagram.jsx";
 
 const TABS = [
   { id: "queue", label: "Priority Queue & Evidence" },
@@ -40,6 +41,7 @@ export default function App() {
   const [alertLang, setAlertLang] = useState("en");
 
   const [queueData, setQueueData] = useState(null);
+  const [prevRanks, setPrevRanks] = useState({});
   const [selectedDmaId, setSelectedDmaId] = useState(null);
   const [dmaDetail, setDmaDetail] = useState(null);
   const [mapData, setMapData] = useState(null);
@@ -101,6 +103,11 @@ export default function App() {
   const handleReplay = async (scenarioId) => {
     setBusy(true);
     try {
+      if (queueData?.items) {
+        const snap = {};
+        queueData.items.forEach((it) => { snap[it.dma_id] = it.rank; });
+        setPrevRanks(snap);
+      }
       const resetFirst = scenarioId !== "E";
       const res = await api.replayScenario(scenarioId, resetFirst);
       notify(res.summary);
@@ -125,6 +132,7 @@ export default function App() {
   const handleReset = async () => {
     setBusy(true);
     try {
+      setPrevRanks({});
       await api.resetBaseline();
       notify("Reset to clean Data_Pack baseline + 28-day extended synthetic history.");
       await refreshAll("DMA-MDP-007");
@@ -168,11 +176,13 @@ export default function App() {
       <header className="cmd-header">
         <div className="cmd-header-top">
           <div className="brand">
-            <Droplets size={26} color="#38bdf8" aria-hidden="true" />
+            <span className="brand-mark" aria-hidden="true">
+              <Droplets size={20} />
+            </span>
             <div>
               <h1>NRW Command</h1>
               <div className="brand-sub">
-                Water Loss &amp; Leak Prioritization Platform | Multi-Signal Fusion &amp; Human-Owned Operations
+                Dhaka Utility Water Loss &amp; Leak Prioritization Workbench
               </div>
             </div>
           </div>
@@ -309,23 +319,37 @@ export default function App() {
                 <ul className="queue-list">
                   {queueData.items.map((item) => {
                     const isSel = selectedItem && selectedItem.dma_id === item.dma_id;
+                    const oldRank = prevRanks[item.dma_id];
+                    const rankDiff = oldRank ? oldRank - item.rank : 0;
                     return (
                       <li key={item.dma_id}>
                         <button
                           type="button"
-                          className={`queue-item-btn ${isSel ? "selected" : ""}`}
+                          className={`queue-item-btn band-${item.priority_band} ${isSel ? "selected" : ""}`}
                           onClick={() => handleSelectDma(item.dma_id)}
                         >
                           <div className="queue-top">
-                            <div>
+                            <div className="queue-title-block">
                               <span className="rank-badge">#{item.rank}</span>
-                              <strong>{item.dma_id}</strong>{" "}
-                              <span className="small-muted">{item.dma_name}</span>
+                              <div style={{ minWidth: 0 }}>
+                                <strong>{item.dma_id}</strong>{" "}
+                                {rankDiff > 0 && (
+                                  <span className="pill delta-up" title={`Moved up from #${oldRank}`}>
+                                    +{rankDiff}
+                                  </span>
+                                )}
+                                {rankDiff < 0 && (
+                                  <span className="pill delta-down" title={`Moved down from #${oldRank}`}>
+                                    {rankDiff}
+                                  </span>
+                                )}
+                                <div className="small-muted">{item.dma_name}</div>
+                              </div>
                             </div>
-                            <div style={{ textAlign: "right" }}>
+                            <div style={{ textAlign: "right", flexShrink: 0 }}>
                               <div className="score-big">{item.priority_score}</div>
                               <span className={`pill pill-${item.priority_band}`}>
-                                {item.priority_band.toUpperCase()}
+                                {item.priority_band}
                               </span>
                             </div>
                           </div>
@@ -420,6 +444,22 @@ export default function App() {
                       </button>
                     </div>
                   </div>
+
+                  {/* Live 4-Role -> Fusion Policy Signal Flow Visual */}
+                  <FusionPipelineDiagram
+                    item={selectedItem}
+                    fallbackActive={Boolean(queueData?.fallback_ranker_active)}
+                  />
+
+                  {/* Unresolved Ambiguous Location Queue (if any) */}
+                  {queueData?.unresolved_reports?.length > 0 && (
+                    <div className="banner-toast" style={{ marginBottom: "10px", background: "#fef4df", borderColor: "#f2ca7d", color: "#7a4900" }}>
+                      <span>
+                        <strong>{queueData.unresolved_reports.length} ambiguous report(s) flagged for location review</strong> (not guessed):{" "}
+                        {queueData.unresolved_reports.map((u) => `${u.report_id} ("${u.landmark || u.text.slice(0, 24)}")`).join(", ")}
+                      </span>
+                    </div>
+                  )}
 
                   {/* Conflict / Degraded Alert Banner */}
                   {(selectedItem.conflict_detected || selectedItem.degraded_mode) && (

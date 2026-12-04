@@ -11,7 +11,43 @@ const ROLES = [
 
 export default function ResilienceTab({ health, resilienceState, onRefresh, onNotify }) {
   const [invalidRes, setInvalidRes] = useState(null);
+  const [customText, setCustomText] = useState("Beribadh road e panir chap onek kom, WASA line check koren");
+  const [customLandmark, setCustomLandmark] = useState("Beribadh");
+  const [customChannel, setCustomChannel] = useState("call_center");
+  const [customOut, setCustomOut] = useState(null);
   const [busy, setBusy] = useState(false);
+
+  const submitCustomReport = async (overrideText, overrideLandmark, overrideChannel) => {
+    setBusy(true);
+    try {
+      const id = `RPT-LIVE-${Math.floor(1000 + Math.random() * 9000)}`;
+      const res = await api.ingestCustomRecords({
+        record_type: "citizen_report",
+        records: [
+          {
+            report_id: id,
+            ts: "2025-12-01T17:45:00Z",
+            channel: overrideChannel || customChannel,
+            text: overrideText || customText,
+            language: "mixed",
+            landmark: overrideLandmark !== undefined ? overrideLandmark : customLandmark,
+            dma_id_hint: null,
+          },
+        ],
+      });
+      setCustomOut({ id, ...res });
+      onNotify(
+        res.accepted > 0
+          ? `Ingested live report ${id} (no dma_id_hint supplied -> resolved by Citizen NLP gazetteer).`
+          : `Rejected report ${id}: ${res.rejections?.[0]?.errors?.join("; ")}`
+      );
+      await onRefresh();
+    } catch (err) {
+      onNotify(`Custom ingest failed: ${err.message}`, true);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const toggleModelDown = async () => {
     setBusy(true);
@@ -156,6 +192,83 @@ export default function ResilienceTab({ health, resilienceState, onRefresh, onNo
             </button>
           );
         })}
+
+        <div className="section-gap" style={{ borderTop: "1px solid #e2e8f0", paddingTop: "12px" }}>
+          <div className="card-title">
+            <span>Live Citizen Report Ingest Tester (Test Gazetteer &amp; Ambiguity Live)</span>
+          </div>
+          <p className="small-muted" style={{ marginTop: 0 }}>
+            Submit any Bangla, English, or Banglish complaint with no <code>dma_id_hint</code> to watch Citizen NLP
+            resolve landmarks or flag ambiguous locations (such as bare &quot;Mirpur&quot;) for review.
+          </p>
+          <div className="meta-row" style={{ marginBottom: "8px" }}>
+            <button
+              type="button"
+              className="btn"
+              disabled={busy}
+              onClick={() => {
+                setCustomText("Beribadh road e panir chap kom, 01712345678 e call den");
+                setCustomLandmark("Beribadh");
+                submitCustomReport("Beribadh road e panir chap kom, 01712345678 e call den", "Beribadh", "call_center");
+              }}
+            >
+              Preset: Banglish Beribadh + PII Redact
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={busy}
+              onClick={() => {
+                setCustomText("Mirpur area te pani nai");
+                setCustomLandmark("Mirpur");
+                submitCustomReport("Mirpur area te pani nai", "Mirpur", "social");
+              }}
+            >
+              Preset: Ambiguous &quot;Mirpur&quot; (Flagged Review)
+            </button>
+          </div>
+          <div className="form-grid">
+            <div className="field">
+              <label htmlFor="live-rep-text">Report Text</label>
+              <input
+                id="live-rep-text"
+                type="text"
+                value={customText}
+                onChange={(e) => setCustomText(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="live-rep-lm">Landmark Hint</label>
+              <input
+                id="live-rep-lm"
+                type="text"
+                value={customLandmark}
+                onChange={(e) => setCustomLandmark(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="live-rep-ch">Channel</label>
+              <select
+                id="live-rep-ch"
+                value={customChannel}
+                onChange={(e) => setCustomChannel(e.target.value)}
+              >
+                <option value="call_center">call_center</option>
+                <option value="app">app</option>
+                <option value="ward_booth">ward_booth</option>
+                <option value="social">social</option>
+              </select>
+            </div>
+          </div>
+          <div style={{ marginTop: "8px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+            <span className="small-muted">
+              {customOut && `Last live ingest (${customOut.id}): accepted=${customOut.accepted}, rejected=${customOut.rejected}`}
+            </span>
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => submitCustomReport()}>
+              Ingest &amp; Re-Rank Live
+            </button>
+          </div>
+        </div>
 
         <div className="section-gap" style={{ borderTop: "1px solid #e2e8f0", paddingTop: "12px" }}>
           <div className="card-title">
