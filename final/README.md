@@ -66,7 +66,10 @@ python -m backend.cli validate
 ```
 
 **REST API Equivalents:**
+- `GET /` (self-documenting API index)
 - `GET /api/intelligence/validation` (live 4-role ablation proof, offline F1, and MILP crew telemetry)
+- `POST /api/queue/simulate` (read-only What-If Policy Weight & Extra Night Crew Simulator)
+- `POST /api/ingest/upload` (bulk UTF-8 CSV upload with schema validation, FK check, and PII redaction)
 - `POST /api/scenarios/reset`
 - `POST /api/scenarios/{A|B|C|D|E|BC}/replay` (`{"reset_first": true}`)
 - `POST /api/ingest/invalid-test`
@@ -79,10 +82,15 @@ python -m backend.cli validate
 ```bash
 cd final
 
-# 1. Automated end-to-end test suite (13 tests covering ingest, Scenarios A-E/BC, holdout, MILP, ablation proof, live Banglish NLP, cases, resilience, PII)
+# 1. Automated end-to-end test suite (16 tests covering ingest, Scenarios A-E/BC, holdout, MILP, ablation proof, What-If simulator, bulk CSV upload, live Banglish NLP, cases, resilience, PII)
 python tests/test_platform.py
+# Or inside Docker:
+docker compose exec backend pytest -v tests/test_platform.py
 
-# 2. Concurrency load test (start backend first on port 8000)
+# 2. Pre-submission rubric & hygiene audit (static + live API check)
+python scripts/pre_submission_audit.py --live http://127.0.0.1:8000
+
+# 3. Concurrency load test (start backend first on port 8000)
 python load_test/run_load_test.py --url http://127.0.0.1:8000 --requests 200
 ```
 
@@ -94,3 +102,4 @@ python load_test/run_load_test.py --url http://127.0.0.1:8000 --requests 200
 - **Responsible-Design & Human Boundaries Note:** [docs/RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md)
 - **Load Test Method & Results:** [docs/LOAD_TEST_REPORT.md](docs/LOAD_TEST_REPORT.md)
 - **Shared API Contract:** [schema/contract.json](schema/contract.json)
+- **Stage Pitch Deck & Demo Runbooks:** [docs/presentation.html](docs/presentation.html), [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md), [docs/QA_CHEATSHEET.md](docs/QA_CHEATSHEET.md)

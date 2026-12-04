@@ -48,6 +48,10 @@ flowchart TD
      - **Case Closure Recovery (Scenario E):** Merges closure update preserving the existing owner, records immutable audit history, ingests normalized metrics, and recomputes rankings.
      - **Model Service Unavailable / DB Outage:** Switches seamlessly to a deterministic Fallback Ranker (`manual_review_required=true`) or last-known-good cached read-only snapshot (blocking unsafe writes with HTTP `503`).
 
-4. **Deployment & Observability:**
+4. **What-If Policy Simulation & Bulk CSV Ingest (`backend/fusion/policy.py`, `backend/main.py`):**
+   - `POST /api/queue/simulate` executes read-only shadow simulations with custom 4-role weights, simulated extra night acoustic crews (`0..3`), or disabled roles, returning side-by-side rank deltas, Kendall-tau correlation vs production, and HiGHS MILP NRW relief deltas with zero DB or cache mutation.
+   - `POST /api/ingest/upload` validates bulk UTF-8 CSV telemetry or citizen reports through the identical Draft-2020-12 schema, foreign-key, and PII-redaction pipeline, logging rejected rows cleanly without halting ingest.
+
+5. **Deployment & Observability:**
    - Packaged via `docker-compose.yml` (`backend` Python 3.12 + FastAPI/Uvicorn on `:8000`, `frontend` React/Vite production build served via Nginx reverse proxy on `:3000`).
-   - Exposes component-level `/health`, Prometheus `/metrics`, and PII-redacted `/api/logs`.
+   - Exposes self-documenting `/`, component-level `/health`, Prometheus `/metrics`, live `/api/intelligence/validation`, PII-redacted `/api/logs`, and an automated rubric audit (`scripts/pre_submission_audit.py`).
