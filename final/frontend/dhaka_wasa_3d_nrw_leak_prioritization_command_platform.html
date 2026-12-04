@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dhaka WASA — 3D NRW &amp; Leak Prioritization Command Platform</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --surface-0: #040c17;
+      --surface-1: rgba(9, 20, 36, 0.88);
+      --surface-2: rgba(14, 30, 52, 0.84);
+      --hairline: rgba(148, 163, 184, 0.15);
+      --hairline-strong: rgba(148, 163, 184, 0.26);
+      --specular-top: rgba(226, 232, 240, 0.12);
+      --accent-cyan: #22d3ee;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -12%, rgba(14, 116, 144, 0.18), transparent 70%),
+        var(--surface-0);
+      color: #f1f5f9;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .font-mono, .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    *:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-float-slow, .card-3d, .hero-beat-card { animation: none !important; transition: none !important; }
+    }
+
+    /* Impeccable Calibrated Elevation: Hairline borders + subtle top specular, zero neon soup */
+    .panel-3d {
+      background: linear-gradient(180deg, rgba(11, 24, 42, 0.92) 0%, rgba(6, 15, 28, 0.96) 100%);
+      border: 1px solid var(--hairline);
+      box-shadow:
+        inset 0 1px 0 var(--specular-top),
+        0 14px 32px -12px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(14px);
+    }
+
+    .card-3d {
+      background: linear-gradient(180deg, rgba(13, 28, 49, 0.86) 0%, rgba(8, 18, 33, 0.94) 100%);
+      border: 1px solid var(--hairline);
+      box-shadow:
+        inset 0 1px 0 rgba(226, 232, 240, 0.09),
+        0 8px 20px -8px rgba(0, 0, 0, 0.65);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-3d:hover {
+      transform: translateY(-1.5px);
+      border-color: var(--hairline-strong);
+      box-shadow:
+        inset 0 1px 0 rgba(226, 232, 240, 0.16),
+        0 14px 28px -8px rgba(0, 0, 0, 0.8);
+    }
+    .card-3d-selected {
+      background: linear-gradient(180deg, rgba(15, 37, 66, 0.95) 0%, rgba(9, 23, 42, 0.98) 100%);
+      border: 1px solid rgba(34, 211, 238, 0.65);
+      box-shadow:
+        inset 0 1px 0 rgba(186, 230, 253, 0.28),
+        0 12px 28px -8px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(34, 211, 238, 0.18);
+    }
+
+    .btn-3d {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 2px 8px -2px rgba(0, 0, 0, 0.5);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .btn-3d:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 6px 14px -3px rgba(0, 0, 0, 0.65);
+    }
+    .btn-3d:active {
+      transform: translateY(0px);
+    }
+
+    /* Flattened Tonal Well — eliminates card-inside-card border clutter */
+    .inset-well {
+      background: rgba(3, 10, 20, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.10);
+    }
+
+    /* Floating 3D HUD Labels */
+    .hud-callout {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      backdrop-filter: blur(8px);
+    }
+    .hud-callout:hover {
+      transform: translate(-50%, -106%) scale(1.04);
+      z-index: 30 !important;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: rgba(2, 11, 24, 0.5); }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.28); border-radius: 3px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.5); }
+
+    .stale-pattern {
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.12) 8px, transparent 8px, transparent 16px),
+        linear-gradient(155deg, rgba(13, 38, 69, 0.82) 0%, rgba(6, 20, 38, 0.92) 100%);
+    }
+    .offline-pattern {
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(244, 63, 94, 0.14), rgba(244, 63, 94, 0.14) 8px, transparent 8px, transparent 16px),
+        linear-gradient(155deg, rgba(13, 38, 69, 0.82) 0%, rgba(6, 20, 38, 0.92) 100%);
+    }
+    .leaflet-container {
+      z-index: 10;
+      font-family: inherit;
+      background: #041426;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+    .hero-glass {
+      background: linear-gradient(160deg, rgba(7, 20, 38, 0.74) 0%, rgba(3, 11, 23, 0.86) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(226, 232, 240, 0.16),
+        0 24px 56px -14px rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(18px);
+    }
+    .hero-beat-card {
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-beat-hidden {
+      opacity: 0;
+      transform: translateY(22px) scale(0.98);
+      pointer-events: none;
+    }
+    .hero-beat-active {
+      opacity: 1;
+      transform: translateY(0px) scale(1);
+      pointer-events: auto;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(6px); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 2.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-100">
+  <!-- INTERACTIVE 3D SCROLLYTELLING HERO SECTION -->
+  <section id="heroSection" class="relative w-full" style="height: 360vh;">
+    <!-- Sticky Full-Viewport 3D Stage -->
+    <div id="heroStickyStage" class="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between" style="background: radial-gradient(circle at 55% 42%, #083968 0%, #03152c 62%, #010a17 100%);">
+      <!-- Three.js Hero 3D Canvas -->
+      <canvas id="hero3dCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+      <!-- Subtle Atmospheric Vignette & Grid Glow -->
+      <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(2,11,24,0.82) 0%, rgba(2,11,24,0.22) 52%, rgba(2,11,24,0.45) 100%), linear-gradient(180deg, rgba(2,11,24,0.55) 0%, transparent 25%, transparent 78%, rgba(2,11,24,0.92) 100%);"></div>
+
+      <!-- Hero Top Floating Navbar -->
+      <div class="relative z-20 max-w-[1520px] w-full mx-auto px-4 sm:px-8 pt-5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400/35 to-blue-600/35 border border-cyan-300/45 shadow-[0_0_20px_rgba(34,211,238,0.4)] flex items-center justify-center">
+            <i data-lucide="droplets" class="w-5 h-5 text-cyan-300"></i>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold tracking-tight text-white">DHAKA WASA <span class="text-cyan-300">NRW COMMAND</span></div>
+            <div class="text-[10px] font-mono text-sky-300/75 uppercase tracking-widest">NeuraHack 2026 • 3D Spatial Intelligence</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-950/80 border border-cyan-400/30 text-[11px] font-mono text-cyan-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            5 DMAs Live • Policy v2.4.1
+          </span>
+          <button id="heroJumpCmdBtn" type="button" class="btn-3d px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
+            <span>Launch Command Center</span>
+            <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Left: 4 Scroll-Driven Story Beat Cards (Overlapping Stack) -->
+      <div class="relative z-20 max-w-[1520px] w-full mx-auto px-4 sm:px-8 flex-1 flex items-center">
+        <div class="relative w-full max-w-xl min-h-[300px] flex items-center">
+          <!-- Beat 0: City Overview -->
+          <div id="heroBeat0" class="hero-beat-card hero-beat-active absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-mono text-cyan-200 mb-3">
+              <span>01 / CITY-WIDE DIGITAL TWIN</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              Build. Fuse. Prioritize.<br />
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-300 to-blue-400">Water Loss Command.</span>
+            </h1>
+            <p class="mt-3 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
+              An intelligent operations platform for city water utilities. Fuse imperfect SCADA night-flow, hydraulic pressure, open work orders, and Bangla/English citizen reports into ranked, evidence-backed field priorities.
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-2.5">
+              <button id="heroStartExploreBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-bold text-xs flex items-center gap-1.5">
+                <span>Open Live Operations</span>
+                <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+              </button>
+              <button id="heroNextBeatBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-[#082242]/90 hover:bg-[#0d2f5a] border border-cyan-400/35 text-cyan-100 font-semibold text-xs flex items-center gap-1.5">
+                <span>Scroll Tour</span>
+                <i data-lucide="chevrons-down" class="w-4 h-4 text-cyan-300"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Beat 1: Multi-Signal Detection (Focus DMA-GUL-014) -->
+          <div id="heroBeat1" class="hero-beat-card hero-beat-hidden absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-[11px] font-mono text-rose-200 mb-3">
+              <span>02 / MULTI-SIGNAL DETECTION • DMA-GUL-014</span>
+            </div>
+            <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
+              4 Intelligence Roles.<br />
+              <span class="text-rose-300">One Ranked Queue.</span>
+            </h2>
+            <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
+              Camera locked onto <strong>Gulshan-1 North (Rank #1)</strong>: Temporal night-flow drifted <strong>+18.4%</strong> vs 14-day baseline, 9 raw Bangla/Banglish reports clustered into 4 unique locations, and a community clinic sits 380m away.
+            </p>
+            <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Temporal</div><div class="font-mono font-bold text-cyan-300 text-sm">86</div></div>
+              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Hydraulic</div><div class="font-mono font-bold text-sky-300 text-sm">78</div></div>
+              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Citizen NLP</div><div class="font-mono font-bold text-violet-300 text-sm">74</div></div>
+              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Impact/SLA</div><div class="font-mono font-bold text-rose-300 text-sm">84</div></div>
+            </div>
+          </div>
+
+          <!-- Beat 2: Conflict & Degraded Mode (Focus DMA-MDP-007) -->
+          <div id="heroBeat2" class="hero-beat-card hero-beat-hidden absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-[11px] font-mono text-amber-200 mb-3">
+              <span>03 / FUSION &amp; UNCERTAINTY • SCENARIOS B &amp; C</span>
+            </div>
+            <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
+              Honest When Feeds<br />
+              <span class="text-amber-300">Conflict or Go Stale.</span>
+            </h2>
+            <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
+              When viral report floods hit <strong>DMA-MDP-007</strong> while SCADA stays flat—or pressure telemetry lags 45 minutes—the fusion policy lowers confidence, freezes ranks, and enforces <strong>Verification-First</strong> instead of blind dispatch.
+            </p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button id="heroReplayBBtn" type="button" class="btn-3d px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold">
+                Jump &amp; Replay Scenario B →
+              </button>
+              <button id="heroReplayCBtn" type="button" class="btn-3d px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-xs font-semibold">
+                Jump &amp; Replay Scenario C →
+              </button>
+            </div>
+          </div>
+
+          <!-- Beat 3: Human-in-the-Loop Command -->
+          <div id="heroBeat3" class="hero-beat-card hero-beat-hidden absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[11px] font-mono text-emerald-200 mb-3">
+              <span>04 / HUMAN-IN-THE-LOOP COMMAND</span>
+            </div>
+            <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
+              Assign Crews Safely.<br />
+              <span class="text-emerald-300">Audit Every Decision.</span>
+            </h2>
+            <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
+              No punitive automation, no unverified valve shutoffs. Inspect bilingual English/বাংলা alerts, assign available night crews under shift constraints, export immutable audit logs, and test schema resilience live.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2.5">
+              <button id="heroEnterAppBtn" type="button" class="btn-3d px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-extrabold text-xs flex items-center gap-2 shadow-[0_0_24px_rgba(34,211,238,0.45)]">
+                <span>Enter Live Command Platform</span>
+                <i data-lucide="arrow-down" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Vertical Interactive Scroll Chapter Rail -->
+      <div class="hidden md:flex flex-col items-end gap-2.5 absolute right-6 top-1/2 -translate-y-1/2 z-20">
+        <button data-beat="0" type="button" class="hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-cyan-200">
+          <span class="opacity-80 group-hover:opacity-100">01 Overview</span>
+          <span class="hero-rail-dot w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] transition-all"></span>
+        </button>
+        <button data-beat="1" type="button" class="hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-sky-300/60">
+          <span class="opacity-70 group-hover:opacity-100">02 Detect</span>
+          <span class="hero-rail-dot w-2 h-2 rounded-full bg-sky-500/40 transition-all"></span>
+        </button>
+        <button data-beat="2" type="button" class="hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-sky-300/60">
+          <span class="opacity-70 group-hover:opacity-100">03 Fuse</span>
+          <span class="hero-rail-dot w-2 h-2 rounded-full bg-sky-500/40 transition-all"></span>
+        </button>
+        <button data-beat="3" type="button" class="hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-sky-300/60">
+          <span class="opacity-70 group-hover:opacity-100">04 Command</span>
+          <span class="hero-rail-dot w-2 h-2 rounded-full bg-sky-500/40 transition-all"></span>
+        </button>
+      </div>
+
+      <!-- Bottom Scroll Progress Bar & Cue -->
+      <div class="relative z-20 max-w-[1520px] w-full mx-auto px-4 sm:px-8 pb-5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 text-[11px] font-mono text-sky-200/80">
+          <span id="heroScrollPct" class="text-cyan-300 font-bold">0%</span>
+          <div class="w-28 sm:w-44 h-1.5 rounded-full bg-slate-900/80 border border-cyan-500/25 overflow-hidden">
+            <div id="heroScrollBar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 rounded-full transition-all duration-100" style="width: 4%;"></div>
+          </div>
+          <span id="heroCameraModeLabel" class="hidden sm:inline text-sky-300/70">Camera: City Orbit</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-[11px] font-mono text-cyan-200/90 animate-float-slow">
+          <span>Scroll to fly through Dhaka DMAs</span>
+          <i data-lucide="mouse" class="w-4 h-4 text-cyan-300"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Anchor for Live Command Center -->
+  <div id="commandCenter"></div>
+
+  <!-- Top Command Header -->
+  <header class="bg-[#030f1f]/90 backdrop-blur-md text-white border-b border-cyan-500/25 sticky top-0 z-30 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)]">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400/30 to-blue-600/30 border border-cyan-300/40 shadow-[0_0_16px_rgba(34,211,238,0.35)] flex items-center justify-center shrink-0">
+          <i data-lucide="droplets" class="w-5 h-5 text-cyan-300"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">WASA 3D NRW Command Platform</h1>
+            <span id="policyVersionBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-950/90 text-cyan-300 border border-cyan-500/35 shadow-inner">policy v2.4.1-fusion</span>
+          </div>
+          <p class="text-[11px] text-sky-300/75 truncate">3D Spatial Digital Twin • Multi-Signal Leak Prioritization &amp; Human-in-the-Loop Dispatch</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Role Selector -->
+        <label class="sr-only" for="roleSelect">Operator Role</label>
+        <select id="roleSelect" class="bg-[#071c36] text-sky-100 text-xs rounded-lg px-2.5 py-1.5 border border-cyan-500/30 focus:outline-none focus:ring-2 focus:ring-cyan-400 shadow-inner">
+          <option value="coordinator">Role: Control Room Coordinator</option>
+          <option value="crew">Role: Field Crew Lead</option>
+          <option value="analyst">Role: NRW Analyst</option>
+        </select>
+
+        <!-- Return to 3D Hero -->
+        <button id="backToHeroBtn" type="button" class="btn-3d text-xs px-2.5 py-1.5 rounded-lg bg-[#08213f] hover:bg-[#0c2d54] border border-cyan-500/30 text-cyan-200 font-medium flex items-center gap-1">
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5 text-cyan-300"></i>
+          <span>3D Hero</span>
+        </button>
+
+        <!-- Timezone Toggle -->
+        <button id="tzToggleBtn" type="button" class="btn-3d text-xs px-2.5 py-1.5 rounded-lg bg-[#08213f] hover:bg-[#0c2d54] border border-cyan-500/30 text-sky-100 font-mono flex items-center gap-1.5">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-300"></i>
+          <span id="tzLabel">BST (UTC+6)</span>
+        </button>
+
+        <!-- Upload Data_Pack Button -->
+        <button id="openUploadBtn" type="button" class="btn-3d text-xs px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-slate-950 font-bold flex items-center gap-1.5">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>Ingest CSV/JSON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- System Health & Worker Observability Strip -->
+    <div class="bg-[#020914]/90 border-t border-cyan-500/15">
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div id="healthStrip" class="flex items-center gap-2 flex-wrap"></div>
+        <div class="flex items-center gap-3 text-sky-300/70 font-mono">
+          <span id="activeScenarioIndicator" class="text-cyan-300 font-semibold">Scenario: Baseline</span>
+          <span id="clockDisplay"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Degraded / Resilience Alert Banner (Hidden in normal mode) -->
+  <div id="globalResilienceBanner" class="hidden bg-amber-950/85 border-b border-amber-400/50 px-4 py-2.5 text-amber-100 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 font-medium">
+        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span id="globalResilienceText"></span>
+      </div>
+      <button id="resetResilienceBtn" type="button" class="btn-3d px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
+        Restore Services
+      </button>
+    </div>
+  </div>
+
+  <!-- Scenario Replay & Fault Injection Toolbar -->
+  <section class="bg-[#051428]/85 border-b border-cyan-500/20 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-[10px] font-mono font-semibold uppercase tracking-widest text-slate-400 mr-1">Replay</span>
+        <div class="inline-flex items-center flex-wrap gap-1 p-1 rounded-lg bg-[#030b16] border border-slate-700/60">
+          <button data-scenario="baseline" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">Baseline</button>
+          <button data-scenario="A" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">A: Billing Spike</button>
+          <button data-scenario="B" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">B: Report Flood</button>
+          <button data-scenario="C" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">C: Stale Pressure</button>
+          <button data-scenario="D" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">D: Combined Stress</button>
+          <button data-scenario="E" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">E: Case Closure</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300/70 mr-1">Resilience Demo:</span>
+        <select id="faultSelect" class="text-xs rounded-md border border-cyan-500/30 bg-[#071d38] px-2.5 py-1 text-sky-100 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+          <option value="normal">All Workers Healthy</option>
+          <option value="model_down">Model Service Down (Fallback Ranker)</option>
+          <option value="nlp_down">Citizen NLP Role Down (Partial Fusion)</option>
+        </select>
+        <button id="testInvalidIngestBtn" type="button" class="btn-3d text-xs px-2.5 py-1 rounded-md border border-rose-400/40 bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 font-medium flex items-center gap-1">
+          <i data-lucide="alert-octagon" class="w-3.5 h-3.5 text-rose-400"></i>
+          <span>Test Invalid Ingest</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI Summary Strip -->
+  <section class="max-w-[1600px] w-full mx-auto px-3 sm:px-5 pt-3">
+    <div id="kpiRow" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+  </section>
+
+  <!-- Main Workspace Grid -->
+  <main class="max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3 flex-1 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+    <!-- Left / Center Column (7 cols on XL) -->
+    <div class="xl:col-span-7 flex flex-col gap-3.5 min-w-0">
+      <!-- HERO 3D DHAKA WATER NETWORK DIGITAL TWIN -->
+      <section class="panel-3d rounded-2xl overflow-hidden relative">
+        <div class="px-3.5 py-2.5 border-b border-cyan-500/20 flex flex-wrap items-center justify-between gap-2 bg-[#041428]/80">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+            <h2 class="text-xs sm:text-sm font-bold tracking-wide text-white">3D Dhaka DMA Digital Twin — Live Leak &amp; Sensor Hologram</h2>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="toggleAutoOrbitBtn" type="button" class="btn-3d text-[11px] px-2 py-1 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-medium">Auto-Orbit: ON</button>
+            <button id="togglePipesBtn" type="button" class="btn-3d text-[11px] px-2 py-1 rounded bg-[#08213f] border border-cyan-500/30 text-sky-200 font-medium">Mains: ON</button>
+            <button id="resetCameraBtn" type="button" class="btn-3d text-[11px] px-2 py-1 rounded bg-[#08213f] border border-cyan-500/30 text-sky-200 font-medium">Reset View</button>
+          </div>
+        </div>
+
+        <!-- 3D WebGL Canvas + Projected HUD Callouts -->
+        <div id="city3dWrapper" class="relative w-full overflow-hidden select-none" style="height: 360px; background: radial-gradient(circle at 50% 35%, #07335e 0%, #021124 72%, #010914 100%);">
+          <canvas id="city3dCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <!-- Projected 3D Callout Overlay Layer -->
+          <div id="hudOverlayLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+          <!-- Bottom Legend Overlay -->
+          <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-[10px]">
+            <div class="flex items-center gap-2.5 bg-[#020d1d]/80 border border-cyan-500/25 backdrop-blur-md px-2.5 py-1 rounded-full text-sky-100">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]"></span>Suspected Loss</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]"></span>Conflict / Stale</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee]"></span>Normal / Watch</span>
+            </div>
+            <div class="bg-[#020d1d]/80 border border-cyan-500/25 backdrop-blur-md px-2.5 py-1 rounded-full text-sky-300/80 font-mono">
+              Drag to orbit • Scroll to zoom • Click beacon to inspect
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View Navigation Tabs -->
+      <div class="panel-3d rounded-xl p-1.5 flex items-center gap-1 flex-wrap">
+        <button data-tab="queue" type="button" class="tab-btn flex-1 min-w-[110px] px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="list-ordered" class="w-4 h-4"></i>
+          <span>Priority Queue</span>
+        </button>
+        <button data-tab="map" type="button" class="tab-btn flex-1 min-w-[110px] px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          <span>DMA Map</span>
+        </button>
+        <button data-tab="cases" type="button" class="tab-btn flex-1 min-w-[110px] px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span>Cases &amp; Audit</span>
+        </button>
+        <button data-tab="observability" type="button" class="tab-btn flex-1 min-w-[110px] px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+          <span>Observability</span>
+          <span id="logCountBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">0</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: Ranked Priority Queue -->
+      <div id="tab-queue" class="tab-panel flex flex-col gap-3">
+        <!-- Filter Bar -->
+        <div class="panel-3d rounded-xl p-3 flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[180px]">
+            <i data-lucide="search" class="w-4 h-4 text-sky-400/70 absolute left-2.5 top-2"></i>
+            <input id="queueSearchInput" type="text" placeholder="Filter DMA, ward, landmark, or WO..." class="w-full pl-8 pr-3 py-1.5 text-xs inset-well rounded-lg text-sky-100 placeholder-sky-400/50 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
+          </div>
+          <select id="confidenceFilter" class="text-xs inset-well rounded-lg px-2.5 py-1.5 text-sky-100">
+            <option value="all">All Confidence Levels</option>
+            <option value="High">High Confidence</option>
+            <option value="Medium">Medium Confidence</option>
+            <option value="Low">Low / Degraded</option>
+          </select>
+          <select id="reviewFilter" class="text-xs inset-well rounded-lg px-2.5 py-1.5 text-sky-100">
+            <option value="all">All Review States</option>
+            <option value="review_only">Review Required Only</option>
+            <option value="conflict_only">Signal Conflict Only</option>
+          </select>
+        </div>
+
+        <!-- Queue Cards List -->
+        <div id="queueList" class="flex flex-col gap-2.5"></div>
+      </div>
+
+      <!-- TAB 2: DMA Map -->
+      <div id="tab-map" class="tab-panel hidden panel-3d rounded-xl p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h2 class="text-sm font-bold text-white">Dhaka DMA Street-Level Geo Map</h2>
+            <p class="text-[11px] text-sky-300/70">Grounded Dhaka coordinates with critical sites. Dashed zones indicate stale or offline pressure feeds.</p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] flex-wrap text-sky-200">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>High Priority</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>Verification / Stale</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Normalized</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400 inline-block"></span>Critical Site</span>
+          </div>
+        </div>
+        <div id="dmaMapContainer" class="w-full rounded-lg border border-cyan-500/30 overflow-hidden" style="height: 460px;"></div>
+      </div>
+
+      <!-- TAB 3: Cases & Audit Trail -->
+      <div id="tab-cases" class="tab-panel hidden flex flex-col gap-3">
+        <!-- Crew Availability Strip -->
+        <div class="panel-3d rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-sky-300/80">Field Crew Capacity (crews.csv)</h2>
+            <span id="crewCapacitySummary" class="text-xs font-semibold text-cyan-300"></span>
+          </div>
+          <div id="crewCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Active Cases Table -->
+        <div class="panel-3d rounded-xl p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h2 class="text-sm font-bold text-white">Case Ownership &amp; Work Order Tracker</h2>
+            <div class="flex items-center gap-2">
+              <button id="copyAuditBtn" type="button" class="btn-3d text-xs px-2.5 py-1 rounded-md border border-cyan-500/30 bg-[#08213f] hover:bg-[#0d2e56] text-sky-100 font-medium flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-300"></i>
+                <span>Copy Audit JSON</span>
+              </button>
+              <button id="exportAuditBtn" type="button" class="btn-3d text-xs px-2.5 py-1 rounded-md bg-gradient-to-r from-cyan-500 to-sky-600 text-slate-950 font-bold flex items-center gap-1">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export Audit</span>
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-cyan-500/20 text-sky-300/70 uppercase text-[10px]">
+                  <th class="py-2 pr-2">Case / WO</th>
+                  <th class="py-2 px-2">DMA</th>
+                  <th class="py-2 px-2">Owner / Crew</th>
+                  <th class="py-2 px-2">Status</th>
+                  <th class="py-2 pl-2">Next Safe Step</th>
+                </tr>
+              </thead>
+              <tbody id="casesTableBody" class="divide-y divide-cyan-500/10"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Immutable Audit Log -->
+        <div class="panel-3d rounded-xl p-3.5">
+          <h2 class="text-sm font-bold text-white mb-2">Immutable Case &amp; Fusion Audit Trail</h2>
+          <div id="auditTrailList" class="flex flex-col gap-2 max-h-72 overflow-y-auto scrollbar-thin pr-1"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Observability & Ingest -->
+      <div id="tab-observability" class="tab-panel hidden flex flex-col gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="panel-3d rounded-xl p-3.5">
+            <h2 class="text-sm font-bold text-white mb-1">API Prioritization Latency (Load Evidence)</h2>
+            <p class="text-[11px] text-sky-300/70 mb-2">GET /api/queue p50 vs p95 latency (ms) under 25 concurrent requests</p>
+            <div class="relative h-48">
+              <canvas id="latencyChart"></canvas>
+            </div>
+          </div>
+          <div class="panel-3d rounded-xl p-3.5 flex flex-col justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-white mb-1">Schema Hygiene &amp; PII Redaction</h2>
+              <p class="text-[11px] text-sky-300/70 mb-3">Automated validation against Data_Pack/schemas/ with phone/email scrubbing.</p>
+              <div id="ingestStatsGrid" class="grid grid-cols-2 gap-2"></div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-cyan-500/15 flex items-center justify-between text-[11px] text-sky-300/70">
+              <span>PII Redaction Filter: <strong class="text-emerald-400">ACTIVE</strong></span>
+              <button id="clearLogsBtn" type="button" class="text-cyan-300 hover:underline font-medium">Clear View</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-3d rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-white">Structured Event &amp; Ingest Rejection Logs</h2>
+            <span class="text-[11px] font-mono text-cyan-300/70">JSONL Stream</span>
+          </div>
+          <div id="obsLogsList" class="flex flex-col gap-1.5 max-h-80 overflow-y-auto scrollbar-thin font-mono text-[11px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Dimensional Evidence, Fusion & Case Action Panel (5 cols on XL) -->
+    <aside class="xl:col-span-5 panel-3d rounded-2xl overflow-hidden flex flex-col min-w-0">
+      <div id="detailPanel" class="p-4 flex flex-col gap-4"></div>
+    </aside>
+  </main>
+
+  <!-- Data_Pack CSV/JSON Upload Modal -->
+  <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel-3d rounded-2xl max-w-lg w-full p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white">Ingest Data_Pack File (CSV or JSON)</h3>
+        <button id="closeUploadBtn" type="button" class="text-sky-300/70 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-sky-200/80 mb-3">
+        Upload a <code class="bg-cyan-950 px-1.5 py-0.5 rounded text-cyan-300">Data_Pack</code> file (e.g. <code class="bg-cyan-950 px-1 rounded text-cyan-300">dma_metrics.csv</code>, <code class="bg-cyan-950 px-1 rounded text-cyan-300">invalid_ingest.csv</code>, <code class="bg-cyan-950 px-1 rounded text-cyan-300">pressure_feed_status.json</code>, or <code class="bg-cyan-950 px-1 rounded text-cyan-300">work_order_update.json</code>). Schema errors and unknown DMA IDs are rejected and logged with PII redaction.
+      </p>
+      <div class="border-2 border-dashed border-cyan-500/35 rounded-xl p-5 text-center inset-well mb-3">
+        <input id="fileUploadInput" type="file" accept=".csv,.json" class="block w-full text-xs text-sky-200 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-cyan-500 file:text-slate-950 hover:file:bg-cyan-400" />
+      </div>
+      <div id="uploadFeedback" class="hidden text-xs rounded-lg p-2.5 mb-3"></div>
+      <div class="flex items-center justify-between text-[11px] text-sky-300/70">
+        <span>Validates UTC timestamps, DMA master IDs &amp; quality flags</span>
+        <button id="closeUploadFooterBtn" type="button" class="btn-3d px-3 py-1.5 rounded-md bg-cyan-500 text-slate-950 font-bold text-xs hover:bg-cyan-400">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // 1. GROUNDED DHAKA DMA DATA & INITIAL SYNTHETIC BASELINE
+    // =========================================================================
+    const BASE_TIME_ISO = '2026-12-04T08:32:00Z'; // 14:32 BST (UTC+6)
+
+    const INITIAL_CREWS = [
+      { id: 'CREW-N1', name: 'Acoustic Team Alpha', shift: 'Night (18:00-02:00 BST)', specialty: 'Acoustic Leak Survey', status: 'Available', activeCase: null },
+      { id: 'CREW-N2', name: 'Field Verification Unit B', shift: 'Night (18:00-02:00 BST)', specialty: 'Pressure & Valve Check', status: 'Busy', activeCase: 'WO-8831' },
+      { id: 'CREW-D1', name: 'Meter Audit Squad C', shift: 'Day (08:00-17:00 BST)', specialty: 'CIS / Meter Verification', status: 'Available', activeCase: null },
+      { id: 'CREW-A1', name: 'Emergency Excavation D', shift: 'Standby (24/7)', specialty: 'Pipe Joint Repair', status: 'Standby', activeCase: null }
+    ];
+
+    function createBaselineDMAs() {
+      return [
+        {
+          id: 'DMA-GUL-014',
+          name: 'Gulshan-1 North',
+          ward: 'DNCC Ward 19 (Gulshan)',
+          coords: [23.7803, 90.4168],
+          pos3d: [9.5, 0, -2.0],
+          criticalSite: { name: 'Gulshan Community Clinic', distanceM: 380, type: 'Clinic', coords: [23.7826, 90.4192] },
+          sensorStatus: 'live',
+          lastLiveAt: '2026-12-04T08:30:00Z',
+          rankFrozenAt: null,
+          patterns: ['Night-Flow Uplift', 'Report Cluster'],
+          dataQualityFlags: ['ok'],
+          scores: { temporal: 86, hydraulic: 78, nlp: 74, impact: 84 },
+          fusion: {
+            confidence: 'High',
+            reviewRequired: false,
+            conflict: false,
+            conflictNote: null,
+            nrwBand: '42-55 kL/day',
+            nextStep: 'Dispatch Acoustic Team Alpha — verify leak location before excavation',
+            alternatives: [
+              'Direct excavation (rejected: acoustic pinpointing avoids unnecessary road cut)',
+              'Monitor 24h more (rejected: clinic within 380m + 7-day upward night-flow drift)'
+            ],
+            humanDecision: 'Confirm crew dispatch approval and check night shift overlap with WO-8831.'
+          },
+          metrics: {
+            nightFlowDeltaPct: 18.4,
+            inflowKl: 1420,
+            meteredKl: 1095,
+            apparentLossKl: 325,
+            pressureBar: 1.45,
+            historyLabels: ['D-13','D-12','D-11','D-10','D-9','D-8','D-7','D-6','D-5','D-4','D-3','D-2','D-1','Today'],
+            baselineSeries: [41,40,42,41,40,41,42,41,40,41,41,42,41,41],
+            observedSeries: [41,40,42,41,40,41,43,44,45,46,47,47.5,48.1,48.5],
+            syntheticCutoffIdx: 10
+          },
+          reports: {
+            rawCount: 9,
+            dedupClusters: 4,
+            languages: 'BN / Banglish / EN',
+            landmarks: ['Gulshan-1 Circle', 'Road 23 Mosque'],
+            samples: [
+              { id: 'R-401', text: 'Gulshan 1 road 23 e panir pressure khub kom 2 din dhore', lang: 'Banglish (tagged en)', landmark: 'Road 23', dupCount: 3 },
+              { id: 'R-405', text: 'গুলশান ১ ক্লিনিকের পাশে পানির লাইন চুইয়ে পানি পড়ছে', lang: 'Bangla', landmark: 'Gulshan Clinic', dupCount: 2 }
+            ]
+          },
+          workOrder: {
+            woId: 'WO-8831',
+            openDays: 13,
+            status: 'Assigned',
+            owner: 'Nadia Rahman (Coordinator)',
+            assignedCrew: 'CREW-N2',
+            resolutionCode: null,
+            notes: 'Recurring low-pressure complaint near Road 23 junction.'
+          }
+        },
+        {
+          id: 'DMA-MDP-007',
+          name: 'Mohammadpur Beribadh',
+          ward: 'DNCC Ward 33 (Mohammadpur)',
+          coords: [23.7580, 90.3580],
+          pos3d: [-11.5, 0, 5.5],
+          criticalSite: { name: 'Mohammadpur Maternity Clinic', distanceM: 320, type: 'Clinic', coords: [23.7602, 90.3555] },
+          sensorStatus: 'live',
+          lastLiveAt: '2026-12-04T08:29:00Z',
+          rankFrozenAt: null,
+          patterns: ['Hydraulic Stress'],
+          dataQualityFlags: ['ok'],
+          scores: { temporal: 62, hydraulic: 71, nlp: 58, impact: 79 },
+          fusion: {
+            confidence: 'Medium',
+            reviewRequired: false,
+            conflict: false,
+            conflictNote: null,
+            nrwBand: '28-36 kL/day',
+            nextStep: 'Schedule pressure logger verification at Beribadh sub-main',
+            alternatives: [
+              'Immediate acoustic sweep (deferred: higher-confidence drift in DMA-GUL-014)',
+              'Close without check (rejected: maternity clinic within 320m)'
+            ],
+            humanDecision: 'Decide whether to hold for next available night crew or assign day verification.'
+          },
+          metrics: {
+            nightFlowDeltaPct: 9.2,
+            inflowKl: 1680,
+            meteredKl: 1385,
+            apparentLossKl: 295,
+            pressureBar: 1.32,
+            historyLabels: ['D-13','D-12','D-11','D-10','D-9','D-8','D-7','D-6','D-5','D-4','D-3','D-2','D-1','Today'],
+            baselineSeries: [52,51,52,53,52,51,52,52,53,52,52,51,52,52],
+            observedSeries: [52,51,52,53,52,51,52,53,54,54.5,55,55.8,56.2,56.8],
+            syntheticCutoffIdx: 10
+          },
+          reports: {
+            rawCount: 4,
+            dedupClusters: 2,
+            languages: 'BN / Banglish',
+            landmarks: ['Beribadh Tin Rasta', 'Bosila Road'],
+            samples: [
+              { id: 'R-512', text: 'বেড়িবাঁধ তিন রাস্তার মোড়ে সকাল থেকে পানির চাপ কম', lang: 'Bangla', landmark: 'Beribadh', dupCount: 2 }
+            ]
+          },
+          workOrder: {
+            woId: 'WO-8844',
+            openDays: 6,
+            status: 'Open',
+            owner: 'Unassigned',
+            assignedCrew: null,
+            resolutionCode: null,
+            notes: 'Boundary valve pressure fluctuation reported last week.'
+          }
+        },
+        {
+          id: 'DMA-DHN-003',
+          name: 'Dhanmondi Lake West',
+          ward: 'DSCC Ward 15 (Dhanmondi)',
+          coords: [23.7450, 90.3767],
+          pos3d: [-1.5, 0, 9.5],
+          criticalSite: { name: 'Dhanmondi Govt Girls School', distanceM: 290, type: 'School', coords: [23.7471, 90.3748] },
+          sensorStatus: 'live',
+          lastLiveAt: '2026-12-04T08:31:00Z',
+          rankFrozenAt: null,
+          patterns: ['Mild Night-Flow Drift'],
+          dataQualityFlags: ['ok'],
+          scores: { temporal: 54, hydraulic: 50, nlp: 42, impact: 68 },
+          fusion: {
+            confidence: 'High',
+            reviewRequired: false,
+            conflict: false,
+            conflictNote: null,
+            nrwBand: '16-24 kL/day',
+            nextStep: 'Continue telemetry watch; inspect during next scheduled ward sweep',
+            alternatives: [
+              'Urgent night dispatch (rejected: pressure within operating band)',
+              'Meter recalibration (not indicated: consumption tracks inflow normally)'
+            ],
+            humanDecision: 'Verify whether school peak hours show localized pressure dips.'
+          },
+          metrics: {
+            nightFlowDeltaPct: 5.1,
+            inflowKl: 1210,
+            meteredKl: 1040,
+            apparentLossKl: 170,
+            pressureBar: 1.78,
+            historyLabels: ['D-13','D-12','D-11','D-10','D-9','D-8','D-7','D-6','D-5','D-4','D-3','D-2','D-1','Today'],
+            baselineSeries: [35,34,35,36,35,35,34,35,35,36,35,35,35,35],
+            observedSeries: [35,34,35,36,35,35,34,35,35.5,36,36.2,36.4,36.6,36.8],
+            syntheticCutoffIdx: 10
+          },
+          reports: {
+            rawCount: 2,
+            dedupClusters: 1,
+            languages: 'EN / BN',
+            landmarks: ['Satmasjid Road'],
+            samples: [
+              { id: 'R-601', text: 'Slight drop in water flow near Satmasjid Road 9/A', lang: 'English', landmark: 'Satmasjid Road', dupCount: 1 }
+            ]
+          },
+          workOrder: {
+            woId: 'WO-8850',
+            openDays: 3,
+            status: 'Open',
+            owner: 'Tariq Hasan (NRW Analyst)',
+            assignedCrew: null,
+            resolutionCode: null,
+            notes: 'Routine watch item.'
+          }
+        },
+        {
+          id: 'DMA-MIR-011',
+          name: 'Mirpur-10 Commercial',
+          ward: 'DNCC Ward 03 (Mirpur)',
+          coords: [23.7942, 90.3632],
+          pos3d: [-8.5, 0, -7.5],
+          criticalSite: { name: 'Mirpur General Hospital', distanceM: 410, type: 'Hospital', coords: [23.7965, 90.3658] },
+          sensorStatus: 'live',
+          lastLiveAt: '2026-12-04T08:30:00Z',
+          rankFrozenAt: null,
+          patterns: ['Baseline Stable'],
+          dataQualityFlags: ['ok'],
+          scores: { temporal: 34, hydraulic: 38, nlp: 30, impact: 60 },
+          fusion: {
+            confidence: 'High',
+            reviewRequired: false,
+            conflict: false,
+            conflictNote: null,
+            nrwBand: '10-15 kL/day',
+            nextStep: 'No field dispatch needed; keep under automated watch',
+            alternatives: ['Routine meter audit on next billing cycle'],
+            humanDecision: 'No immediate action required.'
+          },
+          metrics: {
+            nightFlowDeltaPct: 1.8,
+            inflowKl: 1540,
+            meteredKl: 1360,
+            apparentLossKl: 180,
+            pressureBar: 1.85,
+            historyLabels: ['D-13','D-12','D-11','D-10','D-9','D-8','D-7','D-6','D-5','D-4','D-3','D-2','D-1','Today'],
+            baselineSeries: [46,45,46,46,47,46,45,46,46,46,46,46,45,46],
+            observedSeries: [46,45,46,46,47,46,45,46,46,46.2,46.4,46.5,46.6,46.8],
+            syntheticCutoffIdx: 10
+          },
+          reports: {
+            rawCount: 1,
+            dedupClusters: 1,
+            languages: 'BN',
+            landmarks: ['Mirpur 10 Golchattar'],
+            samples: [
+              { id: 'R-702', text: 'মিরপুর ১০ গোলচত্বরের পাশে সামান্য লিক দেখা গেছে', lang: 'Bangla', landmark: 'Mirpur 10', dupCount: 1 }
+            ]
+          },
+          workOrder: {
+            woId: 'WO-8862',
+            openDays: 2,
+            status: 'Open',
+            owner: 'Unassigned',
+            assignedCrew: null,
+            resolutionCode: null,
+            notes: 'Low-severity monitoring ticket.'
+          }
+        },
+        {
+          id: 'DMA-UTT-005',
+          name: 'Uttara Sector 7',
+          ward: 'DNCC Ward 01 (Uttara)',
+          coords: [23.8667, 90.4042],
+          pos3d: [3.5, 0, -12.5],
+          criticalSite: { name: 'Uttara Modern Medical Clinic', distanceM: 450, type: 'Clinic', coords: [23.8688, 90.4015] },
+          sensorStatus: 'live',
+          lastLiveAt: '2026-12-04T08:31:00Z',
+          rankFrozenAt: null,
+          patterns: ['Baseline Stable'],
+          dataQualityFlags: ['ok'],
+          scores: { temporal: 22, hydraulic: 25, nlp: 18, impact: 44 },
+          fusion: {
+            confidence: 'High',
+            reviewRequired: false,
+            conflict: false,
+            conflictNote: null,
+            nrwBand: '6-10 kL/day',
+            nextStep: 'Normal operations; no action required',
+            alternatives: ['None required'],
+            humanDecision: 'Routine monitoring only.'
+          },
+          metrics: {
+            nightFlowDeltaPct: 0.4,
+            inflowKl: 1120,
+            meteredKl: 1015,
+            apparentLossKl: 105,
+            pressureBar: 1.92,
+            historyLabels: ['D-13','D-12','D-11','D-10','D-9','D-8','D-7','D-6','D-5','D-4','D-3','D-2','D-1','Today'],
+            baselineSeries: [31,31,32,31,30,31,31,32,31,31,31,31,31,31],
+            observedSeries: [31,31,32,31,30,31,31,32,31,31,31.1,31.0,31.1,31.1],
+            syntheticCutoffIdx: 10
+          },
+          reports: {
+            rawCount: 0,
+            dedupClusters: 0,
+            languages: '—',
+            landmarks: [],
+            samples: []
+          },
+          workOrder: {
+            woId: 'WO-8871',
+            openDays: 0,
+            status: 'Closed',
+            owner: 'Nadia Rahman (Coordinator)',
+            assignedCrew: 'CREW-D1',
+            resolutionCode: 'METER_VERIFIED_OK',
+            notes: 'Routine sector balance verified.'
+          }
+        }
+      ];
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      dmas: createBaselineDMAs(),
+      crews: JSON.parse(JSON.stringify(INITIAL_CREWS)),
+      selectedDmaId: 'DMA-GUL-014',
+      activeTab: 'queue',
+      activeScenario: 'baseline',
+      faultMode: 'normal',
+      role: 'coordinator',
+      useBST: true,
+      alertLang: 'en',
+      searchQuery: '',
+      confidenceFilter: 'all',
+      reviewFilter: 'all',
+      autoOrbit: !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+      showPipes: true,
+      ingestStats: { accepted: 184, rejected: 0, dedupSaved: 6, piiRedacted: 3 },
+      auditLog: [
+        { ts: '2026-12-04T07:45:00Z', actor: 'System (Fusion v2.4.1)', dmaId: 'DMA-GUL-014', woId: 'WO-8831', action: 'PRIORITIZED', detail: 'Ranked #1 via Temporal (+18.4% night-flow) + Citizen Cluster (4 unique). Confidence: High.' },
+        { ts: '2026-12-04T08:05:00Z', actor: 'Nadia Rahman (Coordinator)', dmaId: 'DMA-GUL-014', woId: 'WO-8831', action: 'ASSIGNED', detail: 'Assigned CREW-N2 (Field Verification Unit B) for acoustic check before excavation.' }
+      ],
+      obsLogs: [
+        { ts: '2026-12-04T08:30:02Z', level: 'INFO', service: 'ingest-worker', msg: 'Loaded baseline Data_Pack (5 DMAs, 14d synthetic+starter history, 4 crews).' },
+        { ts: '2026-12-04T08:30:04Z', level: 'INFO', service: 'fusion-policy', msg: 'Completed 4-role ranking cycle (policy=v2.4.1-fusion, latency=38ms).' },
+        { ts: '2026-12-04T08:31:10Z', level: 'INFO', service: 'pii-redactor', msg: 'Scrubbed 3 phone/contact tokens from citizen_reports.csv prior to NLP indexing.' }
+      ]
+    };
+
+    let detailChartInstance = null;
+    let latencyChartInstance = null;
+    let leafletMap = null;
+    let leafletLayerGroup = null;
+
+    // =========================================================================
+    // 3. THREE.JS 3D DHAKA DIGITAL TWIN ENGINE
+    // =========================================================================
+    const twin3d = {
+      scene: null,
+      camera: null,
+      renderer: null,
+      animId: null,
+      dmaNodes: {}, // keyed by dma.id -> { group, rings, beam, core, anchor3d, colorHex }
+      pipeGroup: null,
+      pulses: [],
+      hudElements: {},
+      spherical: { theta: 0.62, phi: 0.92, radius: 34 },
+      targetSpherical: { theta: 0.62, phi: 0.92, radius: 34 },
+      lookTarget: new THREE.Vector3(0, 1.2, 0),
+      desiredLookTarget: new THREE.Vector3(0, 1.2, 0),
+      isDragging: false,
+      lastPointer: { x: 0, y: 0 },
+      clock: null,
+      ready: false
+    };
+
+    function getDma3dColor(dma) {
+      if (dma.sensorStatus !== 'live' || dma.fusion.conflict || dma.dataQualityFlags.includes('billing_batch')) {
+        return { hex: 0xfbbf24, css: '#fbbf24', label: dma.sensorStatus === 'offline' ? 'Sensor Offline' : dma.sensorStatus === 'stale' ? 'Stale Feed' : dma.dataQualityFlags.includes('billing_batch') ? 'Billing Artifact' : 'Signal Conflict' };
+      }
+      if (dma.compositeScore >= 70) {
+        return { hex: 0xfb7185, css: '#fb7185', label: 'Suspected Loss' };
+      }
+      if (dma.compositeScore >= 52) {
+        return { hex: 0x38bdf8, css: '#38bdf8', label: 'Monitor / Stress' };
+      }
+      return { hex: 0x22d3ee, css: '#22d3ee', label: 'Normal Flow' };
+    }
+
+    function init3DCity() {
+      const canvas = document.getElementById('city3dCanvas');
+      const wrapper = document.getElementById('city3dWrapper');
+      if (!canvas || !wrapper || typeof THREE === 'undefined') return;
+
+      try {
+        twin3d.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      } catch (err) {
+        return; // Graceful fallback if WebGL unavailable
+      }
+
+      const w = wrapper.clientWidth || 720;
+      const h = wrapper.clientHeight || 360;
+      twin3d.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      twin3d.renderer.setSize(w, h, false);
+      twin3d.renderer.shadowMap.enabled = true;
+      twin3d.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      twin3d.scene = new THREE.Scene();
+      twin3d.scene.fog = new THREE.FogExp2(0x031428, 0.017);
+
+      twin3d.camera = new THREE.PerspectiveCamera(42, w / h, 0.5, 160);
+      twin3d.clock = new THREE.Clock();
+
+      // Dramatic Dimensional Lighting (Oceanic Cyan Key + Rim + Hemisphere Bounce)
+      const hemi = new THREE.HemisphereLight(0x38bdf8, 0x020c1a, 0.72);
+      twin3d.scene.add(hemi);
+
+      const dirLight = new THREE.DirectionalLight(0x7dd3fc, 1.35);
+      dirLight.position.set(18, 28, 14);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.camera.near = 2;
+      dirLight.shadow.camera.far = 75;
+      dirLight.shadow.camera.left = -26;
+      dirLight.shadow.camera.right = 26;
+      dirLight.shadow.camera.top = 26;
+      dirLight.shadow.camera.bottom = -26;
+      twin3d.scene.add(dirLight);
+
+      const rimLight = new THREE.DirectionalLight(0x0284c7, 0.85);
+      rimLight.position.set(-22, 14, -18);
+      twin3d.scene.add(rimLight);
+
+      // Base Ground Plane + Luminous Blueprint Grid
+      const groundGeo = new THREE.PlaneGeometry(90, 90);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x031830, roughness: 0.85, metalness: 0.25 });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      twin3d.scene.add(ground);
+
+      const gridHelper = new THREE.GridHelper(64, 32, 0x0ea5e9, 0x072c4d);
+      gridHelper.position.y = 0.02;
+      gridHelper.material.opacity = 0.45;
+      gridHelper.material.transparent = true;
+      twin3d.scene.add(gridHelper);
+
+      // Procedural Extruded City Skyline (Deterministic seed so layout stays stable)
+      let seed = 4219;
+      function rand() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+
+      const bldgMatMain = new THREE.MeshStandardMaterial({
+        color: 0x073660,
+        roughness: 0.42,
+        metalness: 0.48,
+        emissive: 0x02162b,
+        emissiveIntensity: 0.4
+      });
+      const bldgMatTall = new THREE.MeshStandardMaterial({
+        color: 0x0a4b82,
+        roughness: 0.3,
+        metalness: 0.58,
+        emissive: 0x032445,
+        emissiveIntensity: 0.55
+      });
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22 });
+
+      const dmaCenters = createBaselineDMAs().map(d => ({ x: d.pos3d[0], z: d.pos3d[2] }));
+      const cityGroup = new THREE.Group();
+
+      for (let i = 0; i < 195; i++) {
+        const bx = (rand() - 0.5) * 40;
+        const bz = (rand() - 0.5) * 34;
+
+        // Keep immediate radar ring clear around each DMA sensor node
+        let tooClose = false;
+        for (const c of dmaCenters) {
+          const dist = Math.hypot(bx - c.x, bz - c.z);
+          if (dist < 2.6) { tooClose = true; break; }
+        }
+        if (tooClose) continue;
+
+        const bw = 0.75 + rand() * 1.65;
+        const bd = 0.75 + rand() * 1.65;
+        const distCenter = Math.hypot(bx, bz);
+        const heightBoost = Math.max(0.3, 1.35 - distCenter / 22);
+        const bh = (0.6 + Math.pow(rand(), 1.8) * 5.2) * heightBoost;
+
+        const geo = new THREE.BoxGeometry(bw, bh, bd);
+        const mesh = new THREE.Mesh(geo, bh > 3.2 ? bldgMatTall : bldgMatMain);
+        mesh.position.set(bx, bh / 2, bz);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        cityGroup.add(mesh);
+
+        // Subtle cyan architectural rim edges on taller buildings
+        if (bh > 2.2) {
+          const edges = new THREE.EdgesGeometry(geo);
+          const line = new THREE.LineSegments(edges, edgeMat);
+          line.position.copy(mesh.position);
+          cityGroup.add(line);
+        }
+      }
+      twin3d.scene.add(cityGroup);
+
+      // Glowing Subsurface Water-Main Network Pipes connecting DMAs
+      twin3d.pipeGroup = new THREE.Group();
+      const pipeLinks = [
+        [0, 3], // GUL - MIR
+        [0, 4], // GUL - UTT
+        [0, 2], // GUL - DHN
+        [2, 1], // DHN - MDP
+        [1, 3], // MDP - MIR
+        [3, 4]  // MIR - UTT
+      ];
+      const baseDmas = createBaselineDMAs();
+      const pipeMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.55 });
+      const pulseMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+
+      pipeLinks.forEach(([aIdx, bIdx]) => {
+        const pA = new THREE.Vector3(...baseDmas[aIdx].pos3d);
+        const pB = new THREE.Vector3(...baseDmas[bIdx].pos3d);
+        pA.y = 0.14; pB.y = 0.14;
+        const mid = pA.clone().lerp(pB, 0.5);
+        mid.y = 0.14;
+        const curve = new THREE.LineCurve3(pA, pB);
+        const tubeGeo = new THREE.TubeGeometry(curve, 12, 0.08, 6, false);
+        const tube = new THREE.Mesh(tubeGeo, pipeMat);
+        twin3d.pipeGroup.add(tube);
+
+        // Animated flow droplet pulse along each trunk main
+        const pulseMesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), pulseMat);
+        twin3d.pipeGroup.add(pulseMesh);
+        twin3d.pulses.push({ mesh: pulseMesh, start: pA, end: pB, t: rand(), speed: 0.14 + rand() * 0.12 });
+      });
+      twin3d.scene.add(twin3d.pipeGroup);
+
+      // Create 5 DMA Radar Ripple + Holographic Beacon Nodes + HUD Callout Cards
+      const hudLayer = document.getElementById('hudOverlayLayer');
+      hudLayer.innerHTML = '';
+
+      baseDmas.forEach(d => {
+        const group = new THREE.Group();
+        group.position.set(d.pos3d[0], 0.06, d.pos3d[2]);
+
+        // 3 Concentric Animated Radar Rings
+        const rings = [];
+        for (let r = 0; r < 3; r++) {
+          const inner = 0.55 + r * 0.55;
+          const ringGeo = new THREE.RingGeometry(inner, inner + 0.14, 36);
+          const ringMat = new THREE.MeshBasicMaterial({
+            color: 0x22d3ee,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.85 - r * 0.22
+          });
+          const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+          ringMesh.rotation.x = -Math.PI / 2;
+          ringMesh.position.y = 0.03 + r * 0.01;
+          group.add(ringMesh);
+          rings.push(ringMesh);
+        }
+
+        // Glowing Center Core Disc
+        const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const core = new THREE.Mesh(new THREE.CircleGeometry(0.32, 24), coreMat);
+        core.rotation.x = -Math.PI / 2;
+        core.position.y = 0.06;
+        group.add(core);
+
+        // Vertical Holographic Leader Stem (like reference image!)
+        const stemHeight = 5.4;
+        const stemGeo = new THREE.CylinderGeometry(0.035, 0.035, stemHeight, 8);
+        const stemMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.88 });
+        const stem = new THREE.Mesh(stemGeo, stemMat);
+        stem.position.y = stemHeight / 2;
+        group.add(stem);
+
+        // Subtle PointLight glow on surrounding buildings
+        const pLight = new THREE.PointLight(0x22d3ee, 1.3, 9);
+        pLight.position.y = 1.6;
+        group.add(pLight);
+
+        twin3d.scene.add(group);
+        twin3d.dmaNodes[d.id] = {
+          group,
+          rings,
+          core,
+          stem,
+          pLight,
+          anchor3d: new THREE.Vector3(d.pos3d[0], stemHeight + 0.15, d.pos3d[2])
+        };
+
+        // Floating HUD Callout DOM Element
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.dataset.dmaId = d.id;
+        el.className = 'hud-callout px-2.5 py-1.5 rounded-md border text-left shadow-lg';
+        el.addEventListener('click', () => {
+          state.selectedDmaId = d.id;
+          focus3DCameraOn(d.pos3d);
+          renderAll();
+        });
+        hudLayer.appendChild(el);
+        twin3d.hudElements[d.id] = el;
+      });
+
+      // Pointer Orbit & Wheel Zoom Controls
+      canvas.addEventListener('pointerdown', (e) => {
+        twin3d.isDragging = true;
+        state.autoOrbit = false;
+        updateAutoOrbitBtn();
+        twin3d.lastPointer = { x: e.clientX, y: e.clientY };
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!twin3d.isDragging) return;
+        const dx = e.clientX - twin3d.lastPointer.x;
+        const dy = e.clientY - twin3d.lastPointer.y;
+        twin3d.lastPointer = { x: e.clientX, y: e.clientY };
+        twin3d.targetSpherical.theta -= dx * 0.007;
+        twin3d.targetSpherical.phi = Math.max(0.38, Math.min(1.32, twin3d.targetSpherical.phi - dy * 0.006));
+      });
+      canvas.addEventListener('pointerup', () => { twin3d.isDragging = false; });
+      canvas.addEventListener('pointercancel', () => { twin3d.isDragging = false; });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        twin3d.targetSpherical.radius = Math.max(18, Math.min(48, twin3d.targetSpherical.radius + e.deltaY * 0.025));
+      }, { passive: false });
+
+      window.addEventListener('resize', handle3DResize);
+      twin3d.ready = true;
+      sync3DNodesWithState(getRankedDMAs());
+      start3DLoop();
+    }
+
+    function handle3DResize() {
+      if (!twin3d.ready) return;
+      const wrapper = document.getElementById('city3dWrapper');
+      if (!wrapper) return;
+      const w = wrapper.clientWidth || 720;
+      const h = wrapper.clientHeight || 360;
+      twin3d.camera.aspect = w / h;
+      twin3d.camera.updateProjectionMatrix();
+      twin3d.renderer.setSize(w, h, false);
+    }
+
+    function focus3DCameraOn(pos3d) {
+      if (!twin3d.ready) return;
+      twin3d.desiredLookTarget.set(pos3d[0] * 0.45, 1.2, pos3d[2] * 0.45);
+      twin3d.targetSpherical.radius = 27;
+    }
+
+    function sync3DNodesWithState(ranked) {
+      if (!twin3d.ready) return;
+      if (twin3d.pipeGroup) twin3d.pipeGroup.visible = state.showPipes;
+
+      ranked.forEach(d => {
+        const node = twin3d.dmaNodes[d.id];
+        const hud = twin3d.hudElements[d.id];
+        if (!node || !hud) return;
+
+        const style = getDma3dColor(d);
+        const isSel = d.id === state.selectedDmaId;
+
+        node.rings.forEach(r => r.material.color.setHex(style.hex));
+        node.stem.material.color.setHex(isSel ? 0xffffff : style.hex);
+        node.pLight.color.setHex(style.hex);
+        node.pLight.intensity = isSel ? 2.4 : 1.3;
+
+        hud.style.background = isSel ? 'rgba(6, 32, 62, 0.94)' : 'rgba(3, 18, 38, 0.82)';
+        hud.style.borderColor = isSel ? '#67e8f9' : style.css;
+        hud.style.boxShadow = isSel
+          ? `0 0 18px ${style.css}66, inset 0 1px 0 rgba(255,255,255,0.35)`
+          : `0 6px 16px rgba(0,0,0,0.65)`;
+        hud.style.zIndex = isSel ? '25' : '15';
+
+        hud.innerHTML = `
+          <div class="flex items-center justify-between gap-2 whitespace-nowrap">
+            <span class="text-[10px] font-mono font-bold text-white">#${d.rank} ${d.id}</span>
+            <span class="text-[9px] font-bold px-1 py-0.2 rounded" style="background:${style.css}26; color:${style.css};">${d.compositeScore}</span>
+          </div>
+          <div class="text-[10px] font-semibold leading-tight mt-0.5 whitespace-nowrap" style="color:${style.css};">${style.label}</div>
+        `;
+      });
+    }
+
+    function start3DLoop() {
+      if (twin3d.animId) cancelAnimationFrame(twin3d.animId);
+
+      function animate() {
+        twin3d.animId = requestAnimationFrame(animate);
+        if (!twin3d.ready) return;
+
+        const dt = Math.min(twin3d.clock.getDelta(), 0.05);
+        const t = twin3d.clock.getElapsedTime();
+
+        if (state.autoOrbit && !twin3d.isDragging) {
+          twin3d.targetSpherical.theta += dt * 0.11;
+        }
+
+        // Smooth camera damping
+        twin3d.spherical.theta += (twin3d.targetSpherical.theta - twin3d.spherical.theta) * 0.08;
+        twin3d.spherical.phi += (twin3d.targetSpherical.phi - twin3d.spherical.phi) * 0.08;
+        twin3d.spherical.radius += (twin3d.targetSpherical.radius - twin3d.spherical.radius) * 0.08;
+        twin3d.lookTarget.lerp(twin3d.desiredLookTarget, 0.08);
+
+        const sinPhi = Math.sin(twin3d.spherical.phi);
+        twin3d.camera.position.set(
+          twin3d.lookTarget.x + twin3d.spherical.radius * sinPhi * Math.sin(twin3d.spherical.theta),
+          twin3d.lookTarget.y + twin3d.spherical.radius * Math.cos(twin3d.spherical.phi),
+          twin3d.lookTarget.z + twin3d.spherical.radius * sinPhi * Math.cos(twin3d.spherical.theta)
+        );
+        twin3d.camera.lookAt(twin3d.lookTarget);
+
+        // Animate Radar Ripples per DMA
+        Object.entries(twin3d.dmaNodes).forEach(([id, node], idx) => {
+          const dmaObj = state.dmas.find(x => x.id === id);
+          const speed = dmaObj && dmaObj.sensorStatus === 'offline' ? 0.35 : (id === state.selectedDmaId ? 1.8 : 1.15);
+          node.rings.forEach((ring, rIdx) => {
+            const phase = (t * speed + idx * 0.4 + rIdx * 0.33) % 1;
+            const sc = 0.65 + phase * 1.15;
+            ring.scale.set(sc, sc, 1);
+            ring.material.opacity = (1 - phase) * (id === state.selectedDmaId ? 0.95 : 0.72);
+          });
+        });
+
+        // Animate Flow Pulses along Trunk Mains
+        if (state.showPipes) {
+          twin3d.pulses.forEach(p => {
+            p.t = (p.t + dt * p.speed) % 1;
+            p.mesh.position.lerpVectors(p.start, p.end, p.t);
+          });
+        }
+
+        twin3d.renderer.render(twin3d.scene, twin3d.camera);
+
+        // Project 3D Beacon Tips to 2D HUD Callout Coordinates
+        const wrapper = document.getElementById('city3dWrapper');
+        const w = wrapper.clientWidth;
+        const h = wrapper.clientHeight;
+        Object.entries(twin3d.dmaNodes).forEach(([id, node]) => {
+          const hud = twin3d.hudElements[id];
+          if (!hud) return;
+          const proj = node.anchor3d.clone().project(twin3d.camera);
+          if (proj.z > 1) {
+            hud.style.display = 'none';
+          } else {
+            const x = (proj.x * 0.5 + 0.5) * w;
+            const y = (-proj.y * 0.5 + 0.5) * h;
+            hud.style.display = 'block';
+            hud.style.left = `${Math.max(60, Math.min(w - 60, x))}px`;
+            hud.style.top = `${Math.max(46, Math.min(h - 36, y))}px`;
+          }
+        });
+      }
+
+      animate();
+    }
+
+    function updateAutoOrbitBtn() {
+      const btn = document.getElementById('toggleAutoOrbitBtn');
+      if (btn) btn.textContent = `Auto-Orbit: ${state.autoOrbit ? 'ON' : 'OFF'}`;
+    }
+
+    // =========================================================================
+    // 4. UTILITIES (TIMESTAMPS, SCORING, BANGLA ALERT GENERATOR)
+    // =========================================================================
+    function formatTs(isoStr) {
+      if (!isoStr) return 'Unknown';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      if (state.useBST) {
+        const bst = new Date(d.getTime() + 6 * 3600 * 1000);
+        const hh = String(bst.getUTCHours()).padStart(2, '0');
+        const mm = String(bst.getUTCMinutes()).padStart(2, '0');
+        const mon = bst.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+        const day = bst.getUTCDate();
+        return `${mon} ${day}, ${hh}:${mm} BST`;
+      }
+      const hh = String(d.getUTCHours()).padStart(2, '0');
+      const mm = String(d.getUTCMinutes()).padStart(2, '0');
+      const mon = d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+      const day = d.getUTCDate();
+      return `${mon} ${day}, ${hh}:${mm} UTC`;
+    }
+
+    function computeCompositeScore(dma) {
+      const s = dma.scores;
+      if (state.faultMode === 'model_down') {
+        return Math.round(s.hydraulic * 0.5 + s.impact * 0.5);
+      }
+      if (state.faultMode === 'nlp_down') {
+        return Math.round(s.temporal * 0.40 + s.hydraulic * 0.35 + s.impact * 0.25);
+      }
+      let raw = s.temporal * 0.32 + s.hydraulic * 0.26 + s.nlp * 0.20 + s.impact * 0.22;
+      if (dma.dataQualityFlags.includes('billing_batch')) raw = Math.min(raw, 41);
+      if (dma.sensorStatus === 'offline') raw = Math.max(25, raw - 6);
+      return Math.round(raw);
+    }
+
+    function getRankedDMAs() {
+      return [...state.dmas]
+        .map(d => ({ ...d, compositeScore: computeCompositeScore(d) }))
+        .sort((a, b) => b.compositeScore - a.compositeScore)
+        .map((d, idx) => ({ ...d, rank: idx + 1 }));
+    }
+
+    function generateBilingualAlert(dma, rank) {
+      const confBn = dma.fusion.confidence === 'High' ? 'উচ্চ' : dma.fusion.confidence === 'Medium' ? 'মাঝারি' : 'কম (যাচাই প্রয়োজন)';
+      const deltaStr = dma.metrics.nightFlowDeltaPct >= 0 ? `+${dma.metrics.nightFlowDeltaPct.toFixed(1)}%` : `${dma.metrics.nightFlowDeltaPct.toFixed(1)}%`;
+
+      let caveatEn = '';
+      let caveatBn = '';
+      if (dma.sensorStatus === 'stale') {
+        caveatEn = `Pressure feed delayed 45 min (last live ${formatTs(dma.lastLiveAt)}). Confidence capped.`;
+        caveatBn = `পানির চাপ মাপার সেন্সর থেকে তথ্য আসতে ৪৫ মিনিট দেরি হচ্ছে। তাই এই মূল্যায়নের ওপর আস্থা ${confBn}।`;
+      } else if (dma.sensorStatus === 'offline') {
+        caveatEn = `Pressure sensor OFFLINE since ${formatTs(dma.lastLiveAt)}. Operating in degraded mode; human review required.`;
+        caveatBn = `পানির চাপ মাপার সেন্সরটি অফলাইনে আছে। সিস্টেম সীমিত মোডে চলছে এবং সরাসরি মাঠ পর্যায়ে যাচাই প্রয়োজন।`;
+      } else if (dma.fusion.conflict) {
+        caveatEn = `Signal conflict detected: ${dma.fusion.conflictNote}`;
+        caveatBn = `অভিযোগের সংখ্যা বেশি হলেও সেন্সরের তথ্য স্থির রয়েছে। তাই সরাসরি খনন না করে আগে যাচাই করা নিরাপদ।`;
+      } else if (dma.dataQualityFlags.includes('billing_batch')) {
+        caveatEn = `Billing batch artifact detected (apparent loss negative). Treat as metering/billing review, not physical leak.`;
+        caveatBn = `বিলিং ব্যাচের কারণে মিটারের রিডিং অস্বাভাবিক দেখাচ্ছে। এটি পাইপ লিক না হয়ে ডেটা ত্রুটি হওয়ার সম্ভাবনা বেশি।`;
+      } else {
+        caveatEn = `Telemetry live (${formatTs(dma.lastLiveAt)}). No conflicting signals.`;
+        caveatBn = `সেন্সর তথ্য সচল আছে এবং এই মূল্যায়নের ওপর আস্থা ${confBn}।`;
+      }
+
+      const enText = `PRIORITY CASE: ${dma.id} (${dma.name}) | Rank #${rank}\n` +
+        `Pattern: ${dma.patterns.join(' + ')}\n` +
+        `Evidence: Night-flow ${deltaStr} vs 14d baseline; ${dma.reports.rawCount} raw reports (${dma.reports.dedupClusters} unique clusters); ${dma.workOrder.woId} (${dma.workOrder.status}, open ${dma.workOrder.openDays}d)\n` +
+        `Impact: NRW band ${dma.fusion.nrwBand}; ${dma.criticalSite.name} within ${dma.criticalSite.distanceM}m\n` +
+        `Next safe step: ${dma.fusion.nextStep}\n` +
+        `Caveat: ${caveatEn}`;
+
+      const bnText = `${dma.name} (${dma.id}) এলাকায় গত ৬ ঘণ্টায় পানির চাপ কম থাকার ${dma.reports.rawCount}টি অভিযোগ (${dma.reports.dedupClusters}টি স্বতন্ত্র ক্লাস্টার) এসেছে। ` +
+        `রাতে পানির প্রবাহ স্বাভাবিকের চেয়ে ${deltaStr} পরিবর্তিত হয়েছে এবং নিকটবর্তী ${dma.criticalSite.name} (${dma.criticalSite.distanceM} মি.) ঝুঁকিতে থাকতে পারে। ` +
+        `${caveatBn} ` +
+        `পরবর্তী নিরাপদ পদক্ষেপ: ${dma.fusion.conflict || dma.sensorStatus !== 'live' ? 'সরাসরি খনন না করে আগে মাঠ পর্যায়ে যাচাই ও শব্দের মাধ্যমে লিক পরীক্ষা করা।' : 'শব্দ শনাক্তকারী যন্ত্র দিয়ে পাইপে লিক আছে কি না যাচাই করতে দল পাঠানো।'}`;
+
+      return { enText, bnText };
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-[#07213d] text-cyan-100 border-cyan-400/40',
+        success: 'bg-emerald-950/95 text-emerald-100 border-emerald-400/50',
+        warning: 'bg-amber-950/95 text-amber-100 border-amber-400/50',
+        error: 'bg-rose-950/95 text-rose-100 border-rose-400/50'
+      };
+      const el = document.createElement('div');
+      el.className = `px-3.5 py-2.5 rounded-lg border shadow-xl backdrop-blur-md text-xs font-medium flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function pushObsLog(level, service, msg) {
+      state.obsLogs.unshift({ ts: new Date().toISOString(), level, service, msg });
+    }
+
+    function pushAudit(actor, dmaId, woId, action, detail) {
+      state.auditLog.unshift({ ts: new Date().toISOString(), actor, dmaId, woId, action, detail });
+    }
+
+    // =========================================================================
+    // 5. SCENARIO REPLAY ENGINE (SCENARIOS A - E)
+    // =========================================================================
+    function applyScenario(scenarioId) {
+      state.dmas = createBaselineDMAs();
+      state.crews = JSON.parse(JSON.stringify(INITIAL_CREWS));
+      state.activeScenario = scenarioId;
+
+      if (scenarioId === 'baseline') {
+        pushObsLog('INFO', 'scenario-replay', 'Reset platform to Baseline Data_Pack state.');
+        showToast('Baseline state restored.', 'info');
+      } else if (scenarioId === 'A') {
+        const mir = state.dmas.find(d => d.id === 'DMA-MIR-011');
+        mir.dataQualityFlags = ['billing_batch'];
+        mir.patterns = ['Billing Artifact (False Positive Risk)'];
+        mir.metrics.meteredKl = 1890;
+        mir.metrics.apparentLossKl = mir.metrics.inflowKl - mir.metrics.meteredKl;
+        mir.scores = { temporal: 74, hydraulic: 28, nlp: 25, impact: 40 };
+        mir.fusion = {
+          confidence: 'Low',
+          reviewRequired: true,
+          conflict: true,
+          conflictNote: 'Metered consumption spiked (+39%) while inflow remained flat -> negative apparent loss (-350 kL). Signature matches CIS billing_batch artifact, not a physical leak.',
+          nrwBand: 'Artifact (Apparent Loss -350 kL)',
+          nextStep: 'Route to NRW Analyst for CIS billing batch verification — do NOT dispatch leak crew',
+          alternatives: [
+            'Dispatch night acoustic crew (rejected: inflow & pressure are stable)',
+            'Auto-adjust customer bills (prohibited by guardrail)'
+          ],
+          humanDecision: 'NRW Analyst must confirm billing_batch closure before re-baselining DMA-MIR-011.'
+        };
+        state.selectedDmaId = 'DMA-MIR-011';
+        focus3DCameraOn(mir.pos3d);
+        pushObsLog('WARN', 'fusion-policy', 'Scenario A replayed: DMA-MIR-011 flagged billing_batch artifact (apparent_loss=-350 kL); suppressed leak dispatch.');
+        showToast('Scenario A replayed: Billing artifact isolated on DMA-MIR-011.', 'warning');
+      } else if (scenarioId === 'B') {
+        const mdp = state.dmas.find(d => d.id === 'DMA-MDP-007');
+        mdp.patterns = ['Report Flood (Deduplicated)', 'Signal Conflict'];
+        mdp.metrics.nightFlowDeltaPct = 1.2;
+        mdp.metrics.observedSeries = [52,51,52,53,52,51,52,52,52.5,52.2,52.1,52.4,52.5,52.6];
+        mdp.scores = { temporal: 24, hydraulic: 31, nlp: 94, impact: 79 };
+        mdp.reports = {
+          rawCount: 14,
+          dedupClusters: 3,
+          languages: 'BN / Banglish / EN (4 mislabeled)',
+          landmarks: ['Beribadh Tin Rasta', 'Bosila Bridge', 'Mohammadpur Town Hall'],
+          samples: [
+            { id: 'R-901', text: 'Beribadh area te pani nai 4 ghonta dhore!! [reposted x6]', lang: 'Banglish (tagged en)', landmark: 'Beribadh', dupCount: 6 },
+            { id: 'R-907', text: 'মোহাম্মদপুর বেড়িবাঁধ এলাকায় পানির চাপ একদম কমে গেছে', lang: 'Bangla', landmark: 'Beribadh', dupCount: 5 },
+            { id: 'R-912', text: 'Low pressure rumor near Town Hall market', lang: 'English', landmark: 'Town Hall', dupCount: 3 }
+          ]
+        };
+        mdp.fusion = {
+          confidence: 'Low',
+          reviewRequired: true,
+          conflict: true,
+          conflictNote: 'Citizen report burst (14 raw -> 3 unique clusters via TF-IDF/time dedup) conflicts with flat DMA night-flow (+1.2%) and stable pressure. Hydraulic confidence lowered.',
+          nrwBand: 'Uncertain (Report-Driven Suspicion)',
+          nextStep: 'Verification-First: phone/spot pressure check before committing night acoustic crew (No Auto-Dispatch)',
+          alternatives: [
+            'Immediate full crew dispatch (rejected: viral social reposts may reflect local building pump issue)',
+            'Ignore reports (rejected: 3 distinct clusters near maternity clinic)'
+          ],
+          humanDecision: 'Coordinator must confirm whether to send a quick spot-check unit or await next SCADA cycle.'
+        };
+        state.ingestStats.dedupSaved += 11;
+        state.selectedDmaId = 'DMA-MDP-007';
+        focus3DCameraOn(mdp.pos3d);
+        pushObsLog('WARN', 'citizen-nlp', 'Scenario B replayed: 14 burst reports deduplicated to 3 unique clusters on DMA-MDP-007.');
+        pushObsLog('WARN', 'fusion-policy', 'Conflict policy triggered on DMA-MDP-007 (NLP=94 vs Temporal=24) -> review_required=true, verification-first.');
+        showToast('Scenario B replayed: Report flood deduplicated (14 -> 3) with conflict alert.', 'warning');
+      } else if (scenarioId === 'C') {
+        const gul = state.dmas.find(d => d.id === 'DMA-GUL-014');
+        const mdp = state.dmas.find(d => d.id === 'DMA-MDP-007');
+        const dhn = state.dmas.find(d => d.id === 'DMA-DHN-003');
+
+        gul.sensorStatus = 'stale';
+        gul.lastLiveAt = '2026-12-04T07:47:00Z';
+        gul.rankFrozenAt = '2026-12-04T08:32:00Z';
+        gul.dataQualityFlags = ['stale', 'pressure_delayed_45m'];
+        gul.fusion.confidence = 'Medium';
+        gul.fusion.reviewRequired = true;
+        gul.fusion.conflictNote = 'Pressure feed delayed 45 min (last live 13:47 BST). Retaining last known reading (1.45 bar); rank frozen at 14:32 BST.';
+
+        mdp.sensorStatus = 'offline';
+        mdp.lastLiveAt = '2026-12-04T05:10:00Z';
+        mdp.rankFrozenAt = '2026-12-04T08:32:00Z';
+        mdp.dataQualityFlags = ['offline', 'estimated'];
+        mdp.fusion.confidence = 'Low';
+        mdp.fusion.reviewRequired = true;
+        mdp.fusion.conflictNote = 'Pressure sensor OFFLINE since 11:10 BST. Last known reading retained; high confidence blocked by safety policy.';
+        mdp.fusion.nextStep = 'Manual review required — inspect telemetry gateway + verify via field gauge';
+
+        dhn.sensorStatus = 'live';
+        dhn.dataQualityFlags = ['ok'];
+
+        state.selectedDmaId = 'DMA-GUL-014';
+        focus3DCameraOn(gul.pos3d);
+        pushObsLog('WARN', 'ingest-worker', 'Scenario C replayed: pressure_feed_status.json applied (GUL-014=stale, MDP-007=offline, DHN-003=live).');
+        pushObsLog('WARN', 'fusion-policy', 'Per-DMA degraded mode active: confidence capped and rank frozen for stale/offline zones.');
+        showToast('Scenario C replayed: Per-DMA degraded mode active (Stale & Offline feeds).', 'warning');
+      } else if (scenarioId === 'D') {
+        const dhn = state.dmas.find(d => d.id === 'DMA-DHN-003');
+        dhn.patterns = ['Heat Demand Surge', 'Suspected Physical Leak'];
+        dhn.metrics.nightFlowDeltaPct = 16.5;
+        dhn.metrics.inflowKl = 1590;
+        dhn.metrics.meteredKl = 1230;
+        dhn.metrics.apparentLossKl = 360;
+        dhn.metrics.observedSeries = [35,34,35,36,35,35,34,35,37,38.5,39.4,40.1,40.5,40.8];
+        dhn.scores = { temporal: 84, hydraulic: 80, nlp: 68, impact: 82 };
+        dhn.fusion = {
+          confidence: 'Medium',
+          reviewRequired: true,
+          conflict: false,
+          conflictNote: 'Multi-cause stress: Daytime consumption rose +18% due to Dhaka heatwave, AND overnight minimum flow rose +16.5% (indicating concurrent physical loss).',
+          nrwBand: '38-49 kL/day (Leak share ~55%)',
+          nextStep: 'Acoustic night survey between 01:00-04:00 BST to isolate leak from daytime heat demand',
+          alternatives: [
+            'Attribute entirely to heat demand (rejected: minimum night flow should return to baseline at 03:00 BST)',
+            'Daytime excavation (rejected: wait for night acoustic confirmation)'
+          ],
+          humanDecision: 'Approve off-peak acoustic window to separate physical loss from seasonal heat demand.'
+        };
+        state.selectedDmaId = 'DMA-DHN-003';
+        focus3DCameraOn(dhn.pos3d);
+        pushObsLog('INFO', 'fusion-policy', 'Scenario D replayed: Multi-cause stress (Heat Demand + Leak Uplift) detected on DMA-DHN-003.');
+        showToast('Scenario D replayed: Multi-cause heat + leak stress on DMA-DHN-003.', 'info');
+      } else if (scenarioId === 'E') {
+        const gul = state.dmas.find(d => d.id === 'DMA-GUL-014');
+        gul.workOrder.status = 'Closed';
+        gul.workOrder.resolutionCode = 'LEAK_REPAIRED_JOINT';
+        gul.workOrder.notes = '150mm feeder joint repaired by Crew N2; pressure restored.';
+        gul.patterns = ['Post-Repair Normalized'];
+        gul.metrics.nightFlowDeltaPct = 0.7;
+        gul.metrics.observedSeries = [41,40,42,41,40,41,43,44,45,46,47,47.5,44.0,41.3];
+        gul.scores = { temporal: 18, hydraulic: 20, nlp: 15, impact: 40 };
+        gul.fusion = {
+          confidence: 'High',
+          reviewRequired: false,
+          conflict: false,
+          conflictNote: null,
+          nrwBand: '5-9 kL/day (Recovered)',
+          nextStep: 'Case closed — keep under 48h post-repair stability watch',
+          alternatives: ['Reopen work order only if night flow exceeds +6% over 48h'],
+          humanDecision: 'Verify closure audit entry and release CREW-N2 back to available pool.'
+        };
+        const crewN2 = state.crews.find(c => c.id === 'CREW-N2');
+        if (crewN2) { crewN2.status = 'Available'; crewN2.activeCase = null; }
+        pushAudit('System (Scenario E Merge)', 'DMA-GUL-014', 'WO-8831', 'CLOSED', 'Merged work_order_update.json (owner preserved: Nadia Rahman). Code: LEAK_REPAIRED_JOINT. Metrics normalized -> queue re-ranked.');
+        pushObsLog('INFO', 'ingest-worker', 'Scenario E replayed: WO-8831 closed & dma_metrics_normalize.csv ingested. DMA-GUL-014 dropped in rank.');
+        state.selectedDmaId = 'DMA-GUL-014';
+        focus3DCameraOn(gul.pos3d);
+        showToast('Scenario E replayed: WO-8831 closed, metrics normalized, queue refreshed.', 'success');
+      }
+
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. SCHEMA VALIDATOR FOR CSV / JSON INGEST & INVALID INGEST TEST
+    // =========================================================================
+    function redactPII(str) {
+      return String(str).replace(/\b(?:\+?88)?01[3-9]\d{8}\b/g, '[REDACTED_PHONE]')
+        .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[REDACTED_EMAIL]');
+    }
+
+    function runInvalidIngestDemo() {
+      const malformedRows = [
+        { row: 1, dma_id: 'DMA-XXX-999', timestamp: '2026-12-04T08:00:00Z', contact: '01712345678', reason: 'Unknown DMA ID absent from dma_master.csv' },
+        { row: 2, dma_id: 'DMA-GUL-014', timestamp: 'not-a-timestamp', contact: 'caller@example.com', reason: 'Invalid ISO-8601 UTC timestamp format' },
+        { row: 3, dma_id: 'DMA-MDP-007', timestamp: '2026-12-04T08:15:00Z', assignee_role: 'null', reason: 'Normalized literal string "null" in work_orders.csv -> null; rejected negative inflow_kl (-42)' }
+      ];
+      malformedRows.forEach(item => {
+        state.ingestStats.rejected += 1;
+        state.ingestStats.piiRedacted += 1;
+        pushObsLog('ERROR', 'schema-validator', `REJECTED invalid_ingest.csv row #${item.row}: ${item.reason} | payload=${redactPII(JSON.stringify(item))}`);
+      });
+      showToast('Rejected 3 invalid rows (PII redacted in Observability logs).', 'error');
+      renderAll();
+    }
+
+    function handleUploadedFile(file) {
+      const feedback = document.getElementById('uploadFeedback');
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = String(e.target.result || '');
+        const validIds = new Set(state.dmas.map(d => d.id));
+        let accepted = 0;
+        let rejected = 0;
+
+        if (file.name.endsWith('.json')) {
+          try {
+            const parsed = JSON.parse(text);
+            if (parsed.sensors || Array.isArray(parsed)) {
+              accepted += 1;
+              pushObsLog('INFO', 'ingest-worker', `Parsed JSON upload ${file.name} successfully.`);
+            } else if (parsed.wo_id) {
+              accepted += 1;
+              pushObsLog('INFO', 'ingest-worker', `Merged work order update ${parsed.wo_id} from ${file.name}.`);
+            } else {
+              accepted += 1;
+              pushObsLog('INFO', 'ingest-worker', `Ingested JSON payload ${file.name}.`);
+            }
+          } catch (err) {
+            rejected += 1;
+            pushObsLog('ERROR', 'schema-validator', `Rejected malformed JSON file ${file.name}: ${err.message}`);
+          }
+        } else {
+          const lines = text.trim().split(/\r?\n/);
+          const headers = (lines[0] || '').split(',').map(h => h.trim().toLowerCase());
+          const dmaIdx = headers.findIndex(h => h === 'dma_id' || h === 'dma_id_hint');
+          const tsIdx = headers.findIndex(h => h.includes('timestamp') || h.includes('created_at'));
+
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(',').map(c => c.trim());
+            if (cols.length < 2) continue;
+            const dmaVal = dmaIdx >= 0 ? cols[dmaIdx] : '';
+            const tsVal = tsIdx >= 0 ? cols[tsIdx] : '';
+            const badTs = tsVal && Number.isNaN(Date.parse(tsVal));
+            const unknownDma = dmaIdx >= 0 && dmaVal && !validIds.has(dmaVal);
+
+            if (badTs || unknownDma) {
+              rejected += 1;
+              pushObsLog('ERROR', 'schema-validator', `REJECTED ${file.name} line ${i + 1}: ${unknownDma ? `unknown DMA ${dmaVal}` : 'invalid timestamp'} | raw=${redactPII(lines[i])}`);
+            } else {
+              accepted += 1;
+            }
+          }
+          pushObsLog('INFO', 'ingest-worker', `Processed ${file.name}: ${accepted} accepted, ${rejected} rejected.`);
+        }
+
+        state.ingestStats.accepted += accepted;
+        state.ingestStats.rejected += rejected;
+        feedback.className = `text-xs rounded-lg p-2.5 mb-3 ${rejected > 0 ? 'bg-amber-950/80 border border-amber-400/40 text-amber-200' : 'bg-emerald-950/80 border border-emerald-400/40 text-emerald-200'}`;
+        feedback.textContent = `Processed ${file.name}: ${accepted} valid rows accepted, ${rejected} invalid rows rejected & logged.`;
+        feedback.classList.remove('hidden');
+        renderAll();
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 7. DIMENSIONAL UI RENDERING
+    // =========================================================================
+    function getConfidenceBadge(conf) {
+      if (conf === 'High') return 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40';
+      if (conf === 'Medium') return 'bg-amber-500/15 text-amber-300 border-amber-400/40';
+      return 'bg-rose-500/20 text-rose-300 border-rose-400/45';
+    }
+
+    function getSensorBadge(status) {
+      if (status === 'live') return { cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/35', label: 'LIVE' };
+      if (status === 'stale') return { cls: 'bg-amber-500/20 text-amber-200 border-amber-400/45', label: 'STALE 45m' };
+      return { cls: 'bg-rose-500/20 text-rose-200 border-rose-400/50', label: 'OFFLINE' };
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        'Open': 'bg-slate-700/60 text-slate-200 border-slate-500/40',
+        'Assigned': 'bg-sky-500/20 text-sky-200 border-sky-400/40',
+        'Acknowledged': 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40',
+        'Escalated': 'bg-rose-500/20 text-rose-200 border-rose-400/45',
+        'False Positive': 'bg-amber-500/20 text-amber-200 border-amber-400/45',
+        'Closed': 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
+      };
+      return map[status] || map['Open'];
+    }
+
+    function renderHeaderAndBanners() {
+      document.getElementById('tzLabel').textContent = state.useBST ? 'BST (UTC+6)' : 'UTC (Z)';
+      document.getElementById('clockDisplay').textContent = `Snapshot: ${formatTs(BASE_TIME_ISO)}`;
+      document.getElementById('logCountBadge').textContent = String(state.obsLogs.length);
+
+      const scenNames = {
+        baseline: 'Baseline',
+        A: 'A — Billing Spike',
+        B: 'B — Report Flood',
+        C: 'C — Stale Pressure',
+        D: 'D — Combined Stress',
+        E: 'E — Case Closure'
+      };
+      document.getElementById('activeScenarioIndicator').textContent = `Scenario: ${scenNames[state.activeScenario]}`;
+
+      const workers = [
+        { name: 'API', status: 'ok', detail: '42ms p95' },
+        { name: 'Ingest', status: 'ok', detail: `${state.ingestStats.rejected} rej` },
+        { name: 'Temporal', status: state.faultMode === 'model_down' ? 'down' : 'ok', detail: state.faultMode === 'model_down' ? 'DOWN' : 'OK' },
+        { name: 'Hydraulic', status: state.faultMode === 'model_down' ? 'down' : 'ok', detail: state.faultMode === 'model_down' ? 'DOWN' : 'OK' },
+        { name: 'Citizen NLP', status: (state.faultMode === 'model_down' || state.faultMode === 'nlp_down') ? 'down' : 'ok', detail: (state.faultMode === 'model_down' || state.faultMode === 'nlp_down') ? 'DOWN' : 'OK' },
+        { name: 'Fusion', status: state.faultMode === 'model_down' ? 'degraded' : 'ok', detail: state.faultMode === 'model_down' ? 'FALLBACK' : 'ACTIVE' }
+      ];
+
+      document.getElementById('healthStrip').innerHTML = workers.map(w => {
+        const dot = w.status === 'ok' ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : w.status === 'degraded' ? 'bg-amber-400 shadow-[0_0_6px_#fbbf24]' : 'bg-rose-500 shadow-[0_0_6px_#f43f5e]';
+        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#071a33] border border-cyan-500/20 text-sky-200">
+          <span class="w-1.5 h-1.5 rounded-full ${dot}"></span>
+          <span class="font-medium">${w.name}:</span>
+          <span class="font-mono text-sky-300/75">${w.detail}</span>
+        </span>`;
+      }).join('');
+
+      const banner = document.getElementById('globalResilienceBanner');
+      const bannerText = document.getElementById('globalResilienceText');
+      if (state.faultMode === 'model_down') {
+        bannerText.textContent = 'DEGRADED MODE: Intelligence model service unavailable. Deterministic Fallback Ranker active — Manual Human Review Required for all dispatch decisions.';
+        banner.classList.remove('hidden');
+      } else if (state.faultMode === 'nlp_down') {
+        bannerText.textContent = 'PARTIAL FUSION MODE: Citizen Reports NLP worker is offline. Ranking fused from Temporal + Hydraulic + Impact roles only; report cluster signal gap surfaced.';
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        const isActive = btn.dataset.scenario === state.activeScenario;
+        btn.className = `scenario-btn px-2.5 py-1 text-[11px] rounded-md font-semibold border transition ${
+          isActive
+            ? 'bg-cyan-400 text-slate-950 border-cyan-300 shadow-sm'
+            : 'bg-transparent text-slate-300 border-transparent hover:bg-slate-800/80 hover:text-white'
+        }`;
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn flex-1 min-w-[110px] px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+          isActive
+            ? 'bg-gradient-to-r from-cyan-500/25 to-sky-500/25 text-cyan-200 border border-cyan-400/45 shadow-[inset_0_1px_0_rgba(186,230,253,0.3)]'
+            : 'text-sky-300/75 hover:bg-cyan-950/50 hover:text-white border border-transparent'
+        }`;
+      });
+    }
+
+    function renderKPIs(ranked) {
+      const reviewCount = ranked.filter(d => d.fusion.reviewRequired || state.faultMode === 'model_down').length;
+      const degradedFeeds = ranked.filter(d => d.sensorStatus !== 'live').length;
+      const availCrews = state.crews.filter(c => c.status === 'Available').length;
+      const topDma = ranked[0];
+
+      const kpis = [
+        { label: 'Top Priority DMA', value: topDma ? topDma.id : '—', sub: topDma ? `Score ${topDma.compositeScore} • ${topDma.fusion.nrwBand}` : '', accent: 'text-rose-400' },
+        { label: 'Review Required', value: `${reviewCount} / ${ranked.length}`, sub: state.faultMode === 'model_down' ? 'Fallback active' : 'Human gate enforced', accent: reviewCount > 0 ? 'text-amber-300' : 'text-emerald-400' },
+        { label: 'Degraded / Offline Feeds', value: String(degradedFeeds), sub: degradedFeeds > 0 ? 'Confidence capped' : 'All pressure feeds live', accent: degradedFeeds > 0 ? 'text-rose-400' : 'text-emerald-400' },
+        { label: 'Available Field Crews', value: `${availCrews} / ${state.crews.length}`, sub: 'Shift constraints applied', accent: 'text-cyan-300' }
+      ];
+
+      document.getElementById('kpiRow').innerHTML = kpis.map(k => `
+        <div class="card-3d rounded-xl px-3.5 py-3">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">${k.label}</div>
+          <div class="text-lg sm:text-xl font-extrabold tabular-nums ${k.accent} mt-1 tracking-tight">${k.value}</div>
+          <div class="text-[11px] text-slate-400 truncate mt-0.5">${k.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderQueue(ranked) {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = ranked.filter(d => {
+        const effConf = state.faultMode === 'model_down' ? 'Low' : d.fusion.confidence;
+        const effRev = d.fusion.reviewRequired || state.faultMode === 'model_down';
+        if (state.confidenceFilter !== 'all' && effConf !== state.confidenceFilter) return false;
+        if (state.reviewFilter === 'review_only' && !effRev) return false;
+        if (state.reviewFilter === 'conflict_only' && !d.fusion.conflict) return false;
+        if (q) {
+          const hay = `${d.id} ${d.name} ${d.ward} ${d.workOrder.woId} ${d.patterns.join(' ')} ${d.reports.landmarks.join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById('queueList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="panel-3d rounded-xl p-8 text-center text-xs text-sky-300/70">No DMAs match your current filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(d => {
+        const isSelected = d.id === state.selectedDmaId;
+        const effConf = state.faultMode === 'model_down' ? 'Low' : d.fusion.confidence;
+        const effRev = d.fusion.reviewRequired || state.faultMode === 'model_down';
+        const sensor = getSensorBadge(d.sensorStatus);
+        const patternBg = d.sensorStatus === 'offline' ? 'offline-pattern' : d.sensorStatus === 'stale' ? 'stale-pattern' : '';
+
+        return `
+          <div data-dma-id="${d.id}" class="dma-card cursor-pointer rounded-xl p-3.5 ${patternBg} ${isSelected ? 'card-3d-selected' : 'card-3d'}">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 shadow-md ${
+                  d.rank === 1 ? 'bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-rose-500/30'
+                  : d.rank === 2 ? 'bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 shadow-amber-500/30'
+                  : 'bg-[#0b2748] text-cyan-200 border border-cyan-500/30'
+                }">#${d.rank}</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-sm text-white">${d.id}</span>
+                    <span class="text-xs text-sky-200/75 truncate">${d.name}</span>
+                  </div>
+                  <div class="text-[11px] text-sky-300/65">${d.ward} • ${d.criticalSite.name} (${d.criticalSite.distanceM}m)</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base font-extrabold text-white">${d.compositeScore}<span class="text-[10px] font-normal text-sky-300/60">/100</span></div>
+                <span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded border ${getConfidenceBadge(effConf)}">Conf: ${effConf}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap mb-2.5">
+              ${d.patterns.map(p => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#092444] text-sky-200 border border-cyan-500/25">${p}</span>`).join('')}
+              <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${sensor.cls}">${sensor.label}</span>
+              ${effRev ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/50">REVIEW REQUIRED</span>` : ''}
+              ${d.fusion.conflict ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/50">SIGNAL CONFLICT</span>` : ''}
+              ${d.rankFrozenAt ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 border border-amber-400/35">RANK FROZEN</span>` : ''}
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 mb-2.5 text-[10px]">
+              ${[
+                { label: 'Temporal', val: d.scores.temporal, disabled: state.faultMode === 'model_down', color: 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.5)]' },
+                { label: 'Hydraulic', val: d.scores.hydraulic, disabled: false, color: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.5)]' },
+                { label: 'Citizen NLP', val: d.scores.nlp, disabled: state.faultMode === 'nlp_down' || state.faultMode === 'model_down', color: 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.5)]' },
+                { label: 'Impact/SLA', val: d.scores.impact, disabled: false, color: 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.5)]' }
+              ].map(f => `
+                <div class="${f.disabled ? 'opacity-35' : ''}">
+                  <div class="flex justify-between text-sky-200/80 mb-0.5">
+                    <span>${f.label}</span>
+                    <span class="font-mono font-semibold text-white">${f.disabled ? 'N/A' : f.val}</span>
+                  </div>
+                  <div class="h-1.5 bg-[#020d1c] rounded-full overflow-hidden border border-cyan-500/15">
+                    <div class="${f.color} h-full rounded-full" style="width: ${f.disabled ? 0 : f.val}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-cyan-500/15 text-[11px]">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono font-semibold text-cyan-200">${d.workOrder.woId}</span>
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${getStatusBadge(d.workOrder.status)}">${d.workOrder.status}</span>
+                <span class="text-sky-300/70">Owner: <strong class="text-white">${d.workOrder.owner}</strong></span>
+              </div>
+              <span class="text-cyan-300 font-semibold shrink-0">Inspect →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDetailPanel(ranked) {
+      const dma = ranked.find(d => d.id === state.selectedDmaId) || ranked[0];
+      if (!dma) return;
+      state.selectedDmaId = dma.id;
+
+      const effConf = state.faultMode === 'model_down' ? 'Low' : dma.fusion.confidence;
+      const effRev = dma.fusion.reviewRequired || state.faultMode === 'model_down';
+      const sensor = getSensorBadge(dma.sensorStatus);
+      const alerts = generateBilingualAlert(dma, dma.rank);
+      const activeAlertText = state.alertLang === 'bn' ? alerts.bnText : alerts.enText;
+
+      const roleHint = state.role === 'coordinator'
+        ? 'Coordinator View: Review fusion confidence, resolve conflicts, and assign available crew.'
+        : state.role === 'crew'
+        ? 'Crew Lead View: Inspect landmark cluster, safety step, and update field case status.'
+        : 'NRW Analyst View: Audit baseline vs synthetic rows, validate billing artifacts, or flag false positives.';
+
+      document.getElementById('detailPanel').innerHTML = `
+        <div class="border-b border-cyan-500/20 pb-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950">RANK #${dma.rank}</span>
+                <h2 class="text-base font-extrabold text-white">${dma.id} — ${dma.name}</h2>
+              </div>
+              <p class="text-[11px] text-sky-300/75 mt-0.5">${dma.ward} • Last live telemetry: <span class="font-mono text-cyan-200">${formatTs(dma.lastLiveAt)}</span></p>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-1 rounded-md border shrink-0 ${getConfidenceBadge(effConf)}">
+              Confidence: ${effConf}
+            </span>
+          </div>
+          <div class="mt-2 px-2.5 py-1.5 rounded-lg inset-well text-[11px] text-sky-200/85 flex items-center justify-between gap-2">
+            <span>${roleHint}</span>
+            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded border ${sensor.cls} shrink-0">${sensor.label}</span>
+          </div>
+        </div>
+
+        ${(dma.fusion.conflictNote || effRev) ? `
+          <div class="rounded-xl border p-3 text-xs ${dma.fusion.conflict || dma.sensorStatus === 'offline' ? 'bg-rose-950/65 border-rose-400/45 text-rose-100' : 'bg-amber-950/65 border-amber-400/45 text-amber-100'}">
+            <div class="font-bold flex items-center gap-1.5 mb-1">
+              <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+              <span>${dma.fusion.conflict ? 'Fusion Conflict / Safe Fallback Policy' : 'Uncertainty &amp; Human Review Caveat'}</span>
+            </div>
+            <p class="leading-relaxed">${dma.fusion.conflictNote || 'Human coordinator verification required before field dispatch.'}</p>
+            ${dma.rankFrozenAt ? `<p class="mt-1 font-mono text-[11px] font-semibold text-amber-300">Rank frozen at ${formatTs(dma.rankFrozenAt)} — no false high certainty permitted.</p>` : ''}
+          </div>
+        ` : ''}
+
+        <div class="rounded-xl bg-gradient-to-br from-cyan-500/15 to-sky-600/10 border border-cyan-400/35 p-3 shadow-[inset_0_1px_0_rgba(186,230,253,0.2)]">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-300 mb-0.5">Recommended Safe Next Step (No Auto-Dispatch)</div>
+          <div class="text-xs font-bold text-white">${dma.fusion.nextStep}</div>
+          <div class="text-[11px] text-sky-200/80 mt-1">
+            Estimated NRW Band: <strong class="text-cyan-200">${dma.fusion.nrwBand}</strong> • Critical Site: <strong class="text-white">${dma.criticalSite.name}</strong> (${dma.criticalSite.distanceM}m)
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300/75 mb-2">4-Role Intelligence Evidence</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-lg inset-well">
+              <div class="flex justify-between font-bold text-white mb-1">
+                <span>1. Temporal / NRW</span>
+                <span class="font-mono text-cyan-300">${state.faultMode === 'model_down' ? 'DOWN' : dma.scores.temporal}</span>
+              </div>
+              <p class="text-[11px] text-sky-200/75">Night-flow <strong class="text-white">${dma.metrics.nightFlowDeltaPct >= 0 ? '+' : ''}${dma.metrics.nightFlowDeltaPct.toFixed(1)}%</strong> vs 14d baseline. Apparent loss: <strong class="text-white">${dma.metrics.apparentLossKl} kL</strong>.</p>
+            </div>
+            <div class="p-2.5 rounded-lg inset-well">
+              <div class="flex justify-between font-bold text-white mb-1">
+                <span>2. Hydraulic / Stress</span>
+                <span class="font-mono text-sky-300">${dma.scores.hydraulic}</span>
+              </div>
+              <p class="text-[11px] text-sky-200/75">Last pressure: <strong class="text-white">${dma.metrics.pressureBar} bar</strong>. Open work: <strong class="text-white">${dma.workOrder.woId}</strong> (${dma.workOrder.openDays}d).</p>
+            </div>
+            <div class="p-2.5 rounded-lg inset-well ${state.faultMode === 'nlp_down' ? 'border-amber-400/50' : ''}">
+              <div class="flex justify-between font-bold text-white mb-1">
+                <span>3. Citizen NLP</span>
+                <span class="font-mono text-violet-300">${state.faultMode === 'nlp_down' || state.faultMode === 'model_down' ? 'GAP' : dma.scores.nlp}</span>
+              </div>
+              <p class="text-[11px] text-sky-200/75"><strong class="text-white">${dma.reports.rawCount} raw</strong> → <strong class="text-white">${dma.reports.dedupClusters} unique clusters</strong> (${dma.reports.languages}).</p>
+            </div>
+            <div class="p-2.5 rounded-lg inset-well">
+              <div class="flex justify-between font-bold text-white mb-1">
+                <span>4. Impact &amp; Constraints</span>
+                <span class="font-mono text-rose-300">${dma.scores.impact}</span>
+              </div>
+              <p class="text-[11px] text-sky-200/75">${dma.criticalSite.type} at <strong class="text-white">${dma.criticalSite.distanceM}m</strong>. Flags: <code class="text-[10px] bg-cyan-950 text-cyan-200 px-1 rounded">${dma.dataQualityFlags.join('|')}</code></p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300/75">Night-Flow Trend (10d Synthetic + 4d Observed)</h3>
+            <span class="text-[10px] text-sky-300/60">L/s (Synthetic Data_Pack)</span>
+          </div>
+          <div class="relative h-48 inset-well rounded-xl p-2">
+            <canvas id="dmaTrendChart"></canvas>
+          </div>
+        </div>
+
+        ${dma.reports.samples.length > 0 ? `
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300/75 mb-1.5">Deduplicated Citizen Report Clusters</h3>
+            <div class="flex flex-col gap-1.5">
+              ${dma.reports.samples.map(r => `
+                <div class="p-2 rounded-lg inset-well text-[11px]">
+                  <div class="flex items-center justify-between gap-2 mb-0.5">
+                    <span class="font-mono font-semibold text-cyan-200">${r.id} • Landmark: ${r.landmark}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-400/35 text-[10px] font-semibold">×${r.dupCount} merged (${r.lang})</span>
+                  </div>
+                  <p class="text-sky-100/90">"${r.text}"</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="p-3 rounded-xl inset-well text-[11px]">
+          <div class="font-bold text-white mb-1">Alternatives Considered &amp; Human Decision Boundary</div>
+          <ul class="list-disc pl-4 space-y-0.5 text-sky-200/75 mb-2">
+            ${dma.fusion.alternatives.map(a => `<li>${a}</li>`).join('')}
+          </ul>
+          <div class="pt-1.5 border-t border-cyan-500/15 text-cyan-200">
+            <strong>Human must decide:</strong> ${dma.fusion.humanDecision}
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-cyan-500/25 overflow-hidden">
+          <div class="bg-[#061c36] px-3 py-1.5 flex items-center justify-between border-b border-cyan-500/20">
+            <span class="text-[11px] font-bold text-cyan-200">Grounded Operator Alert</span>
+            <div class="flex items-center gap-1.5">
+              <button id="langEnBtn" type="button" class="px-2 py-0.5 text-[11px] rounded font-semibold ${state.alertLang === 'en' ? 'bg-cyan-400 text-slate-950' : 'bg-[#082242] text-sky-200 border border-cyan-500/30'}">English</button>
+              <button id="langBnBtn" type="button" class="px-2 py-0.5 text-[11px] rounded font-semibold ${state.alertLang === 'bn' ? 'bg-cyan-400 text-slate-950' : 'bg-[#082242] text-sky-200 border border-cyan-500/30'}">বাংলা</button>
+              <button id="copyAlertBtn" type="button" class="px-2 py-0.5 text-[11px] rounded bg-[#082242] border border-cyan-500/30 text-sky-200 hover:bg-[#0d2e56]">Copy</button>
+            </div>
+          </div>
+          <pre id="alertPreviewText" class="p-3 text-[11px] whitespace-pre-wrap font-sans leading-relaxed bg-[#031124] text-sky-100">${activeAlertText}</pre>
+        </div>
+
+        <div class="rounded-xl border border-cyan-400/30 bg-[#051830] p-3.5 shadow-inner">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold text-white">Case Workflow: ${dma.workOrder.woId}</h3>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded border ${getStatusBadge(dma.workOrder.status)}">${dma.workOrder.status}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2.5 text-xs">
+            <div>
+              <label for="caseOwnerInput" class="block text-[10px] font-semibold text-sky-300/75 mb-0.5">Case Owner</label>
+              <input id="caseOwnerInput" type="text" value="${dma.workOrder.owner}" class="w-full px-2.5 py-1.5 text-xs rounded-md inset-well text-white" />
+            </div>
+            <div>
+              <label for="caseCrewSelect" class="block text-[10px] font-semibold text-sky-300/75 mb-0.5">Assign Field Crew</label>
+              <select id="caseCrewSelect" class="w-full px-2.5 py-1.5 text-xs rounded-md inset-well text-white">
+                <option value="">-- Unassigned --</option>
+                ${state.crews.map(c => `<option value="${c.id}" ${dma.workOrder.assignedCrew === c.id ? 'selected' : ''}>${c.id}: ${c.name} (${c.status})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="mb-2.5">
+            <label for="caseNoteInput" class="block text-[10px] font-semibold text-sky-300/75 mb-0.5">Audit / Resolution Note</label>
+            <input id="caseNoteInput" type="text" placeholder="Add verification note or resolution code..." value="${dma.workOrder.notes || ''}" class="w-full px-2.5 py-1.5 text-xs rounded-md inset-well text-white placeholder-sky-400/40" />
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-case-action="Assigned" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold">Assign Crew</button>
+            <button data-case-action="Acknowledged" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold">Acknowledge</button>
+            <button data-case-action="Escalated" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">Escalate</button>
+            <button data-case-action="False Positive" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Flag False Positive</button>
+            <button data-case-action="Closed" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Close Case</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('langEnBtn').addEventListener('click', () => { state.alertLang = 'en'; renderDetailPanel(getRankedDMAs()); });
+      document.getElementById('langBnBtn').addEventListener('click', () => { state.alertLang = 'bn'; renderDetailPanel(getRankedDMAs()); });
+      document.getElementById('copyAlertBtn').addEventListener('click', () => copyText(activeAlertText, 'Operator alert copied to clipboard.'));
+
+      document.querySelectorAll('.case-action-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleCaseTransition(dma.id, btn.dataset.caseAction));
+      });
+
+      renderTrendChart(dma);
+    }
+
+    function renderTrendChart(dma) {
+      const ctx = document.getElementById('dmaTrendChart');
+      if (!ctx) return;
+      if (detailChartInstance) { detailChartInstance.destroy(); detailChartInstance = null; }
+
+      detailChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: dma.metrics.historyLabels,
+          datasets: [
+            {
+              label: 'Observed Night Flow (L/s)',
+              data: dma.metrics.observedSeries,
+              borderColor: dma.fusion.conflict ? '#fb7185' : '#22d3ee',
+              backgroundColor: dma.fusion.conflict ? 'rgba(251, 113, 133, 0.16)' : 'rgba(34, 211, 238, 0.16)',
+              borderWidth: 2.5,
+              tension: 0.25,
+              fill: true,
+              pointRadius: 3,
+              pointBackgroundColor: '#e0f2fe'
+            },
+            {
+              label: 'Extended Baseline (Synthetic)',
+              data: dma.metrics.baselineSeries,
+              borderColor: '#94a3b8',
+              borderDash: [5, 4],
+              borderWidth: 1.6,
+              tension: 0.2,
+              fill: false,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#bae6fd', boxWidth: 12, font: { size: 10 } } }
+          },
+          scales: {
+            x: { ticks: { color: '#7dd3fc', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#7dd3fc', font: { size: 10 } }, grid: { color: 'rgba(56, 189, 248, 0.1)' }, beginAtZero: false }
+          }
+        }
+      });
+    }
+
+    function handleCaseTransition(dmaId, newStatus) {
+      const dma = state.dmas.find(d => d.id === dmaId);
+      if (!dma) return;
+      const ownerVal = document.getElementById('caseOwnerInput').value.trim() || 'Control Room Coordinator';
+      const crewVal = document.getElementById('caseCrewSelect').value || null;
+      const noteVal = document.getElementById('caseNoteInput').value.trim();
+
+      if (dma.workOrder.assignedCrew && dma.workOrder.assignedCrew !== crewVal) {
+        const prevCrew = state.crews.find(c => c.id === dma.workOrder.assignedCrew);
+        if (prevCrew) { prevCrew.status = 'Available'; prevCrew.activeCase = null; }
+      }
+      if (crewVal) {
+        const nextCrew = state.crews.find(c => c.id === crewVal);
+        if (nextCrew) {
+          nextCrew.status = (newStatus === 'Closed' || newStatus === 'False Positive') ? 'Available' : 'Busy';
+          nextCrew.activeCase = (newStatus === 'Closed' || newStatus === 'False Positive') ? null : dma.workOrder.woId;
+        }
+      }
+
+      const prevStatus = dma.workOrder.status;
+      dma.workOrder.owner = ownerVal;
+      dma.workOrder.assignedCrew = crewVal;
+      dma.workOrder.status = newStatus;
+      dma.workOrder.notes = noteVal;
+      if (newStatus === 'Closed') dma.workOrder.resolutionCode = 'VERIFIED_CLOSED';
+      if (newStatus === 'False Positive') dma.workOrder.resolutionCode = 'FALSE_POSITIVE_DOCUMENTED';
+
+      pushAudit(ownerVal, dma.id, dma.workOrder.woId, newStatus.toUpperCase(), `Transitioned ${prevStatus} -> ${newStatus}. Crew: ${crewVal || 'None'}. Note: ${noteVal || '—'}`);
+      pushObsLog('INFO', 'case-service', `Case ${dma.workOrder.woId} (${dma.id}) updated to ${newStatus} by ${ownerVal}.`);
+      showToast(`${dma.workOrder.woId} updated to ${newStatus}. Audit trail recorded.`, 'success');
+      renderAll();
+    }
+
+    function renderCasesAndAudit(ranked) {
+      const avail = state.crews.filter(c => c.status === 'Available').length;
+      document.getElementById('crewCapacitySummary').textContent = `${avail} Available • ${state.crews.length - avail} Busy/Standby`;
+
+      document.getElementById('crewCardsGrid').innerHTML = state.crews.map(c => `
+        <div class="p-2.5 rounded-lg inset-well flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold text-white">${c.id} — ${c.name}</div>
+            <div class="text-[11px] text-sky-300/70">${c.specialty} • ${c.shift}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+            c.status === 'Available' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+            : c.status === 'Busy' ? 'bg-amber-500/20 text-amber-200 border-amber-400/40'
+            : 'bg-slate-700/60 text-slate-200 border-slate-500/40'
+          }">${c.status}${c.activeCase ? ` (${c.activeCase})` : ''}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('casesTableBody').innerHTML = ranked.map(d => `
+        <tr data-dma-id="${d.id}" class="case-row cursor-pointer hover:bg-cyan-500/10 transition">
+          <td class="py-2.5 pr-2 font-mono font-bold text-cyan-200">${d.workOrder.woId}</td>
+          <td class="py-2.5 px-2 font-semibold text-white">${d.id}</td>
+          <td class="py-2.5 px-2 text-sky-200/80">${d.workOrder.owner}${d.workOrder.assignedCrew ? `<div class="text-[10px] font-mono text-cyan-300">${d.workOrder.assignedCrew}</div>` : ''}</td>
+          <td class="py-2.5 px-2"><span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${getStatusBadge(d.workOrder.status)}">${d.workOrder.status}</span></td>
+          <td class="py-2.5 pl-2 text-sky-200/75 max-w-[220px] truncate">${d.fusion.nextStep}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('auditTrailList').innerHTML = state.auditLog.map(entry => `
+        <div class="p-2.5 rounded-lg inset-well text-xs">
+          <div class="flex items-center justify-between gap-2 mb-0.5">
+            <span class="font-bold text-white">${entry.woId} (${entry.dmaId}) — <span class="text-cyan-300">${entry.action}</span></span>
+            <span class="font-mono text-[10px] text-sky-300/70">${formatTs(entry.ts)}</span>
+          </div>
+          <div class="text-[11px] text-sky-200/85">${entry.detail}</div>
+          <div class="text-[10px] text-sky-300/60 mt-0.5">Actor: ${entry.actor}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderObservability() {
+      document.getElementById('ingestStatsGrid').innerHTML = [
+        { label: 'Rows Accepted', val: state.ingestStats.accepted, cls: 'text-emerald-400' },
+        { label: 'Invalid Rejected', val: state.ingestStats.rejected, cls: 'text-rose-400' },
+        { label: 'Duplicates Merged', val: state.ingestStats.dedupSaved, cls: 'text-violet-300' },
+        { label: 'PII Tokens Scrubbed', val: state.ingestStats.piiRedacted, cls: 'text-cyan-300' }
+      ].map(s => `
+        <div class="p-2.5 rounded-lg inset-well">
+          <div class="text-[10px] text-sky-300/70">${s.label}</div>
+          <div class="text-lg font-extrabold ${s.cls}">${s.val}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('obsLogsList').innerHTML = state.obsLogs.map(log => {
+        const badge = log.level === 'ERROR' ? 'bg-rose-500/25 text-rose-200 border border-rose-400/40' : log.level === 'WARN' ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40' : 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/30';
+        return `
+          <div class="p-2 rounded inset-well flex items-start gap-2">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${badge}">${log.level}</span>
+            <span class="text-sky-300/60 shrink-0">${formatTs(log.ts)}</span>
+            <span class="text-cyan-300 font-semibold shrink-0">[${log.service}]</span>
+            <span class="text-sky-100 break-all">${log.msg}</span>
+          </div>
+        `;
+      }).join('');
+
+      if (state.activeTab === 'observability') {
+        const ctx = document.getElementById('latencyChart');
+        if (ctx) {
+          if (latencyChartInstance) { latencyChartInstance.destroy(); latencyChartInstance = null; }
+          latencyChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['5 req/s', '10 req/s', '15 req/s', '20 req/s', '25 req/s'],
+              datasets: [
+                { label: 'p50 (ms)', data: [14, 18, 22, 26, 31], backgroundColor: '#22d3ee', borderRadius: 4 },
+                { label: 'p95 (ms)', data: [24, 31, 37, 42, 54], backgroundColor: '#818cf8', borderRadius: 4 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { color: '#bae6fd', boxWidth: 10, font: { size: 10 } } } },
+              scales: {
+                x: { ticks: { color: '#7dd3fc', font: { size: 10 } }, grid: { display: false } },
+                y: { beginAtZero: true, ticks: { color: '#7dd3fc', font: { size: 10 } }, grid: { color: 'rgba(56,189,248,0.1)' } }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    function renderMap(ranked) {
+      if (state.activeTab !== 'map') return;
+      const container = document.getElementById('dmaMapContainer');
+      if (!container) return;
+
+      if (!leafletMap) {
+        leafletMap = L.map(container).setView([23.785, 90.388], 12);
+        L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles © Esri — World Street Map',
+          maxZoom: 18
+        }).addTo(leafletMap);
+        leafletLayerGroup = L.layerGroup().addTo(leafletMap);
+      }
+
+      setTimeout(() => leafletMap.invalidateSize(), 60);
+      leafletLayerGroup.clearLayers();
+
+      ranked.forEach(d => {
+        const isHigh = d.rank <= 2 && d.compositeScore >= 65;
+        const color = d.sensorStatus !== 'live' || d.fusion.conflict ? '#f59e0b' : isHigh ? '#e11d48' : '#10b981';
+
+        const circle = L.circle(d.coords, {
+          radius: 950,
+          color,
+          fillColor: color,
+          fillOpacity: d.id === state.selectedDmaId ? 0.34 : 0.18,
+          weight: d.id === state.selectedDmaId ? 3.5 : 2,
+          dashArray: d.sensorStatus !== 'live' ? '6, 6' : null
+        });
+        circle.bindPopup(`
+          <div style="font-size:12px;">
+            <strong>#${d.rank} ${d.id} (${d.name})</strong><br/>
+            Score: <strong>${d.compositeScore}</strong> | Conf: ${d.fusion.confidence}<br/>
+            Sensor: ${d.sensorStatus.toUpperCase()} | NRW: ${d.fusion.nrwBand}
+          </div>
+        `);
+        circle.on('click', () => {
+          state.selectedDmaId = d.id;
+          focus3DCameraOn(d.pos3d);
+          renderAll();
+        });
+        circle.addTo(leafletLayerGroup);
+
+        const siteMarker = L.circleMarker(d.criticalSite.coords, {
+          radius: 5,
+          color: '#0891b2',
+          fillColor: '#22d3ee',
+          fillOpacity: 0.95,
+          weight: 1.5
+        });
+        siteMarker.bindTooltip(`${d.criticalSite.name} (${d.criticalSite.distanceM}m from ${d.id})`, { direction: 'top' });
+        siteMarker.addTo(leafletLayerGroup);
+      });
+    }
+
+    function copyText(text, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(toastMsg, 'success')).catch(() => fallbackCopy(text, toastMsg));
+      } else {
+        fallbackCopy(text, toastMsg);
+      }
+    }
+
+    function fallbackCopy(text, toastMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(toastMsg, 'success'); } catch (e) { showToast('Copy failed.', 'error'); }
+      ta.remove();
+    }
+
+    function exportAuditJSON() {
+      const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), policy_version: 'v2.4.1-fusion', audit_trail: state.auditLog }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wasa_nrw_case_audit.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Audit trail JSON exported.', 'success');
+    }
+
+    function renderAll() {
+      const ranked = getRankedDMAs();
+      renderHeaderAndBanners();
+      renderKPIs(ranked);
+      renderQueue(ranked);
+      renderDetailPanel(ranked);
+      renderCasesAndAudit(ranked);
+      renderObservability();
+      renderMap(ranked);
+      sync3DNodesWithState(ranked);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 8. EVENT WIRING
+    // =========================================================================
+    function initEvents() {
+      document.getElementById('roleSelect').addEventListener('change', (e) => { state.role = e.target.value; renderAll(); });
+      document.getElementById('tzToggleBtn').addEventListener('click', () => { state.useBST = !state.useBST; renderAll(); });
+
+      document.getElementById('toggleAutoOrbitBtn').addEventListener('click', () => {
+        state.autoOrbit = !state.autoOrbit;
+        updateAutoOrbitBtn();
+      });
+
+      document.getElementById('togglePipesBtn').addEventListener('click', () => {
+        state.showPipes = !state.showPipes;
+        document.getElementById('togglePipesBtn').textContent = `Mains: ${state.showPipes ? 'ON' : 'OFF'}`;
+        if (twin3d.pipeGroup) twin3d.pipeGroup.visible = state.showPipes;
+      });
+
+      document.getElementById('resetCameraBtn').addEventListener('click', () => {
+        twin3d.targetSpherical = { theta: 0.62, phi: 0.92, radius: 34 };
+        twin3d.desiredLookTarget.set(0, 1.2, 0);
+        state.autoOrbit = true;
+        updateAutoOrbitBtn();
+      });
+
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyScenario(btn.dataset.scenario));
+      });
+
+      document.getElementById('faultSelect').addEventListener('change', (e) => {
+        state.faultMode = e.target.value;
+        if (state.faultMode === 'model_down') {
+          pushObsLog('ERROR', 'model-service', 'Intelligence worker timeout (503). Switched to deterministic Fallback Ranker + review_required=true.');
+          showToast('Fallback Ranker active — manual review enforced.', 'warning');
+        } else if (state.faultMode === 'nlp_down') {
+          pushObsLog('WARN', 'citizen-nlp', 'NLP role unavailable. Fusing Temporal + Hydraulic + Impact roles and surfacing gap.');
+          showToast('NLP role degraded — fusing remaining 3 roles.', 'warning');
+        } else {
+          pushObsLog('INFO', 'health-monitor', 'All intelligence workers restored to healthy state.');
+          showToast('All intelligence workers healthy.', 'success');
+        }
+        renderAll();
+      });
+
+      document.getElementById('resetResilienceBtn').addEventListener('click', () => {
+        state.faultMode = 'normal';
+        document.getElementById('faultSelect').value = 'normal';
+        pushObsLog('INFO', 'health-monitor', 'Operator restored intelligence services from degraded mode.');
+        renderAll();
+      });
+
+      document.getElementById('testInvalidIngestBtn').addEventListener('click', runInvalidIngestDemo);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`tab-${state.activeTab}`).classList.remove('hidden');
+          renderAll();
+        });
+      });
+
+      document.getElementById('queueSearchInput').addEventListener('input', (e) => { state.searchQuery = e.target.value; renderQueue(getRankedDMAs()); });
+      document.getElementById('confidenceFilter').addEventListener('change', (e) => { state.confidenceFilter = e.target.value; renderQueue(getRankedDMAs()); });
+      document.getElementById('reviewFilter').addEventListener('change', (e) => { state.reviewFilter = e.target.value; renderQueue(getRankedDMAs()); });
+
+      document.getElementById('queueList').addEventListener('click', (e) => {
+        const card = e.target.closest('.dma-card');
+        if (card) {
+          state.selectedDmaId = card.dataset.dmaId;
+          const d = state.dmas.find(x => x.id === state.selectedDmaId);
+          if (d) focus3DCameraOn(d.pos3d);
+          renderAll();
+        }
+      });
+
+      document.getElementById('casesTableBody').addEventListener('click', (e) => {
+        const row = e.target.closest('.case-row');
+        if (row) {
+          state.selectedDmaId = row.dataset.dmaId;
+          const d = state.dmas.find(x => x.id === state.selectedDmaId);
+          if (d) focus3DCameraOn(d.pos3d);
+          renderAll();
+        }
+      });
+
+      document.getElementById('exportAuditBtn').addEventListener('click', exportAuditJSON);
+      document.getElementById('copyAuditBtn').addEventListener('click', () => copyText(JSON.stringify(state.auditLog, null, 2), 'Audit trail JSON copied.'));
+      document.getElementById('clearLogsBtn').addEventListener('click', () => {
+        state.obsLogs = [];
+        renderObservability();
+        document.getElementById('logCountBadge').textContent = '0';
+      });
+
+      const modal = document.getElementById('uploadModal');
+      document.getElementById('openUploadBtn').addEventListener('click', () => {
+        document.getElementById('uploadFeedback').classList.add('hidden');
+        document.getElementById('fileUploadInput').value = '';
+        modal.classList.remove('hidden');
+      });
+      document.getElementById('closeUploadBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('closeUploadFooterBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+      document.getElementById('fileUploadInput').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handleUploadedFile(e.target.files[0]);
+      });
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE SCROLL 3D HERO ENGINE (SCROLLYTELLING CHOREOGRAPHY)
+    // =========================================================================
+    const hero3d = {
+      scene: null,
+      camera: null,
+      renderer: null,
+      animId: null,
+      ready: false,
+      visible: true,
+      progress: 0,
+      smoothProgress: 0,
+      mouse: { x: 0, y: 0 },
+      rings: [],
+      pulses: [],
+      clock: null
+    };
+
+    const HERO_KEYFRAMES = [
+      // Beat 0: Wide heroic sweep across Dhaka skyline
+      { pos: [24, 15, 24], look: [-3, 1.5, 0], label: 'Camera: City Orbit' },
+      // Beat 1: Dive into DMA-GUL-014 (Gulshan-1 North) leak beacon
+      { pos: [17.5, 8.2, 7.5], look: [8.5, 1.8, -2.0], label: 'Camera: DMA-GUL-014 Lock' },
+      // Beat 2: Pivot to DMA-MDP-007 (Mohammadpur) conflict / stale beacon
+      { pos: [-20.0, 9.0, 14.5], look: [-10.5, 1.6, 5.5], label: 'Camera: DMA-MDP-007 Conflict' },
+      // Beat 3: High command overview before entering dashboard
+      { pos: [4, 24, 26], look: [0, 0.5, 0], label: 'Camera: Command Aerial' }
+    ];
+
+    function initHeroScroll3D() {
+      const canvas = document.getElementById('hero3dCanvas');
+      const stage = document.getElementById('heroStickyStage');
+      if (!canvas || !stage || typeof THREE === 'undefined') return;
+
+      try {
+        hero3d.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      } catch (err) {
+        return;
+      }
+
+      const w = stage.clientWidth || window.innerWidth;
+      const h = stage.clientHeight || window.innerHeight;
+      hero3d.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      hero3d.renderer.setSize(w, h, false);
+
+      hero3d.scene = new THREE.Scene();
+      hero3d.scene.fog = new THREE.FogExp2(0x021226, 0.0155);
+      hero3d.camera = new THREE.PerspectiveCamera(44, w / h, 0.5, 180);
+      hero3d.clock = new THREE.Clock();
+
+      // Atmospheric Key + Rim Lighting
+      hero3d.scene.add(new THREE.HemisphereLight(0x38bdf8, 0x020b18, 0.75));
+      const key = new THREE.DirectionalLight(0x7dd3fc, 1.4);
+      key.position.set(20, 32, 16);
+      hero3d.scene.add(key);
+      const rim = new THREE.DirectionalLight(0x0ea5e9, 0.9);
+      rim.position.set(-24, 14, -20);
+      hero3d.scene.add(rim);
+
+      // Ground + Blueprint Grid
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(110, 110),
+        new THREE.MeshStandardMaterial({ color: 0x02162c, roughness: 0.85, metalness: 0.25 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      hero3d.scene.add(ground);
+
+      const grid = new THREE.GridHelper(80, 40, 0x0ea5e9, 0x06294a);
+      grid.position.y = 0.02;
+      grid.material.opacity = 0.42;
+      grid.material.transparent = true;
+      hero3d.scene.add(grid);
+
+      // Procedural Extruded City Skyline
+      let seed = 8841;
+      function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+      const matLow = new THREE.MeshStandardMaterial({ color: 0x06325a, roughness: 0.44, metalness: 0.5, emissive: 0x021528, emissiveIntensity: 0.45 });
+      const matHigh = new THREE.MeshStandardMaterial({ color: 0x0b528c, roughness: 0.28, metalness: 0.62, emissive: 0x04284c, emissiveIntensity: 0.55 });
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24 });
+
+      const baseDmas = createBaselineDMAs();
+      for (let i = 0; i < 210; i++) {
+        const bx = (rand() - 0.5) * 48;
+        const bz = (rand() - 0.5) * 40;
+        let skip = false;
+        for (const d of baseDmas) {
+          if (Math.hypot(bx - d.pos3d[0], bz - d.pos3d[2]) < 2.8) { skip = true; break; }
+        }
+        if (skip) continue;
+        const bw = 0.8 + rand() * 1.8;
+        const bd = 0.8 + rand() * 1.8;
+        const bh = (0.7 + Math.pow(rand(), 1.7) * 6.2) * Math.max(0.35, 1.35 - Math.hypot(bx, bz) / 25);
+        const geo = new THREE.BoxGeometry(bw, bh, bd);
+        const mesh = new THREE.Mesh(geo, bh > 3.5 ? matHigh : matLow);
+        mesh.position.set(bx, bh / 2, bz);
+        hero3d.scene.add(mesh);
+        if (bh > 2.4) {
+          const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
+          line.position.copy(mesh.position);
+          hero3d.scene.add(line);
+        }
+      }
+
+      // Glowing Subsurface Trunk Mains + Animated Pulses
+      const pipeMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.6 });
+      const pulseMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+      [[0,3],[0,4],[0,2],[2,1],[1,3],[3,4]].forEach(([a, b]) => {
+        const pA = new THREE.Vector3(baseDmas[a].pos3d[0], 0.14, baseDmas[a].pos3d[2]);
+        const pB = new THREE.Vector3(baseDmas[b].pos3d[0], 0.14, baseDmas[b].pos3d[2]);
+        hero3d.scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(pA, pB), 10, 0.085, 6, false), pipeMat));
+        const pm = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), pulseMat);
+        hero3d.scene.add(pm);
+        hero3d.pulses.push({ mesh: pm, start: pA, end: pB, t: rand(), speed: 0.16 + rand() * 0.12 });
+      });
+
+      // 5 DMA Sonar Beacons in Hero Scene
+      const beaconColors = [0xfb7185, 0xfbbf24, 0x38bdf8, 0x22d3ee, 0x22d3ee];
+      baseDmas.forEach((d, idx) => {
+        const color = beaconColors[idx] || 0x22d3ee;
+        const g = new THREE.Group();
+        g.position.set(d.pos3d[0], 0.08, d.pos3d[2]);
+        for (let r = 0; r < 3; r++) {
+          const inner = 0.6 + r * 0.6;
+          const rm = new THREE.Mesh(
+            new THREE.RingGeometry(inner, inner + 0.16, 36),
+            new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+          );
+          rm.rotation.x = -Math.PI / 2;
+          rm.position.y = 0.02 + r * 0.01;
+          g.add(rm);
+          hero3d.rings.push({ mesh: rm, offset: idx * 0.35 + r * 0.33 });
+        }
+        const stem = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.04, 0.04, 6.2, 8),
+          new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 })
+        );
+        stem.position.y = 3.1;
+        g.add(stem);
+        const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
+        cap.position.y = 6.35;
+        g.add(cap);
+        const pl = new THREE.PointLight(color, 1.8, 12);
+        pl.position.y = 2.0;
+        g.add(pl);
+        hero3d.scene.add(g);
+      });
+
+      // Pause Hero rendering when scrolled out of view to keep dashboard 60fps
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          hero3d.visible = entries[0].isIntersecting;
+        }, { threshold: 0.01 });
+        obs.observe(document.getElementById('heroSection'));
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        hero3d.mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+        hero3d.mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+      window.addEventListener('scroll', updateHeroScrollProgress, { passive: true });
+      window.addEventListener('resize', () => {
+        if (!hero3d.ready) return;
+        const rw = stage.clientWidth || window.innerWidth;
+        const rh = stage.clientHeight || window.innerHeight;
+        hero3d.camera.aspect = rw / rh;
+        hero3d.camera.updateProjectionMatrix();
+        hero3d.renderer.setSize(rw, rh, false);
+      });
+
+      hero3d.ready = true;
+      updateHeroScrollProgress();
+      animateHero3D();
+    }
+
+    function updateHeroScrollProgress() {
+      const section = document.getElementById('heroSection');
+      if (!section) return;
+      const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight);
+      const raw = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      hero3d.progress = raw;
+
+      const pct = Math.round(raw * 100);
+      const pctEl = document.getElementById('heroScrollPct');
+      const barEl = document.getElementById('heroScrollBar');
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (barEl) barEl.style.width = `${Math.max(4, pct)}%`;
+
+      const beatIdx = raw < 0.25 ? 0 : raw < 0.55 ? 1 : raw < 0.82 ? 2 : 3;
+      const camLbl = document.getElementById('heroCameraModeLabel');
+      if (camLbl) camLbl.textContent = HERO_KEYFRAMES[beatIdx].label;
+
+      for (let i = 0; i < 4; i++) {
+        const card = document.getElementById(`heroBeat${i}`);
+        if (!card) continue;
+        if (i === beatIdx) {
+          card.classList.remove('hero-beat-hidden');
+          card.classList.add('hero-beat-active');
+        } else {
+          card.classList.remove('hero-beat-active');
+          card.classList.add('hero-beat-hidden');
+        }
+      }
+
+      document.querySelectorAll('.hero-rail-btn').forEach(btn => {
+        const idx = Number(btn.dataset.beat);
+        const dot = btn.querySelector('.hero-rail-dot');
+        if (idx === beatIdx) {
+          btn.className = 'hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-cyan-200 font-bold';
+          if (dot) dot.className = 'hero-rail-dot w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] transition-all';
+        } else {
+          btn.className = 'hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-sky-300/60';
+          if (dot) dot.className = 'hero-rail-dot w-2 h-2 rounded-full bg-sky-500/40 transition-all';
+        }
+      });
+    }
+
+    function animateHero3D() {
+      hero3d.animId = requestAnimationFrame(animateHero3D);
+      if (!hero3d.ready || !hero3d.visible) return;
+
+      const dt = Math.min(hero3d.clock.getDelta(), 0.05);
+      const t = hero3d.clock.getElapsedTime();
+
+      hero3d.smoothProgress += (hero3d.progress - hero3d.smoothProgress) * 0.08;
+      const scaled = hero3d.smoothProgress * (HERO_KEYFRAMES.length - 1);
+      const idx = Math.min(HERO_KEYFRAMES.length - 2, Math.floor(scaled));
+      const frac = scaled - idx;
+      const kfA = HERO_KEYFRAMES[idx];
+      const kfB = HERO_KEYFRAMES[idx + 1];
+
+      // Smooth cubic ease interpolation + subtle mouse parallax
+      const ease = frac * frac * (3 - 2 * frac);
+      const cx = kfA.pos[0] + (kfB.pos[0] - kfA.pos[0]) * ease + hero3d.mouse.x * 1.6;
+      const cy = kfA.pos[1] + (kfB.pos[1] - kfA.pos[1]) * ease - hero3d.mouse.y * 0.8;
+      const cz = kfA.pos[2] + (kfB.pos[2] - kfA.pos[2]) * ease;
+      const lx = kfA.look[0] + (kfB.look[0] - kfA.look[0]) * ease;
+      const ly = kfA.look[1] + (kfB.look[1] - kfA.look[1]) * ease;
+      const lz = kfA.look[2] + (kfB.look[2] - kfA.look[2]) * ease;
+
+      hero3d.camera.position.set(cx, cy, cz);
+      hero3d.camera.lookAt(lx, ly, lz);
+
+      hero3d.rings.forEach(r => {
+        const phase = (t * 1.15 + r.offset) % 1;
+        const sc = 0.65 + phase * 1.25;
+        r.mesh.scale.set(sc, sc, 1);
+        r.mesh.material.opacity = (1 - phase) * 0.88;
+      });
+      hero3d.pulses.forEach(p => {
+        p.t = (p.t + dt * p.speed) % 1;
+        p.mesh.position.lerpVectors(p.start, p.end, p.t);
+      });
+
+      hero3d.renderer.render(hero3d.scene, hero3d.camera);
+    }
+
+    function scrollToCommandCenter() {
+      const target = document.getElementById('commandCenter');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function scrollToHeroBeat(beatIdx) {
+      const section = document.getElementById('heroSection');
+      if (!section) return;
+      const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight);
+      const stops = [0, 0.36, 0.68, 0.96];
+      window.scrollTo({ top: Math.round(maxScroll * (stops[beatIdx] || 0)), behavior: 'smooth' });
+    }
+
+    function initHeroEvents() {
+      document.getElementById('heroJumpCmdBtn').addEventListener('click', scrollToCommandCenter);
+      document.getElementById('heroStartExploreBtn').addEventListener('click', scrollToCommandCenter);
+      document.getElementById('heroEnterAppBtn').addEventListener('click', scrollToCommandCenter);
+      document.getElementById('heroNextBeatBtn').addEventListener('click', () => scrollToHeroBeat(1));
+      document.getElementById('backToHeroBtn').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      document.getElementById('heroReplayBBtn').addEventListener('click', () => {
+        applyScenario('B');
+        scrollToCommandCenter();
+      });
+      document.getElementById('heroReplayCBtn').addEventListener('click', () => {
+        applyScenario('C');
+        scrollToCommandCenter();
+      });
+
+      document.querySelectorAll('.hero-rail-btn').forEach(btn => {
+        btn.addEventListener('click', () => scrollToHeroBeat(Number(btn.dataset.beat)));
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      initHeroEvents();
+      initHeroScroll3D();
+      init3DCity();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
