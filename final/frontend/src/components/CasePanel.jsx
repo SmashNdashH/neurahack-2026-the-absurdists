@@ -86,11 +86,11 @@ export default function CasePanel({ dmaId, workOrders, operatorRole, onRefresh, 
           <div
             key={wo.wo_id}
             style={{
-              border: "1px solid #cbd5e1",
+              border: "1px solid #c2cfdc",
               borderRadius: "8px",
               padding: "12px",
               marginBottom: "10px",
-              background: "#f8fafc",
+              background: "#f3f7fb",
             }}
           >
             <div className="queue-top">

@@ -14,6 +14,7 @@ import {
   Radio,
   RotateCcw,
   ShieldAlert,
+  SlidersHorizontal,
   Users,
   X,
 } from "lucide-react";
@@ -27,12 +28,14 @@ import ObservabilityTab from "./components/ObservabilityTab.jsx";
 import FusionPipelineDiagram from "./components/FusionPipelineDiagram.jsx";
 import RoleEvidence from "./components/RoleEvidence.jsx";
 import ScenarioDiffStrip from "./components/ScenarioDiffStrip.jsx";
+import WhatIfTab from "./components/WhatIfTab.jsx";
 
 const TABS = [
   { id: "queue", label: "Priority Queue & Evidence", Icon: Activity },
   { id: "map", label: "Dhaka DMA Map", Icon: MapPin },
   { id: "resilience", label: "Resilience & Chaos Lab", Icon: ShieldAlert },
   { id: "observability", label: "Observability & Load Test", Icon: CheckCircle2 },
+  { id: "whatif", label: "What-If Simulator", Icon: SlidersHorizontal },
 ];
 const TAB_IDS = TABS.map((t) => t.id);
 
@@ -46,7 +49,30 @@ const SCENARIOS = [
 ];
 
 // DMA to open after each replay so the inspector lands on the zone the scenario is about.
-const SCENARIO_FOCUS = { A: "DMA-JTR-002", B: "DMA-DHN-003", C: "DMA-GUL-014", E: "DMA-GUL-014", D: "DMA-MDP-007" };
+const SCENARIO_FOCUS = { A: "DMA-JTR-002", B: "DMA-DHN-003", C: "DMA-GUL-014", BC: "DMA-GUL-014", E: "DMA-GUL-014", D: "DMA-MDP-007" };
+
+// Band cut-offs from the fusion policy, drawn as the warning and danger levels on every gauge.
+const WARNING_LEVEL = 48;
+const DANGER_LEVEL = 72;
+
+// River gauge: water up to the score, amber above the warning level, red above danger. Decorative: score and band are text beside it.
+function Gauge({ score }) {
+  const s = Math.max(0.1, Math.min(100, score));
+  const at = (v) => `${((v / s) * 100).toFixed(1)}%`;
+  let fill = "var(--water)";
+  if (s > DANGER_LEVEL) {
+    fill = `linear-gradient(to right, var(--water) ${at(WARNING_LEVEL)}, var(--high) ${at(WARNING_LEVEL)} ${at(DANGER_LEVEL)}, var(--critical) ${at(DANGER_LEVEL)})`;
+  } else if (s > WARNING_LEVEL) {
+    fill = `linear-gradient(to right, var(--water) ${at(WARNING_LEVEL)}, var(--high) ${at(WARNING_LEVEL)})`;
+  }
+  return (
+    <div className="gauge" aria-hidden="true">
+      <span className="gauge-fill" style={{ inlineSize: `${s}%`, background: fill }} />
+      <span className="gauge-mark" style={{ insetInlineStart: `${WARNING_LEVEL}%` }} />
+      <span className="gauge-mark danger" style={{ insetInlineStart: `${DANGER_LEVEL}%` }} />
+    </div>
+  );
+}
 
 // Native focusgroup handles arrow keys on the tablist; older engines get the small fallback below.
 const HAS_FOCUSGROUP = Object.hasOwn(HTMLElement.prototype, "focusGroup");
@@ -482,8 +508,14 @@ export default function App() {
               <div className="card">
                 <div className="card-title">
                   <span>Ranked DMA Priority Queue ({queueData.items.length} DMAs)</span>
-                  <span className="small-muted">Policy: {queueData.policy_version}</span>
+                  <span className="gauge-key">
+                    <span>Warning {WARNING_LEVEL}</span>
+                    <span className="danger">Danger {DANGER_LEVEL}</span>
+                  </span>
                 </div>
+                <p className="small-muted" style={{ margin: "-6px 0 10px" }}>
+                  Policy: {queueData.policy_version}
+                </p>
 
                 <ul className="queue-list">
                   {queueData.items.map((item) => {
@@ -521,6 +553,8 @@ export default function App() {
                               <span className={`pill pill-${item.priority_band}`}>{item.priority_band}</span>
                             </div>
                           </div>
+
+                          <Gauge score={item.priority_score} />
 
                           <div className="meta-row">
                             <span className="pill pill-slate">{item.pattern_label}</span>
@@ -626,7 +660,7 @@ export default function App() {
                   {queueData?.unresolved_reports?.length > 0 && (
                     <div
                       className="banner-toast"
-                      style={{ marginBottom: "10px", background: "#fef4df", borderColor: "#f2ca7d", color: "#7a4900" }}
+                      style={{ marginBottom: "10px", background: "#fdf1dc", borderColor: "#ecc27a", color: "#6f4100" }}
                     >
                       <span>
                         <strong>{queueData.unresolved_reports.length} ambiguous report(s) flagged for location review</strong>{" "}
@@ -666,8 +700,8 @@ export default function App() {
                   <div
                     className="section-gap"
                     style={{
-                      background: "#f8fafc",
-                      border: "1px solid #e2e8f0",
+                      background: "#f3f7fb",
+                      border: "1px solid #dae3ed",
                       borderRadius: "8px",
                       padding: "10px 12px",
                     }}
@@ -675,10 +709,10 @@ export default function App() {
                     <div style={{ fontSize: "0.82rem", fontWeight: 700, marginBottom: "4px" }}>
                       Human Decision Required (No Auto-Dispatch)
                     </div>
-                    <p className="small-muted" style={{ margin: "0 0 8px", color: "#0f172a" }}>
+                    <p className="small-muted" style={{ margin: "0 0 8px", color: "#0b1b2c" }}>
                       {selectedItem.human_decision_required}
                     </p>
-                    <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#475569" }}>
+                    <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#46596d" }}>
                       Alternatives Considered &amp; Trade-Offs:
                     </div>
                     <ul className="small-muted" style={{ margin: "4px 0 0", paddingLeft: "18px" }}>
@@ -786,6 +820,10 @@ export default function App() {
         </div>
 
         {/* TAB 4: OBSERVABILITY & LOAD TEST */}
+        <div role="tabpanel" aria-labelledby="tab-whatif" hidden={activeTab !== "whatif"}>
+          {activeTab === "whatif" && <WhatIfTab onSelectDma={openDmaInQueue} />}
+        </div>
+
         <div role="tabpanel" aria-labelledby="tab-observability" hidden={activeTab !== "observability"}>
           <ObservabilityTab obsData={obsData} onRefresh={() => refreshAll(selectedDmaId)} />
         </div>

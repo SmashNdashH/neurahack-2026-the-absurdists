@@ -13,7 +13,9 @@ async function req(path, options = {}) {
     data = { raw: text };
   }
   if (!res.ok) {
-    throw new Error((data && data.detail) || `HTTP ${res.status} on ${path}`);
+    // FastAPI validation errors carry a list of {loc, msg}; show the messages, not "[object Object]".
+    const detail = Array.isArray(data?.detail) ? data.detail.map((d) => d.msg).join("; ") : data?.detail;
+    throw new Error(detail || `HTTP ${res.status} on ${path}`);
   }
   return data;
 }
@@ -42,6 +44,10 @@ export const api = {
     req("/api/resilience", { method: "POST", body: JSON.stringify(payload) }),
   getObservability: () => req("/api/observability/summary"),
   getIntelligenceValidation: () => req("/api/intelligence/validation"),
+  // Read-only: recomputes the queue and crew plan with other weights or crews, writes nothing.
+  simulateQueue: (payload) => req("/api/queue/simulate", { method: "POST", body: JSON.stringify(payload) }),
+  // Writes accepted rows to the shared database; Baseline Reset removes them.
+  uploadCsv: (payload) => req("/api/ingest/upload", { method: "POST", body: JSON.stringify(payload) }),
   getPrometheusText: async () => {
     const res = await fetch(`${API_BASE}/metrics`);
     return res.text();

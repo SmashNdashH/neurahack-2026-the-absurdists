@@ -17,21 +17,22 @@
 - **Insight:** "Our design rule is: **models propose, deterministic policy decides, and humans own every dispatch**."
 
 ### LIVE DEMO (`1:20 - 3:40`, Abrar drives at 125% browser zoom, Fatema narrates)
+*Click-by-click version with timings and recovery steps: `docs/DEMO_RUNBOOK.md`.*
 1. **Baseline Hero View (`http://localhost:3000`):**
-   - Point out Rank #1 (`DMA-MDP-007`) and Rank #2 (`DMA-GUL-014`) taking `CREW-N1` Slots 1/2 and 2/2 via HiGHS MILP optimization (`187.3 kL/day` expected NRW relief, `5.59 km` Haversine travel).
+   - Point out Rank #1 (`DMA-MDP-007`) and Rank #2 (`DMA-GUL-014`) taking `CREW-N1` Slots 1/2 and 2/2 via HiGHS MILP optimization (`187.3 kL/day` expected NRW relief, `5.59 km` Haversine travel). On the **Dhaka DMA Map** tab the same plan is drawn as a route from the CREW-N1 base with its km label.
    - Click `DMA-GUL-014` -> show the 28-day dashed synthetic baseline vs solid observations, 4-role fusion flow diagram, and grounded **Bangla operational alert** with Bangla numerals.
 2. **Hard Case 1 - Scenario B (Citizen Report Flood vs Flat SCADA):**
    - Click **Scenario B** in the top replay bar.
-   - Show `DMA-DHN-003` jump up with a yellow **`CONFLICT`** badge (`report_driven_suspicion`, `10+` raw reports clustered down to unique clusters via TF-IDF + Cosine Graph, **Low confidence**, **`Hold crew - verify reports first`**), while verified physical leaks stay #1 and #2.
+   - The change strip under the tabs names every DMA that moved and why. Show `DMA-DHN-003` jump up with a yellow **`CONFLICT`** badge (`report_driven_suspicion`, `10+` raw reports clustered down to unique clusters via TF-IDF + Cosine Graph, **Low confidence**, **`Hold crew - verify reports first`**), while verified physical leaks stay #1 and #2.
 3. **Hard Case 2 - Scenario C (Stale & Offline Pressure Feed -> Combined B+C Tie-Breaker!):**
-   - Click **Scenario C** (layering B+C simultaneously).
+   - Click **B+C Combined** (every replay except E resets first, so clicking C after B would drop B).
    - Show `DMA-GUL-014` (`STALE`) and `DMA-MDP-007` (`OFFLINE`) enter per-DMA **DEGRADED MODE** with last-known readings retained, original `2025-12-01T00:00:00Z` observation timestamps preserved, confidence capped below High, and `Human Review Required` enforced, while `DMA-DHN-003` stays `LIVE`.
 4. **Human Case Ownership & Resilience Lab (`30 sec`):**
    - Open Case Management -> transition a work order and show the immutable audit trail preserving owner history.
    - Switch to **Observability & Load Test** -> show the live **4-Role Ablation Proof**, **100% Offline Accuracy / 1.00 Macro-F1**, **HiGHS MILP `OPTIMAL`**, and **0.00% load-test error rate**.
 
 ### Slide 3: System Architecture & Meaningful AI/ML (`3:40 - 4:35`, Abrar)
-- Walk left-to-right across the 4 independent CPU intelligence roles:
+- The slide shows one diagram: four roles feed the fusion policy (weights 36/24/16/24%), which sends dispatchable DMAs to the MILP night crew plan and holds conflicting or stale ones as "verify first"; the coordinator decides on both. Walk it left to right; the detail per role, if asked:
   1. **Role 1 (Temporal NRW):** Day-of-week STL seasonal decomposition, MAD Z-scores, CUSUM, Page-Hinkley leak-onset change-point, IsolationForest, and empirical bootstrap 90% CI (`B=200`).
   2. **Role 2 (Hydraulic & SLA):** `HuberRegressor` pressure-vs-demand friction residual model, sensor staleness decay, and open work-order SLA urgency.
   3. **Role 3 (Multilingual Citizen NLP):** Bangla/Banglish cross-lingual normalizer, trained TF-IDF + LogisticRegression intent classifier, cosine-graph Union-Find deduplication, and bare-`"Mirpur"` ambiguity guard.
@@ -40,9 +41,9 @@
 
 ### Slide 4: Measured Validation & Performance (`4:35 - 5:20`, Salma)
 - Cite exact verified numbers only:
-  - **13 / 13** automated end-to-end tests passing (Scenarios A, B, C, D, E, combined B+C, 6/6 invalid ingest rejections, PII redaction, case audit, all 3 resilience modes).
+  - **16 / 16** automated tests passing inside Docker (Scenarios A, B, C, D, E, combined B+C, 6/6 invalid ingest rejections, PII redaction, case audit, all 3 resilience modes, What-If simulator, bulk CSV upload, adversarial 4xx checks).
   - **100% Accuracy & 1.00 Macro-F1** strictly offline across 17 causal starter rows + 2 holdout controls (`DMA-BRD-005` leak caught at `PH=15.66`, `DMA-UTT-011` stayed normal at `PH=0.0`), zero `ground_truth_tag` leakage.
-  - **Live Role-Ablation Sensitivity Proof:** All 4 roles shift scores and rankings (`max swings -33.0, -18.8, -27.9, -7.7`; `Kendall tau` drops to `0.786` when Role 4 is ablated).
+  - **Live Role-Ablation Sensitivity Proof:** removing any one role moves priority scores (baseline swings `-33.0`, `-18.8`, `+3.9`, `-7.7` pts for Roles 1 to 4); Roles 1, 3 and 4 also reorder the queue (`Kendall tau` down to `0.786` without Role 4). The numbers are computed live on the current queue, so after a scenario replay read them off the Observability tab.
   - **Concurrency Load Test (`0.00%` error rate across 900 requests):** `705 req/s` (`p95=17 ms`) cached steady-state @ 10 conc, `565 req/s` @ 50 conc, and `15.2 req/s` (`p95=698 ms`) on forced cold `?fresh=true` full ML/NLP/MILP recompute.
 
 ### Slide 5: Responsible Ops, Deployment & Close (`5:20 - 6:00`, Salma)
@@ -55,7 +56,7 @@
 ## 2. Tough Judge Q&A Cheat Sheet
 
 **Q1: How do we know your 4 intelligence roles actually drive priority and aren't decorative?**  
-- **A:** "Open the Observability tab (or `GET /api/intelligence/validation`). We run a live Leave-One-Role-Out ablation shadow check on the current queue. Removing Role 1 shifts `DMA-MDP-007` by `-33.0` pts and changes 2 ranks; Role 2 shifts `DMA-GUL-014` by `-18.8` pts; Role 3 shifts `DMA-DHN-003` by `-27.9` pts and changes 2 ranks; Role 4 shifts 4 ranks (`Kendall tau = 0.786`). Every role is also independently toggleable down in our Resilience Lab."
+- **A:** "Open the Observability tab (or `GET /api/intelligence/validation`). We run a live Leave-One-Role-Out ablation on the current queue. At baseline, removing Role 1 moves `DMA-MDP-007` by `-33.0` pts and changes 2 ranks; Role 2 moves `DMA-GUL-014` by `-18.8` pts (scores only, no rank change); Role 3 moves `DMA-MDP-007` by `+3.9` pts and changes 2 ranks; Role 4 moves `DMA-JTR-002` by `-7.7` pts and changes 4 ranks (`Kendall tau = 0.786`). Every role can also be taken down on its own in our Resilience Lab."
 
 **Q2: Did your model cheat by reading `ground_truth_tag`?**  
 - **A:** "Never. Neither `temporal_nrw.py`, `hydraulic_stress.py`, `citizen_nlp.py`, `impact_ranker.py`, nor `fusion/policy.py` ever selects or reads `ground_truth_tag`. The column is only read strictly offline inside `validation.py` and `cli.py holdout-eval` to compute accuracy and Macro-F1 after inference completes."
@@ -67,7 +68,7 @@
 - **A:** "Our Fusion Policy tracks degradation strictly per DMA, not globally. In Scenario B+C, `DMA-GUL-014` (`stale`) and `DMA-MDP-007` (`offline`) enter per-DMA degraded mode retaining their original `2025-12-01T00:00:00Z` observation timestamps, capping confidence below high, and forcing human review. Meanwhile `DMA-DHN-003` stays `live`, deduplicates the report flood via TF-IDF cosine-graph clustering, flags the SCADA conflict, and holds crew dispatch for verification first."
 
 **Q5: Why use `scipy.optimize.milp` (HiGHS) instead of just picking Top-2 DMAs?**  
-- **A:** "When multiple crews exist across Dhaka zones with different shift capacities, crew types (`acoustic_survey` vs `pressure_survey` vs `meter_audit`), and travel distances, greedy top-K ignores crew-type compatibility and Haversine travel cost. HiGHS solves the exact binary integer program in `3.3 ms` on CPU, maximizes priority plus NRW relief minus travel penalty, and enforces hard policy exclusions so billing artifacts or unverified social bursts never receive a field crew."
+- **A:** "When multiple crews exist across Dhaka zones with different shift capacities, crew types (`acoustic_survey` vs `pressure_survey` vs `meter_audit`), and travel distances, greedy top-K ignores crew-type compatibility and Haversine travel cost. HiGHS solves the exact binary integer program in milliseconds on CPU (1 to 15 ms across our runs), maximizes priority plus NRW relief minus travel penalty, and enforces hard policy exclusions so billing artifacts or unverified social bursts never receive a field crew."
 
 **Q6: Why didn't you call a cloud LLM for Bangla alerts or NLP?**  
 - **A:** "Two reasons: reliability and grounding. Cloud LLMs add network latency, cost, external data privacy risks, and hallucination risk on sensor numbers. Our trained CPU `TfidfVectorizer + LogisticRegression` handles Bangla/English/Banglish in under `8 ms`, and our grounded Bangla/English explainer binds every number directly to stored database metrics with zero hallucinated readings and 100% offline operation."
@@ -75,5 +76,5 @@
 **Q7: What happens if the ML model service crashes or the database becomes read-only?**  
 - **A:** "We built and tested three live resilience fault modes in the Resilience Lab: (1) single-role down automatically re-normalizes remaining role weights and adds a signal-gap caveat; (2) full model service down switches to our deterministic Fallback Ranker with mandatory manual review; (3) DB read-only outage serves the last-known-good cached queue snapshot while blocking unsafe case writes cleanly with HTTP `503`."
 
-**Q8: How does this scale beyond 8 DMAs to all of Dhaka WASA (~140+ DMAs)?**  
-- **A:** "All four roles are vectorized per DMA and run in ~25-30 ms total for 8 DMAs (~400 ms for 140 DMAs on a single CPU core, or sub-50 ms sharded across workers). For city-scale production, SQLite WAL swaps cleanly to PostgreSQL/TimescaleDB with Redis cache invalidation behind the exact same FastAPI + Prometheus + Docker service boundary."
+**Q8: How does this scale beyond 8 DMAs to all of Dhaka WASA?**  
+- **A:** "A full recompute of all four roles, fusion and the MILP takes a median of 38 ms for our 8 DMAs on one CPU core, and the cached queue serves 705 req/s. The roles work per DMA, so cost grows with the DMA count, and the mutation-versioned cache means we only recompute when data changes. For city scale, SQLite WAL swaps to PostgreSQL/TimescaleDB with Redis cache invalidation behind the same FastAPI + Prometheus + Docker boundary; a citywide benchmark is the next measurement we would run."

@@ -13,10 +13,10 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
   const gateStroke = item.degraded_mode
     ? "#6b3fa0"
     : item.conflict_detected
-    ? "#b86e00"
+    ? "#b06600"
     : fallbackActive
-    ? "#c83e2b"
-    : "#0b6e75";
+    ? "#c3312a"
+    : "#1b5fae";
 
   const gateLabel = fallbackActive
     ? "Fallback Ranker"
@@ -28,10 +28,10 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
 
   const outStroke =
     item.crew_allocation?.status === "recommended_dispatch"
-      ? "#0b6e75"
+      ? "#1b5fae"
       : item.crew_allocation?.status === "verification_first"
-      ? "#b86e00"
-      : "#4b616e";
+      ? "#b06600"
+      : "#46596d";
 
   const outShort =
     item.crew_allocation?.status === "recommended_dispatch"
@@ -51,8 +51,8 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
         style={{
           width: "100%",
           height: "auto",
-          background: "#f7faf9",
-          border: "1px solid #d4e1e6",
+          background: "#f3f7fb",
+          border: "1px solid #dae3ed",
           borderRadius: "7px",
           display: "block",
         }}
@@ -65,12 +65,12 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
           const isUp = r && r.available && !fallbackActive;
           const score = isUp ? r.score : 0;
           const lineColor = !isUp
-            ? "#c83e2b"
+            ? "#c3312a"
             : item.conflict_detected && rm.key === "citizen_nlp"
-            ? "#b86e00"
+            ? "#b06600"
             : item.degraded_mode && rm.key === "hydraulic_stress"
             ? "#6b3fa0"
-            : "#0b6e75";
+            : "#1b5fae";
 
           return (
             <g key={rm.key}>
@@ -91,12 +91,12 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
                 width="171"
                 height="28"
                 rx="5"
-                fill={isUp ? "#ffffff" : "#fdebe8"}
-                stroke={isUp ? "#c8d6dc" : "#eb9d92"}
+                fill={isUp ? "#ffffff" : "#fbe9e7"}
+                stroke={isUp ? "#c2cfdc" : "#eea7a1"}
                 strokeWidth="1.2"
               />
-              <circle cx="27" cy={rm.y} r="4" fill={isUp ? lineColor : "#c83e2b"} />
-              <text x="38" y={rm.y + 4.5} fontSize="12.5" fontWeight="600" fill="#0e1d25">
+              <circle cx="27" cy={rm.y} r="4" fill={isUp ? lineColor : "#c3312a"} />
+              <text x="38" y={rm.y + 4.5} fontSize="12.5" fontWeight="600" fill="#0b1b2c">
                 {rm.label}
               </text>
               <text
@@ -105,7 +105,7 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
                 textAnchor="end"
                 fontSize="12.5"
                 fontWeight="700"
-                fill={isUp ? "#0b6e75" : "#c83e2b"}
+                fill={isUp ? "#1b5fae" : "#c3312a"}
               >
                 {isUp ? score : "DOWN"}
               </text>
@@ -120,17 +120,17 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
           width="156"
           height="78"
           rx="8"
-          fill="#0c1b24"
+          fill="#0f3a64"
           stroke={gateStroke}
           strokeWidth="2.5"
         />
         <text x="394" y="68" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffffff">
           {gateLabel}
         </text>
-        <text x="394" y="90" textAnchor="middle" fontSize="18" fontWeight="700" fill="#7ce3eb">
+        <text x="394" y="90" textAnchor="middle" fontSize="18" fontWeight="700" fill="#9cc7f0">
           Score {item.priority_score}
         </text>
-        <text x="394" y="108" textAnchor="middle" fontSize="10.5" fill="#b7ced9">
+        <text x="394" y="108" textAnchor="middle" fontSize="12" fill="#aac6e2">
           Conf: {item.confidence_label} ({Math.round(item.confidence_score * 100)}%)
           {item.review_required ? " | Review" : ""}
         </text>
@@ -157,13 +157,13 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
           stroke={outStroke}
           strokeWidth="2"
         />
-        <text x="592" y="71" textAnchor="middle" fontSize="11" fontWeight="600" fill="#4b616e">
+        <text x="592" y="71" textAnchor="middle" fontSize="12" fontWeight="600" fill="#46596d">
           Human-Approved Action
         </text>
-        <text x="592" y="92" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0e1d25">
+        <text x="592" y="92" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0b1b2c">
           {outShort}
         </text>
-        <text x="592" y="110" textAnchor="middle" fontSize="11" fill="#4b616e">
+        <text x="592" y="110" textAnchor="middle" fontSize="12" fill="#46596d">
           Rank #{item.rank} | {item.priority_band}
         </text>
       </svg>

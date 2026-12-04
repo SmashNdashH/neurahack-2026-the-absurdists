@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ShieldAlert, RotateCcw, AlertOctagon, CheckCircle2 } from "lucide-react";
+import { ShieldAlert, RotateCcw, AlertOctagon, CheckCircle2, Upload } from "lucide-react";
 import { api } from "../api.js";
 
 const ROLES = [
@@ -8,6 +8,96 @@ const ROLES = [
   { id: "citizen_nlp", label: "Role 3: Citizen Reports Multilingual NLP & Dedup" },
   { id: "impact_ranker", label: "Role 4: Impact & Critical-Site Ranker (Ridge)" },
 ];
+
+// Header row each record type expects, matching the starter files in Data_Pack/samples.
+const CSV_HEADERS = {
+  dma_metric: "dma_id,ts,metered_consumption_kl,night_flow_kl_h,inflow_kl,data_quality_flags",
+  citizen_report: "report_id,ts,channel,text,language,landmark,dma_id_hint,lat,lon,duplicate_of",
+};
+
+// Judge CSV upload: every row is schema-checked; accepted rows go into the shared database and re-rank the queue.
+function CsvUpload({ busy, setBusy, onRefresh, onNotify }) {
+  const [recordType, setRecordType] = useState("dma_metric");
+  const [file, setFile] = useState(null);
+  const [result, setResult] = useState(null);
+
+  const upload = async (e) => {
+    e.preventDefault();
+    if (!file) return;
+    setBusy(true);
+    try {
+      const res = await api.uploadCsv({ record_type: recordType, csv_text: await file.text(), filename: file.name });
+      setResult(res);
+      onNotify(`${res.filename}: ${res.accepted} of ${res.total_rows} rows accepted, ${res.rejected} rejected. Queue re-ranked.`);
+      await onRefresh();
+    } catch (err) {
+      onNotify(`CSV upload failed: ${err.message}`, true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className="section-gap csv-upload" onSubmit={upload} style={{ borderTop: "1px solid #dae3ed", paddingTop: "12px" }}>
+      <div className="card-title">
+        <span>Upload Your Own CSV</span>
+      </div>
+      <p className="small-muted" style={{ marginTop: 0 }}>
+        Each row is checked against the ingest schema. Accepted rows are written to the shared database and re-rank the
+        queue for everyone; click <strong>Baseline Reset</strong> afterwards to remove them.
+      </p>
+      <div className="form-grid">
+        <div className="field">
+          <label htmlFor="csv-type">Record type</label>
+          <select id="csv-type" value={recordType} onChange={(e) => setRecordType(e.target.value)}>
+            <option value="dma_metric">DMA metrics (night flow, consumption)</option>
+            <option value="citizen_report">Citizen reports</option>
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="csv-file">CSV file</label>
+          <input id="csv-file" type="file" accept=".csv,text/csv" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+        </div>
+      </div>
+      <p className="small-muted">
+        Expected header: <code>{CSV_HEADERS[recordType]}</code>
+      </p>
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <button type="submit" className="btn btn-primary" disabled={busy || !file} aria-busy={busy}>
+          <Upload size={14} aria-hidden="true" />
+          Upload CSV
+        </button>
+      </div>
+      {result && (
+        <div className="table-wrapper" tabIndex={0} role="region" aria-label="CSV upload result" style={{ marginTop: "10px" }}>
+          <table className="data-table">
+            <caption>
+              {result.filename}: {result.accepted} of {result.total_rows} accepted, {result.rejected} rejected
+            </caption>
+            {result.rejections?.length > 0 && (
+              <>
+                <thead>
+                  <tr>
+                    <th scope="col">Row</th>
+                    <th scope="col">Rejection reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.rejections.map((rej, i) => (
+                    <tr key={i}>
+                      <td>#{rej.row}</td>
+                      <td>{rej.errors.join("; ")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </>
+            )}
+          </table>
+        </div>
+      )}
+    </form>
+  );
+}
 
 export default function ResilienceTab({ health, resilienceState, onRefresh, onNotify }) {
   const [invalidRes, setInvalidRes] = useState(null);
@@ -193,7 +283,7 @@ export default function ResilienceTab({ health, resilienceState, onRefresh, onNo
           );
         })}
 
-        <div className="section-gap" style={{ borderTop: "1px solid #e2e8f0", paddingTop: "12px" }}>
+        <div className="section-gap" style={{ borderTop: "1px solid #dae3ed", paddingTop: "12px" }}>
           <div className="card-title">
             <span>Live Citizen Report Ingest Tester (Test Gazetteer &amp; Ambiguity Live)</span>
           </div>
@@ -270,7 +360,7 @@ export default function ResilienceTab({ health, resilienceState, onRefresh, onNo
           </div>
         </div>
 
-        <div className="section-gap" style={{ borderTop: "1px solid #e2e8f0", paddingTop: "12px" }}>
+        <div className="section-gap" style={{ borderTop: "1px solid #dae3ed", paddingTop: "12px" }}>
           <div className="card-title">
             <span>Invalid Ingest Rejection Proof (`samples/invalid_ingest.csv`)</span>
             <button type="button" className="btn btn-primary" onClick={runInvalidIngest} disabled={busy}>
@@ -303,6 +393,8 @@ export default function ResilienceTab({ health, resilienceState, onRefresh, onNo
             </div>
           )}
         </div>
+
+        <CsvUpload busy={busy} setBusy={setBusy} onRefresh={onRefresh} onNotify={onNotify} />
       </div>
 
       <div className="card">

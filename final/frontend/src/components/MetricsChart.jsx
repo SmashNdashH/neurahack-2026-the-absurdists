@@ -45,8 +45,8 @@ export default function MetricsChart({ history, dmaId }) {
         style={{
           width: "100%",
           height: "auto",
-          background: "#f8fafc",
-          border: "1px solid #e2e8f0",
+          background: "#f3f7fb",
+          border: "1px solid #dae3ed",
           borderRadius: "8px",
           display: "block",
         }}
@@ -58,8 +58,8 @@ export default function MetricsChart({ history, dmaId }) {
           const y = toY(val);
           return (
             <g key={f}>
-              <line x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="#e2e8f0" strokeWidth="1" />
-              <text x={PAD_L - 6} y={y + 3} textAnchor="end" fontSize="10" fill="#64748b">
+              <line x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="#dae3ed" strokeWidth="1" />
+              <text x={PAD_L - 6} y={y + 3} textAnchor="end" fontSize="12" fill="#46596d">
                 {val.toFixed(1)}
               </text>
             </g>
@@ -73,7 +73,7 @@ export default function MetricsChart({ history, dmaId }) {
             y1={PAD_T}
             x2={toX(splitIdx)}
             y2={H - PAD_B}
-            stroke="#94a3b8"
+            stroke="#8a9bb0"
             strokeDasharray="3 3"
           />
         )}
@@ -82,7 +82,7 @@ export default function MetricsChart({ history, dmaId }) {
         {synthPoints && (
           <polyline
             fill="none"
-            stroke="#64748b"
+            stroke="#46596d"
             strokeWidth="2"
             strokeDasharray="5 3"
             points={synthPoints}
@@ -91,7 +91,7 @@ export default function MetricsChart({ history, dmaId }) {
 
         {/* Solid observed starter + scenario observations */}
         {obsPoints && (
-          <polyline fill="none" stroke="#0284c7" strokeWidth="3" points={obsPoints} />
+          <polyline fill="none" stroke="#1b5fae" strokeWidth="3" points={obsPoints} />
         )}
 
         {/* Dots on observed rows */}
@@ -100,7 +100,7 @@ export default function MetricsChart({ history, dmaId }) {
           const flags = r.data_quality_flags || [];
           const isStale = flags.includes("stale");
           const isBilling = flags.includes("billing_batch");
-          const fill = isStale ? "#9333ea" : isBilling ? "#d97706" : "#dc2626";
+          const fill = isStale ? "#6b3fa0" : isBilling ? "#b06600" : "#c3312a";
           return (
             <circle
               key={r.id || i}
@@ -114,10 +114,10 @@ export default function MetricsChart({ history, dmaId }) {
           );
         })}
 
-        <text x={PAD_L} y={H - 8} fontSize="10" fill="#64748b">
+        <text x={PAD_L} y={H - 8} fontSize="12" fill="#46596d">
           {history[0].ts.slice(0, 10)} (28d synthetic baseline)
         </text>
-        <text x={W - PAD_R} y={H - 8} textAnchor="end" fontSize="10" fontWeight="700" fill="#0f172a">
+        <text x={W - PAD_R} y={H - 8} textAnchor="end" fontSize="12" fontWeight="700" fill="#0b1b2c">
           Latest: {latest.ts.slice(0, 16)}Z ({latest.night_flow_kl_h} kL/h | Loss {latest.apparent_loss_kl} kL)
         </text>
       </svg>
