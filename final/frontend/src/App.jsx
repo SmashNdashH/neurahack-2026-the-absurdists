@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  Box,
   Check,
   CheckCircle2,
   Copy,
@@ -382,6 +383,11 @@ export default function App() {
               <option value="crew_lead_night">View: Night Crew Lead</option>
               <option value="nrw_analyst">View: NRW Analyst</option>
             </select>
+
+            <a className="btn btn-dark" href="/digital-twin.html" title="Open the 3D Dhaka Digital Twin landing page">
+              <Box size={14} aria-hidden="true" />
+              3D Digital Twin
+            </a>
           </div>
         </div>
 

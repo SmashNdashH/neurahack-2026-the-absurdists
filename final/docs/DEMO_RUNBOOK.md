@@ -21,7 +21,9 @@ Useful direct links: `#queue`, `#map`, `#resilience`, `#observability`, `#whatif
 
 Landing page: `http://localhost:3000/` (no `#`) opens the 3D landing page; its **Open Live Operations** button goes to the workbench queue. Every `#queue`, `#map`, ... link above skips the landing page.
 
-3D view: **Open 3D Digital Twin** on the Dhaka DMA Map tab (or `http://localhost:3000/digital-twin.html#twin`) shows the same live queue as 3D beacons over Dhaka. Its scenario and fault controls act on the shared backend, exactly like the workbench buttons. Opened as a plain file without the backend, it shows sample data and says so in its header.
+3D view: **Open 3D Digital Twin** on the Dhaka DMA Map tab (or `http://localhost:3000/digital-twin.html#twin`) shows the same live queue as 3D beacons over Dhaka. Its scenario, fault, case and invalid-ingest controls act on the shared backend, exactly like the workbench buttons. The workbench header has a **3D Digital Twin** link back to it.
+
+Look: the 3D page opens in Light. The **Light / Dark** switch (top right, and in the 3D page header) changes the page in place and remembers the choice in that browser. Pick one before recording the backup video and keep it for the stage. Opened as a plain file without the backend, it shows sample data and says so in its header.
 
 ## 2. 90-second backup recording (OBS)
 

@@ -5,27 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NRW Command | 3D Digital Twin of the Live Priority Queue</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    // Look: a ?look= link wins, then the visitor's last pick (Light / Dark switch), then light.
+    var LOOK = (function () {
+      var asked = new URLSearchParams(location.search).get('look');
+      if (asked === 'light' || asked === 'dark') return asked;
+      try {
+        var saved = localStorage.getItem('nrw-look');
+        if (saved === 'light' || saved === 'dark') return saved;
+      } catch (e) {}
+      return 'light';
+    })();
+    document.documentElement.dataset.look = LOOK;
+    tailwind.config = { theme: { extend: { colors: {
+      slate: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+      gray: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+      cyan: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+      sky: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+      blue: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+      indigo: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+      emerald: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+      green: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+      teal: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+      rose: { 50: 'rgb(var(--r-50) / <alpha-value>)', 100: 'rgb(var(--r-100) / <alpha-value>)', 200: 'rgb(var(--r-200) / <alpha-value>)', 300: 'rgb(var(--r-300) / <alpha-value>)', 400: 'rgb(var(--r-400) / <alpha-value>)', 500: 'rgb(var(--r-500) / <alpha-value>)', 600: 'rgb(var(--r-600) / <alpha-value>)', 700: 'rgb(var(--r-700) / <alpha-value>)', 800: 'rgb(var(--r-800) / <alpha-value>)', 900: 'rgb(var(--r-900) / <alpha-value>)', 950: 'rgb(var(--r-950) / <alpha-value>)' },
+      red: { 50: 'rgb(var(--r-50) / <alpha-value>)', 100: 'rgb(var(--r-100) / <alpha-value>)', 200: 'rgb(var(--r-200) / <alpha-value>)', 300: 'rgb(var(--r-300) / <alpha-value>)', 400: 'rgb(var(--r-400) / <alpha-value>)', 500: 'rgb(var(--r-500) / <alpha-value>)', 600: 'rgb(var(--r-600) / <alpha-value>)', 700: 'rgb(var(--r-700) / <alpha-value>)', 800: 'rgb(var(--r-800) / <alpha-value>)', 900: 'rgb(var(--r-900) / <alpha-value>)', 950: 'rgb(var(--r-950) / <alpha-value>)' },
+      amber: { 50: 'rgb(var(--a-50) / <alpha-value>)', 100: 'rgb(var(--a-100) / <alpha-value>)', 200: 'rgb(var(--a-200) / <alpha-value>)', 300: 'rgb(var(--a-300) / <alpha-value>)', 400: 'rgb(var(--a-400) / <alpha-value>)', 500: 'rgb(var(--a-500) / <alpha-value>)', 600: 'rgb(var(--a-600) / <alpha-value>)', 700: 'rgb(var(--a-700) / <alpha-value>)', 800: 'rgb(var(--a-800) / <alpha-value>)', 900: 'rgb(var(--a-900) / <alpha-value>)', 950: 'rgb(var(--a-950) / <alpha-value>)' },
+      yellow: { 50: 'rgb(var(--a-50) / <alpha-value>)', 100: 'rgb(var(--a-100) / <alpha-value>)', 200: 'rgb(var(--a-200) / <alpha-value>)', 300: 'rgb(var(--a-300) / <alpha-value>)', 400: 'rgb(var(--a-400) / <alpha-value>)', 500: 'rgb(var(--a-500) / <alpha-value>)', 600: 'rgb(var(--a-600) / <alpha-value>)', 700: 'rgb(var(--a-700) / <alpha-value>)', 800: 'rgb(var(--a-800) / <alpha-value>)', 900: 'rgb(var(--a-900) / <alpha-value>)', 950: 'rgb(var(--a-950) / <alpha-value>)' },
+      orange: { 50: 'rgb(var(--a-50) / <alpha-value>)', 100: 'rgb(var(--a-100) / <alpha-value>)', 200: 'rgb(var(--a-200) / <alpha-value>)', 300: 'rgb(var(--a-300) / <alpha-value>)', 400: 'rgb(var(--a-400) / <alpha-value>)', 500: 'rgb(var(--a-500) / <alpha-value>)', 600: 'rgb(var(--a-600) / <alpha-value>)', 700: 'rgb(var(--a-700) / <alpha-value>)', 800: 'rgb(var(--a-800) / <alpha-value>)', 900: 'rgb(var(--a-900) / <alpha-value>)', 950: 'rgb(var(--a-950) / <alpha-value>)' },
+      violet: { 50: 'rgb(var(--v-50) / <alpha-value>)', 100: 'rgb(var(--v-100) / <alpha-value>)', 200: 'rgb(var(--v-200) / <alpha-value>)', 300: 'rgb(var(--v-300) / <alpha-value>)', 400: 'rgb(var(--v-400) / <alpha-value>)', 500: 'rgb(var(--v-500) / <alpha-value>)', 600: 'rgb(var(--v-600) / <alpha-value>)', 700: 'rgb(var(--v-700) / <alpha-value>)', 800: 'rgb(var(--v-800) / <alpha-value>)', 900: 'rgb(var(--v-900) / <alpha-value>)', 950: 'rgb(var(--v-950) / <alpha-value>)' },
+      purple: { 50: 'rgb(var(--v-50) / <alpha-value>)', 100: 'rgb(var(--v-100) / <alpha-value>)', 200: 'rgb(var(--v-200) / <alpha-value>)', 300: 'rgb(var(--v-300) / <alpha-value>)', 400: 'rgb(var(--v-400) / <alpha-value>)', 500: 'rgb(var(--v-500) / <alpha-value>)', 600: 'rgb(var(--v-600) / <alpha-value>)', 700: 'rgb(var(--v-700) / <alpha-value>)', 800: 'rgb(var(--v-800) / <alpha-value>)', 900: 'rgb(var(--v-900) / <alpha-value>)', 950: 'rgb(var(--v-950) / <alpha-value>)' },
+      white: 'rgb(var(--white) / <alpha-value>)',
+      accent: { DEFAULT: 'rgb(var(--accent) / <alpha-value>)', hover: 'rgb(var(--accent-hover) / <alpha-value>)', ink: 'rgb(var(--accent-ink) / <alpha-value>)' },
+      onaccent: 'rgb(var(--onaccent) / <alpha-value>)',
+      fixedink: 'rgb(var(--fixedink) / <alpha-value>)'
+    } } } };
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
-    :root {
-      --surface-0: #040c17;
-      --surface-1: rgba(9, 20, 36, 0.88);
-      --surface-2: rgba(14, 30, 52, 0.84);
-      --hairline: rgba(148, 163, 184, 0.15);
-      --hairline-strong: rgba(148, 163, 184, 0.26);
-      --specular-top: rgba(226, 232, 240, 0.12);
-      --accent-cyan: #22d3ee;
+    :root, [data-look="dark"] {
+      --n-50: 245 246 247; --n-100: 231 233 236; --n-200: 207 211 216; --n-300: 176 182 189; --n-400: 139 146 154; --n-500: 105 113 122; --n-600: 77 84 92; --n-700: 56 62 69; --n-800: 38 43 49; --n-900: 26 30 35; --n-950: 17 20 23; --r-50: 253 241 240; --r-100: 250 220 217; --r-200: 243 183 177; --r-300: 236 143 134; --r-400: 226 103 92; --r-500: 208 74 62; --r-600: 195 49 42; --r-700: 161 40 34; --r-800: 126 32 27; --r-900: 92 25 21; --r-950: 58 16 13; --a-50: 253 246 233; --a-100: 250 233 198; --a-200: 244 212 143; --a-300: 236 188 90; --a-400: 224 163 54; --a-500: 201 138 28; --a-600: 176 102 0; --a-700: 138 80 0; --a-800: 106 62 4; --a-900: 74 44 6; --a-950: 46 28 5; --v-50: 246 241 251; --v-100: 235 224 246; --v-200: 214 194 237; --v-300: 191 159 226; --v-400: 165 126 212; --v-500: 138 94 192; --v-600: 107 63 160; --v-700: 87 51 132; --v-800: 67 40 104; --v-900: 48 29 75; --v-950: 31 19 48; --white: 245 246 247; --accent: 47 111 191; --accent-hover: 61 127 208; --accent-ink: 141 187 239; --onaccent: 255 255 255; --fixedink: 17 20 23;
+      --surface-0: #0e1114;
+      --surface-1: #161a1e;
+      --surface-2: #1b1f24;
+      --well: #121518;
+      --stage: 14 17 20;
+      --hero-card: rgba(22, 26, 30, 0.94);
+      --hairline: rgba(231, 233, 236, 0.09);
+      --hairline-strong: rgba(231, 233, 236, 0.2);
+      --body-ink: #e7e9ec;
+      color-scheme: dark;
+    }
+    [data-look="light"] {
+      --n-50: 17 20 23; --n-100: 26 30 35; --n-200: 38 43 49; --n-300: 56 62 69; --n-400: 77 84 92; --n-500: 105 113 122; --n-600: 139 146 154; --n-700: 176 182 189; --n-800: 207 211 216; --n-900: 231 233 236; --n-950: 245 246 247; --r-50: 92 25 21; --r-100: 126 32 27; --r-200: 143 36 30; --r-300: 161 40 34; --r-400: 195 49 42; --r-500: 208 74 62; --r-600: 195 49 42; --r-700: 161 40 34; --r-800: 243 183 177; --r-900: 250 220 217; --r-950: 253 241 240; --a-50: 74 44 6; --a-100: 106 62 4; --a-200: 122 71 0; --a-300: 138 80 0; --a-400: 176 102 0; --a-500: 201 138 28; --a-600: 176 102 0; --a-700: 138 80 0; --a-800: 244 212 143; --a-900: 250 233 198; --a-950: 253 246 233; --v-50: 48 29 75; --v-100: 67 40 104; --v-200: 78 46 120; --v-300: 87 51 132; --v-400: 107 63 160; --v-500: 138 94 192; --v-600: 107 63 160; --v-700: 87 51 132; --v-800: 214 194 237; --v-900: 235 224 246; --v-950: 246 241 251; --white: 17 20 23; --accent: 27 95 174; --accent-hover: 23 79 146; --accent-ink: 27 95 174; --onaccent: 255 255 255; --fixedink: 17 20 23;
+      --surface-0: #edf1f6;
+      --surface-1: #ffffff;
+      --surface-2: #ffffff;
+      --well: #f3f4f6;
+      --stage: 230 238 246;
+      --hero-card: rgba(255, 255, 255, 0.95);
+      --hairline: rgba(17, 20, 23, 0.11);
+      --hairline-strong: rgba(17, 20, 23, 0.24);
+      --body-ink: #1a1e23;
+      color-scheme: light;
     }
     body {
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background:
-        radial-gradient(ellipse 80% 45% at 50% -12%, rgba(14, 116, 144, 0.18), transparent 70%),
-        var(--surface-0);
-      color: #f1f5f9;
+      background: var(--surface-0);
+      color: var(--body-ink);
       -webkit-font-smoothing: antialiased;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
@@ -33,58 +83,40 @@
       font-variant-numeric: tabular-nums;
     }
     *:focus-visible {
-      outline: 2px solid var(--accent-cyan);
+      outline: 2px solid rgb(var(--accent-ink));
       outline-offset: 2px;
     }
     @media (prefers-reduced-motion: reduce) {
       .animate-float-slow, .card-3d, .hero-beat-card { animation: none !important; transition: none !important; }
     }
 
-    /* Impeccable Calibrated Elevation: Hairline borders + subtle top specular, zero neon soup */
+    /* Depth from surface steps and hairlines, no glows */
     .panel-3d {
-      background: linear-gradient(180deg, rgba(11, 24, 42, 0.92) 0%, rgba(6, 15, 28, 0.96) 100%);
+      background: var(--surface-1);
       border: 1px solid var(--hairline);
-      box-shadow:
-        inset 0 1px 0 var(--specular-top),
-        0 14px 32px -12px rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(14px);
     }
+    [data-look="light"] .panel-3d { box-shadow: 0 1px 2px rgba(17, 20, 23, 0.06); }
 
     .card-3d {
-      background: linear-gradient(180deg, rgba(13, 28, 49, 0.86) 0%, rgba(8, 18, 33, 0.94) 100%);
+      background: var(--surface-2);
       border: 1px solid var(--hairline);
-      box-shadow:
-        inset 0 1px 0 rgba(226, 232, 240, 0.09),
-        0 8px 20px -8px rgba(0, 0, 0, 0.65);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
     }
     .card-3d:hover {
       transform: translateY(-1.5px);
       border-color: var(--hairline-strong);
-      box-shadow:
-        inset 0 1px 0 rgba(226, 232, 240, 0.16),
-        0 14px 28px -8px rgba(0, 0, 0, 0.8);
     }
     .card-3d-selected {
-      background: linear-gradient(180deg, rgba(15, 37, 66, 0.95) 0%, rgba(9, 23, 42, 0.98) 100%);
-      border: 1px solid rgba(34, 211, 238, 0.65);
-      box-shadow:
-        inset 0 1px 0 rgba(186, 230, 253, 0.28),
-        0 12px 28px -8px rgba(0, 0, 0, 0.85),
-        0 0 0 1px rgba(34, 211, 238, 0.18);
+      background: var(--surface-2);
+      border: 1px solid rgb(var(--accent-ink));
+      box-shadow: inset 0 0 0 1px rgb(var(--accent-ink));
     }
 
     .btn-3d {
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        0 2px 8px -2px rgba(0, 0, 0, 0.5);
-      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
     }
     .btn-3d:hover {
       transform: translateY(-1px);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        0 6px 14px -3px rgba(0, 0, 0, 0.65);
     }
     .btn-3d:active {
       transform: translateY(0px);
@@ -92,8 +124,8 @@
 
     /* Flattened tonal well: eliminates card-inside-card border clutter */
     .inset-well {
-      background: rgba(3, 10, 20, 0.56);
-      border: 1px solid rgba(148, 163, 184, 0.10);
+      background: var(--well);
+      border: 1px solid var(--hairline);
     }
 
     /* Floating 3D HUD Labels */
@@ -102,8 +134,7 @@
       transform: translate(-50%, -100%);
       pointer-events: auto;
       cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-      backdrop-filter: blur(8px);
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
     .hud-callout:hover {
       transform: translate(-50%, -106%) scale(1.04);
@@ -111,36 +142,61 @@
     }
 
     .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: rgba(2, 11, 24, 0.5); }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.28); border-radius: 3px; }
-    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.5); }
+    .scrollbar-thin::-webkit-scrollbar-track { background: var(--well); }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--hairline-strong); border-radius: 3px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgb(var(--n-500)); }
 
     .stale-pattern {
-      background-image:
-        repeating-linear-gradient(-45deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.12) 8px, transparent 8px, transparent 16px),
-        linear-gradient(155deg, rgba(13, 38, 69, 0.82) 0%, rgba(6, 20, 38, 0.92) 100%);
+      background-color: var(--surface-2);
+      background-image: repeating-linear-gradient(-45deg, rgb(var(--a-500) / 0.12), rgb(var(--a-500) / 0.12) 8px, transparent 8px, transparent 16px);
     }
     .offline-pattern {
-      background-image:
-        repeating-linear-gradient(-45deg, rgba(244, 63, 94, 0.14), rgba(244, 63, 94, 0.14) 8px, transparent 8px, transparent 16px),
-        linear-gradient(155deg, rgba(13, 38, 69, 0.82) 0%, rgba(6, 20, 38, 0.92) 100%);
+      background-color: var(--surface-2);
+      background-image: repeating-linear-gradient(-45deg, rgb(var(--r-500) / 0.12), rgb(var(--r-500) / 0.12) 8px, transparent 8px, transparent 16px);
     }
     .leaflet-container {
       z-index: 10;
       font-family: inherit;
-      background: #041426;
+      background: var(--surface-0);
     }
 
     html {
       scroll-behavior: smooth;
     }
+    /* Light / Dark switch */
+    .look-switch {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: rgb(var(--n-900) / 0.6);
+    }
+    .look-switch button {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgb(var(--n-300));
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .look-switch button:hover:not([aria-pressed="true"]) { color: rgb(var(--n-100)); }
+    .look-switch button[aria-pressed="true"] { background: rgb(var(--accent)); color: #ffffff; }
+
+    /* Light look only: a small splash of river blue */
+    [data-look="light"] .splash-ink { color: rgb(var(--accent)); }
+    [data-look="light"] .splash-chip { background: #e3edf8; border-color: #bcd3ec; color: #174f92; }
+    [data-look="light"] .splash-mark { background: rgb(var(--accent)); border-color: rgb(var(--accent)); }
+    [data-look="light"] .splash-mark svg { color: #ffffff; }
+    [data-look="light"] .splash-fill { background: rgb(var(--accent)); }
+    [data-look="light"] .splash-rule { border-top: 3px solid rgb(var(--accent)); }
+
     .hero-glass {
-      background: linear-gradient(160deg, rgba(7, 20, 38, 0.74) 0%, rgba(3, 11, 23, 0.86) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      box-shadow:
-        inset 0 1px 0 rgba(226, 232, 240, 0.16),
-        0 24px 56px -14px rgba(0, 0, 0, 0.82);
-      backdrop-filter: blur(18px);
+      background: var(--hero-card);
+      border: 1px solid var(--hairline);
     }
     .hero-beat-card {
       transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -168,17 +224,17 @@
   <!-- INTERACTIVE 3D SCROLLYTELLING HERO SECTION -->
   <section id="heroSection" class="relative w-full" style="height: 360vh;">
     <!-- Sticky Full-Viewport 3D Stage -->
-    <div id="heroStickyStage" class="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between" style="background: radial-gradient(circle at 55% 42%, #083968 0%, #03152c 62%, #010a17 100%);">
+    <div id="heroStickyStage" class="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between" style="background: rgb(var(--stage));">
       <!-- Three.js Hero 3D Canvas -->
       <canvas id="hero3dCanvas" class="absolute inset-0 w-full h-full block"></canvas>
 
       <!-- Subtle Atmospheric Vignette & Grid Glow -->
-      <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(2,11,24,0.82) 0%, rgba(2,11,24,0.22) 52%, rgba(2,11,24,0.45) 100%), linear-gradient(180deg, rgba(2,11,24,0.55) 0%, transparent 25%, transparent 78%, rgba(2,11,24,0.92) 100%);"></div>
+      <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgb(var(--stage) / 0.78) 0%, rgb(var(--stage) / 0.16) 52%, rgb(var(--stage) / 0.4) 100%), linear-gradient(180deg, rgb(var(--stage) / 0.5) 0%, transparent 25%, transparent 78%, rgb(var(--stage) / 0.9) 100%);"></div>
 
       <!-- Hero Top Floating Navbar -->
       <div class="relative z-20 max-w-[1520px] w-full mx-auto px-4 sm:px-8 pt-5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400/35 to-blue-600/35 border border-cyan-300/45 shadow-[0_0_20px_rgba(34,211,238,0.4)] flex items-center justify-center">
+          <div class="splash-mark w-9 h-9 rounded-xl bg-slate-800 border border-slate-600/60 flex items-center justify-center">
             <i data-lucide="droplets" class="w-5 h-5 text-cyan-300"></i>
           </div>
           <div>
@@ -187,11 +243,15 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
+          <div class="look-switch" role="group" aria-label="Colour mode">
+            <button type="button" data-set-look="light" aria-pressed="false"><i data-lucide="sun" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Light</span></button>
+            <button type="button" data-set-look="dark" aria-pressed="false"><i data-lucide="moon" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Dark</span></button>
+          </div>
           <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-950/80 border border-cyan-400/30 text-[11px] font-mono text-cyan-200">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span id="heroLiveChip">Sample data • fusion-v1.0</span>
           </span>
-          <button id="heroJumpCmdBtn" type="button" class="btn-3d px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
+          <button id="heroJumpCmdBtn" type="button" class="btn-3d px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-onaccent font-bold text-xs flex items-center gap-1.5">
             <span>Launch Command Center</span>
             <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
           </button>
@@ -203,22 +263,22 @@
         <div class="relative w-full max-w-xl min-h-[300px] flex items-center">
           <!-- Beat 0: City Overview -->
           <div id="heroBeat0" class="hero-beat-card hero-beat-active absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-mono text-cyan-200 mb-3">
+            <div class="splash-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-mono text-cyan-200 mb-3">
               <span>01 / CITY-WIDE DIGITAL TWIN</span>
             </div>
             <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
               Build. Fuse. Prioritize.<br />
-              <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-300 to-blue-400">Water Loss Command.</span>
+              <span class="splash-ink text-slate-400">Water Loss Command.</span>
             </h1>
             <p class="mt-3 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
               An intelligent operations platform for city water utilities. Fuse imperfect SCADA night-flow, hydraulic pressure, open work orders, and Bangla/English citizen reports into ranked, evidence-backed field priorities.
             </p>
             <div class="mt-5 flex flex-wrap items-center gap-2.5">
-              <button id="heroStartExploreBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-bold text-xs flex items-center gap-1.5">
+              <button id="heroStartExploreBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-onaccent font-bold text-xs flex items-center gap-1.5">
                 <span>Open Live Operations</span>
                 <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
               </button>
-              <button id="heroNextBeatBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-[#082242]/90 hover:bg-[#0d2f5a] border border-cyan-400/35 text-cyan-100 font-semibold text-xs flex items-center gap-1.5">
+              <button id="heroNextBeatBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-cyan-400/35 text-cyan-100 font-semibold text-xs flex items-center gap-1.5">
                 <span>Scroll Tour</span>
                 <i data-lucide="chevrons-down" class="w-4 h-4 text-cyan-300"></i>
               </button>
@@ -227,41 +287,41 @@
 
           <!-- Beat 1: Multi-Signal Detection (Focus DMA-GUL-014) -->
           <div id="heroBeat1" class="hero-beat-card hero-beat-hidden absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-[11px] font-mono text-rose-200 mb-3">
+            <div class="splash-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600/60 text-[11px] font-mono text-slate-200 mb-3">
               <span>02 / MULTI-SIGNAL DETECTION • DMA-GUL-014</span>
             </div>
             <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
               4 Intelligence Roles.<br />
-              <span class="text-rose-300">One Ranked Queue.</span>
+              <span class="splash-ink text-slate-400">One Ranked Queue.</span>
             </h2>
             <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
               Camera locked onto <strong>Gulshan-1 North (Rank #1)</strong>: Temporal night-flow drifted <strong>+18.4%</strong> vs 14-day baseline, 9 raw Bangla/Banglish reports clustered into 4 unique locations, and a community clinic sits 380m away.
             </p>
             <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Temporal</div><div class="font-mono font-bold text-cyan-300 text-sm">86</div></div>
-              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Hydraulic</div><div class="font-mono font-bold text-sky-300 text-sm">78</div></div>
-              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Citizen NLP</div><div class="font-mono font-bold text-violet-300 text-sm">74</div></div>
-              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Impact/SLA</div><div class="font-mono font-bold text-rose-300 text-sm">84</div></div>
+              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Temporal</div><div class="font-mono font-bold text-white text-sm">86</div></div>
+              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Hydraulic</div><div class="font-mono font-bold text-white text-sm">78</div></div>
+              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Citizen NLP</div><div class="font-mono font-bold text-white text-sm">74</div></div>
+              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Impact/SLA</div><div class="font-mono font-bold text-white text-sm">84</div></div>
             </div>
           </div>
 
           <!-- Beat 2: Conflict & Degraded Mode (Focus DMA-MDP-007) -->
           <div id="heroBeat2" class="hero-beat-card hero-beat-hidden absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-[11px] font-mono text-amber-200 mb-3">
+            <div class="splash-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600/60 text-[11px] font-mono text-slate-200 mb-3">
               <span>03 / FUSION &amp; UNCERTAINTY • SCENARIOS B &amp; C</span>
             </div>
             <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
               Honest When Feeds<br />
-              <span class="text-amber-300">Conflict or Go Stale.</span>
+              <span class="splash-ink text-slate-400">Conflict or Go Stale.</span>
             </h2>
             <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
               When viral report floods hit <strong>DMA-MDP-007</strong> while SCADA stays flat, or pressure telemetry lags 45 minutes, the fusion policy lowers confidence, freezes ranks, and enforces <strong>Verification-First</strong> instead of blind dispatch.
             </p>
             <div class="mt-4 flex flex-wrap gap-2">
-              <button id="heroReplayBBtn" type="button" class="btn-3d px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold">
+              <button id="heroReplayBBtn" type="button" class="btn-3d px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-100 text-xs font-semibold">
                 Jump &amp; Replay Scenario B →
               </button>
-              <button id="heroReplayCBtn" type="button" class="btn-3d px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-xs font-semibold">
+              <button id="heroReplayCBtn" type="button" class="btn-3d px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-100 text-xs font-semibold">
                 Jump &amp; Replay Scenario C →
               </button>
             </div>
@@ -269,18 +329,18 @@
 
           <!-- Beat 3: Human-in-the-Loop Command -->
           <div id="heroBeat3" class="hero-beat-card hero-beat-hidden absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[11px] font-mono text-emerald-200 mb-3">
+            <div class="splash-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[11px] font-mono text-emerald-200 mb-3">
               <span>04 / HUMAN-IN-THE-LOOP COMMAND</span>
             </div>
             <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
               Assign Crews Safely.<br />
-              <span class="text-emerald-300">Audit Every Decision.</span>
+              <span class="splash-ink text-slate-400">Audit Every Decision.</span>
             </h2>
             <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
               No punitive automation, no unverified valve shutoffs. Inspect bilingual English/বাংলা alerts, assign available night crews under shift constraints, export immutable audit logs, and test schema resilience live.
             </p>
             <div class="mt-5 flex flex-wrap gap-2.5">
-              <button id="heroEnterAppBtn" type="button" class="btn-3d px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-extrabold text-xs flex items-center gap-2 shadow-[0_0_24px_rgba(34,211,238,0.45)]">
+              <button id="heroEnterAppBtn" type="button" class="btn-3d px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-onaccent font-extrabold text-xs flex items-center gap-2">
                 <span>Enter Live Command Platform</span>
                 <i data-lucide="arrow-down" class="w-4 h-4"></i>
               </button>
@@ -293,7 +353,7 @@
       <div class="hidden md:flex flex-col items-end gap-2.5 absolute right-6 top-1/2 -translate-y-1/2 z-20">
         <button data-beat="0" type="button" class="hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-cyan-200">
           <span class="opacity-80 group-hover:opacity-100">01 Overview</span>
-          <span class="hero-rail-dot w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] transition-all"></span>
+          <span class="hero-rail-dot w-2.5 h-2.5 rounded-full bg-white transition-all"></span>
         </button>
         <button data-beat="1" type="button" class="hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-sky-300/60">
           <span class="opacity-70 group-hover:opacity-100">02 Detect</span>
@@ -314,7 +374,7 @@
         <div class="flex items-center gap-2.5 text-[11px] font-mono text-sky-200/80">
           <span id="heroScrollPct" class="text-cyan-300 font-bold">0%</span>
           <div class="w-28 sm:w-44 h-1.5 rounded-full bg-slate-900/80 border border-cyan-500/25 overflow-hidden">
-            <div id="heroScrollBar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 rounded-full transition-all duration-100" style="width: 4%;"></div>
+            <div id="heroScrollBar" class="splash-fill h-full bg-slate-200 rounded-full transition-all duration-100" style="width: 4%;"></div>
           </div>
           <span id="heroCameraModeLabel" class="hidden sm:inline text-sky-300/70">Camera: City Orbit</span>
         </div>
@@ -330,16 +390,16 @@
   <div id="commandCenter"></div>
 
   <!-- Top Command Header -->
-  <header class="bg-[#030f1f]/90 backdrop-blur-md text-white border-b border-cyan-500/25 sticky top-0 z-30 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)]">
+  <header class="splash-rule bg-slate-950/90 text-white border-b border-cyan-500/25 sticky top-0 z-30">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400/30 to-blue-600/30 border border-cyan-300/40 shadow-[0_0_16px_rgba(34,211,238,0.35)] flex items-center justify-center shrink-0">
+        <div class="splash-mark w-9 h-9 rounded-lg bg-slate-800 border border-slate-600/60 flex items-center justify-center shrink-0">
           <i data-lucide="droplets" class="w-5 h-5 text-cyan-300"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">NRW Command 3D Digital Twin</h1>
-            <span id="policyVersionBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-950/90 text-cyan-300 border border-cyan-500/35 shadow-inner">policy fusion-v1.0</span>
+            <span id="policyVersionBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-950/90 text-cyan-300 border border-cyan-500/35">policy fusion-v1.0</span>
           </div>
           <p class="text-[11px] text-sky-300/75 truncate">3D Spatial Digital Twin • Multi-Signal Leak Prioritization &amp; Human-in-the-Loop Dispatch</p>
         </div>
@@ -348,26 +408,32 @@
       <div class="flex items-center gap-2 flex-wrap">
         <!-- Role Selector -->
         <label class="sr-only" for="roleSelect">Operator Role</label>
-        <select id="roleSelect" class="bg-[#071c36] text-sky-100 text-xs rounded-lg px-2.5 py-1.5 border border-cyan-500/30 focus:outline-none focus:ring-2 focus:ring-cyan-400 shadow-inner">
+        <select id="roleSelect" class="bg-slate-900 text-sky-100 text-xs rounded-lg px-2.5 py-1.5 border border-cyan-500/30 focus:outline-none focus:ring-2 focus:ring-cyan-400">
           <option value="coordinator">Role: Control Room Coordinator</option>
           <option value="crew">Role: Field Crew Lead</option>
           <option value="analyst">Role: NRW Analyst</option>
         </select>
 
         <!-- Return to 3D Hero -->
-        <button id="backToHeroBtn" type="button" class="btn-3d text-xs px-2.5 py-1.5 rounded-lg bg-[#08213f] hover:bg-[#0c2d54] border border-cyan-500/30 text-cyan-200 font-medium flex items-center gap-1">
+        <button id="backToHeroBtn" type="button" class="btn-3d text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/30 text-cyan-200 font-medium flex items-center gap-1">
           <i data-lucide="arrow-up" class="w-3.5 h-3.5 text-cyan-300"></i>
           <span>3D Hero</span>
         </button>
 
+        <!-- Light / Dark -->
+        <div class="look-switch" role="group" aria-label="Colour mode">
+          <button type="button" data-set-look="light" aria-pressed="false"><i data-lucide="sun" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Light</span></button>
+          <button type="button" data-set-look="dark" aria-pressed="false"><i data-lucide="moon" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Dark</span></button>
+        </div>
+
         <!-- Timezone Toggle -->
-        <button id="tzToggleBtn" type="button" class="btn-3d text-xs px-2.5 py-1.5 rounded-lg bg-[#08213f] hover:bg-[#0c2d54] border border-cyan-500/30 text-sky-100 font-mono flex items-center gap-1.5">
+        <button id="tzToggleBtn" type="button" class="btn-3d text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/30 text-sky-100 font-mono flex items-center gap-1.5">
           <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-300"></i>
           <span id="tzLabel">BST (UTC+6)</span>
         </button>
 
         <!-- Upload Data_Pack Button -->
-        <button id="openUploadBtn" type="button" class="btn-3d text-xs px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-slate-950 font-bold flex items-center gap-1.5">
+        <button id="openUploadBtn" type="button" class="btn-3d text-xs px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-onaccent font-bold flex items-center gap-1.5">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i>
           <span>Ingest CSV/JSON</span>
         </button>
@@ -375,7 +441,7 @@
     </div>
 
     <!-- System Health & Worker Observability Strip -->
-    <div class="bg-[#020914]/90 border-t border-cyan-500/15">
+    <div class="bg-slate-950/90 border-t border-cyan-500/15">
       <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div id="healthStrip" class="flex items-center gap-2 flex-wrap"></div>
         <div class="flex items-center gap-3 text-sky-300/70 font-mono">
@@ -387,28 +453,29 @@
   </header>
 
   <!-- Global Degraded / Resilience Alert Banner (Hidden in normal mode) -->
-  <div id="globalResilienceBanner" class="hidden bg-amber-950/85 border-b border-amber-400/50 px-4 py-2.5 text-amber-100 backdrop-blur-md">
+  <div id="globalResilienceBanner" class="hidden bg-amber-950/85 border-b border-amber-400/50 px-4 py-2.5 text-amber-100">
     <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2 font-medium">
         <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400 shrink-0"></i>
         <span id="globalResilienceText"></span>
       </div>
-      <button id="resetResilienceBtn" type="button" class="btn-3d px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
+      <button id="resetResilienceBtn" type="button" class="btn-3d px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-fixedink font-bold">
         Restore Services
       </button>
     </div>
   </div>
 
   <!-- Scenario Replay & Fault Injection Toolbar -->
-  <section class="bg-[#051428]/85 border-b border-cyan-500/20 backdrop-blur-md">
+  <section class="bg-slate-900/85 border-b border-cyan-500/20">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
       <div class="flex items-center gap-1.5 flex-wrap">
         <span class="text-[10px] font-mono font-semibold uppercase tracking-widest text-slate-400 mr-1">Replay</span>
-        <div class="inline-flex items-center flex-wrap gap-1 p-1 rounded-lg bg-[#030b16] border border-slate-700/60">
+        <div class="inline-flex items-center flex-wrap gap-1 p-1 rounded-lg bg-slate-950 border border-slate-700/60">
           <button data-scenario="baseline" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">Baseline</button>
           <button data-scenario="A" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">A: Billing Spike</button>
           <button data-scenario="B" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">B: Report Flood</button>
           <button data-scenario="C" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">C: Stale Pressure</button>
+          <button data-scenario="BC" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">B+C Combined</button>
           <button data-scenario="D" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">D: Heat + Leak</button>
           <button data-scenario="E" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">E: Case Closure</button>
         </div>
@@ -416,7 +483,7 @@
 
       <div class="flex items-center gap-1.5 flex-wrap">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300/70 mr-1">Resilience Demo:</span>
-        <select id="faultSelect" class="text-xs rounded-md border border-cyan-500/30 bg-[#071d38] px-2.5 py-1 text-sky-100 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+        <select id="faultSelect" class="text-xs rounded-md border border-cyan-500/30 bg-slate-900 px-2.5 py-1 text-sky-100 focus:outline-none focus:ring-2 focus:ring-cyan-400">
           <option value="normal">All Workers Healthy</option>
           <option value="model_down">Model Service Down (Fallback Ranker)</option>
           <option value="nlp_down">Citizen NLP Role Down (Partial Fusion)</option>
@@ -440,31 +507,31 @@
     <div class="xl:col-span-7 flex flex-col gap-3.5 min-w-0">
       <!-- HERO 3D DHAKA WATER NETWORK DIGITAL TWIN -->
       <section class="panel-3d rounded-2xl overflow-hidden relative">
-        <div class="px-3.5 py-2.5 border-b border-cyan-500/20 flex flex-wrap items-center justify-between gap-2 bg-[#041428]/80">
+        <div class="px-3.5 py-2.5 border-b border-cyan-500/20 flex flex-wrap items-center justify-between gap-2 bg-slate-950/80">
           <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
             <h2 class="text-xs sm:text-sm font-bold tracking-wide text-white">3D Dhaka DMA Digital Twin: Live Leak &amp; Sensor Hologram</h2>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <button id="toggleAutoOrbitBtn" type="button" class="btn-3d text-[11px] px-2 py-1 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-medium">Auto-Orbit: ON</button>
-            <button id="togglePipesBtn" type="button" class="btn-3d text-[11px] px-2 py-1 rounded bg-[#08213f] border border-cyan-500/30 text-sky-200 font-medium">Mains: ON</button>
-            <button id="resetCameraBtn" type="button" class="btn-3d text-[11px] px-2 py-1 rounded bg-[#08213f] border border-cyan-500/30 text-sky-200 font-medium">Reset View</button>
+            <button id="togglePipesBtn" type="button" class="btn-3d text-[11px] px-2 py-1 rounded bg-slate-800 border border-cyan-500/30 text-sky-200 font-medium">Mains: ON</button>
+            <button id="resetCameraBtn" type="button" class="btn-3d text-[11px] px-2 py-1 rounded bg-slate-800 border border-cyan-500/30 text-sky-200 font-medium">Reset View</button>
           </div>
         </div>
 
         <!-- 3D WebGL Canvas + Projected HUD Callouts -->
-        <div id="city3dWrapper" class="relative w-full overflow-hidden select-none" style="height: 360px; background: radial-gradient(circle at 50% 35%, #07335e 0%, #021124 72%, #010914 100%);">
+        <div id="city3dWrapper" class="relative w-full overflow-hidden select-none" style="height: 360px; background: rgb(var(--stage));">
           <canvas id="city3dCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
           <!-- Projected 3D Callout Overlay Layer -->
           <div id="hudOverlayLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
           <!-- Bottom Legend Overlay -->
           <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-[10px]">
-            <div class="flex items-center gap-2.5 bg-[#020d1d]/80 border border-cyan-500/25 backdrop-blur-md px-2.5 py-1 rounded-full text-sky-100">
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_6px_#fb7185]"></span>Suspected Loss</span>
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]"></span>Conflict / Stale</span>
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee]"></span>Normal / Watch</span>
+            <div class="flex items-center gap-2.5 bg-slate-950/80 border border-cyan-500/25 px-2.5 py-1 rounded-full text-sky-100">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Suspected Loss</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Conflict / Stale</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Normal / Watch</span>
             </div>
-            <div class="bg-[#020d1d]/80 border border-cyan-500/25 backdrop-blur-md px-2.5 py-1 rounded-full text-sky-300/80 font-mono">
+            <div class="bg-slate-950/80 border border-cyan-500/25 px-2.5 py-1 rounded-full text-sky-300/80 font-mono">
               Drag to orbit • Scroll to zoom • Click beacon to inspect
             </div>
           </div>
@@ -550,11 +617,11 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <h2 class="text-sm font-bold text-white">Case Ownership &amp; Work Order Tracker</h2>
             <div class="flex items-center gap-2">
-              <button id="copyAuditBtn" type="button" class="btn-3d text-xs px-2.5 py-1 rounded-md border border-cyan-500/30 bg-[#08213f] hover:bg-[#0d2e56] text-sky-100 font-medium flex items-center gap-1">
+              <button id="copyAuditBtn" type="button" class="btn-3d text-xs px-2.5 py-1 rounded-md border border-cyan-500/30 bg-slate-800 hover:bg-slate-700 text-sky-100 font-medium flex items-center gap-1">
                 <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-300"></i>
                 <span>Copy Audit JSON</span>
               </button>
-              <button id="exportAuditBtn" type="button" class="btn-3d text-xs px-2.5 py-1 rounded-md bg-gradient-to-r from-cyan-500 to-sky-600 text-slate-950 font-bold flex items-center gap-1">
+              <button id="exportAuditBtn" type="button" class="btn-3d text-xs px-2.5 py-1 rounded-md bg-accent hover:bg-accent-hover text-onaccent font-bold flex items-center gap-1">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
                 <span>Export Audit</span>
               </button>
@@ -623,7 +690,7 @@
   </main>
 
   <!-- Data_Pack CSV/JSON Upload Modal -->
-  <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
     <div class="panel-3d rounded-2xl max-w-lg w-full p-5">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base font-bold text-white">Ingest Data_Pack File (CSV or JSON)</h3>
@@ -635,12 +702,12 @@
         Upload a <code class="bg-cyan-950 px-1.5 py-0.5 rounded text-cyan-300">Data_Pack</code> file (e.g. <code class="bg-cyan-950 px-1 rounded text-cyan-300">dma_metrics.csv</code>, <code class="bg-cyan-950 px-1 rounded text-cyan-300">invalid_ingest.csv</code>, <code class="bg-cyan-950 px-1 rounded text-cyan-300">pressure_feed_status.json</code>, or <code class="bg-cyan-950 px-1 rounded text-cyan-300">work_order_update.json</code>). Schema errors and unknown DMA IDs are rejected and logged with PII redaction.
       </p>
       <div class="border-2 border-dashed border-cyan-500/35 rounded-xl p-5 text-center inset-well mb-3">
-        <input id="fileUploadInput" type="file" accept=".csv,.json" class="block w-full text-xs text-sky-200 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-cyan-500 file:text-slate-950 hover:file:bg-cyan-400" />
+        <input id="fileUploadInput" type="file" accept=".csv,.json" class="block w-full text-xs text-sky-200 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-accent file:text-onaccent hover:file:bg-accent-hover" />
       </div>
       <div id="uploadFeedback" class="hidden text-xs rounded-lg p-2.5 mb-3"></div>
       <div class="flex items-center justify-between text-[11px] text-sky-300/70">
         <span>Validates UTC timestamps, DMA master IDs &amp; quality flags</span>
-        <button id="closeUploadFooterBtn" type="button" class="btn-3d px-3 py-1.5 rounded-md bg-cyan-500 text-slate-950 font-bold text-xs hover:bg-cyan-400">Done</button>
+        <button id="closeUploadFooterBtn" type="button" class="btn-3d px-3 py-1.5 rounded-md bg-accent text-onaccent font-bold text-xs hover:bg-accent-hover">Done</button>
       </div>
     </div>
   </div>
@@ -996,17 +1063,74 @@
       ready: false
     };
 
+
+    // Scene and chart colours for the current look. State colours: red suspected loss, amber conflict or stale.
+    var PALS = {
+      light: {
+        bg: 0xe6eef6, fogDensity: 0.012, heroFogDensity: 0.0108, hemiSky: 0xffffff, hemiGround: 0x8796a8, hemi: 0.7, key: 0xffffff, keyI: 1.35, rim: 0xc9d8e8, rimI: 0.5,
+        ground: 0xdce6f0, gridLine: 0xbccddf, bldg: 0xf2f4f7, bldgTall: 0xe2e7ed, bldgEmissive: 0x000000, metal: 0.05, rough: 0.85,
+        edge: 0x5d6f84, edgeOpacity: 0.26, pipe: 0x1b5fae, pipeOpacity: 0.72, pulse: 0x4f92dc, core: 0x1a1e23, cap: 0x2c3a48, selStem: 0x111417,
+        danger: 0xc3312a, dangerCss: '#c3312a', warn: 0xb06600, warnCss: '#b06600', watch: 0x2c3a48, watchCss: '#2c3a48', calm: 0x6f8296, calmCss: '#4d5d70',
+        hud: 'rgba(255, 255, 255, 0.94)', hudSel: '#ffffff', accentInk: '#1b5fae', ink: '#1a1e23', muted: '#4d545c', hair: 'rgba(17, 20, 23, 0.1)',
+        seriesA: '#1b5fae', seriesB: '#8b929a', mapCalm: '#69717a', site: '#1a1e23'
+      },
+      dark: {
+        bg: 0x0e1114, fogDensity: 0.017, heroFogDensity: 0.0153, hemiSky: 0xb8c0c8, hemiGround: 0x0b0d10, hemi: 0.7, key: 0xffffff, keyI: 1.2, rim: 0x8a96a3, rimI: 0.6,
+        ground: 0x15181c, gridLine: 0x2a3037, bldg: 0x2a3037, bldgTall: 0x353c44, bldgEmissive: 0x0c0e11, metal: 0.35, rough: 0.55,
+        edge: 0x8b929a, edgeOpacity: 0.16, pipe: 0x5b86b0, pipeOpacity: 0.5, pulse: 0xcfe0f2, core: 0xe7e9ec, cap: 0xe7e9ec, selStem: 0xffffff,
+        danger: 0xe2675c, dangerCss: '#e2675c', warn: 0xe0a336, warnCss: '#e0a336', watch: 0xcfd3d8, watchCss: '#cfd3d8', calm: 0x8b929a, calmCss: '#b0b6bd',
+        hud: 'rgba(17, 20, 23, 0.9)', hudSel: '#1b1f24', accentInk: '#8dbbef', ink: '#e7e9ec', muted: '#8b929a', hair: 'rgba(231, 233, 236, 0.08)',
+        seriesA: '#8dbbef', seriesB: '#69717a', mapCalm: '#69717a', site: '#1a1e23'
+      }
+    };
+    var PAL = PALS[LOOK];
+
+    // Scene parts that follow the look: setLook() recolours them in place, no reload.
+    var LOOK_BINDINGS = [];
+    function bindLook(target, prop, key) {
+      LOOK_BINDINGS.push([target, prop, key]);
+      return target;
+    }
+    function applyLookBindings() {
+      LOOK_BINDINGS.forEach(function (b) {
+        var t = b[0], v = PAL[b[2]];
+        if (t[b[1]] && t[b[1]].isColor) t[b[1]].setHex(v); else t[b[1]] = v;
+      });
+    }
+    // Grid helpers draw in one colour so the switch can recolour them.
+    function lookGrid(grid) {
+      grid.material.vertexColors = false;
+      grid.material.color.setHex(PAL.gridLine);
+      grid.material.needsUpdate = true;
+      return bindLook(grid.material, 'color', 'gridLine');
+    }
+    function syncLookButtons() {
+      document.querySelectorAll('[data-set-look]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.setLook === LOOK));
+      });
+    }
+    function setLook(next) {
+      if ((next !== 'light' && next !== 'dark') || next === LOOK) return;
+      LOOK = next;
+      PAL = PALS[next];
+      document.documentElement.dataset.look = next;
+      try { localStorage.setItem('nrw-look', next); } catch (e) {}
+      applyLookBindings();
+      syncLookButtons();
+      renderAll();
+    }
+
     function getDma3dColor(dma) {
       if (dma.sensorStatus !== 'live' || dma.fusion.conflict || dma.dataQualityFlags.includes('billing_batch')) {
-        return { hex: 0xfbbf24, css: '#fbbf24', label: dma.sensorStatus === 'offline' ? 'Sensor Offline' : dma.sensorStatus === 'stale' ? 'Stale Feed' : dma.dataQualityFlags.includes('billing_batch') ? 'Billing Artifact' : 'Signal Conflict' };
+        return { hex: PAL.warn, css: PAL.warnCss, label: dma.sensorStatus === 'offline' ? 'Sensor Offline' : dma.sensorStatus === 'stale' ? 'Stale Feed' : dma.dataQualityFlags.includes('billing_batch') ? 'Billing Artifact' : 'Signal Conflict' };
       }
       if (dma.compositeScore >= 70) {
-        return { hex: 0xfb7185, css: '#fb7185', label: 'Suspected Loss' };
+        return { hex: PAL.danger, css: PAL.dangerCss, label: 'Suspected Loss' };
       }
       if (dma.compositeScore >= 52) {
-        return { hex: 0x38bdf8, css: '#38bdf8', label: 'Monitor / Stress' };
+        return { hex: PAL.watch, css: PAL.watchCss, label: 'Monitor / Stress' };
       }
-      return { hex: 0x22d3ee, css: '#22d3ee', label: 'Normal Flow' };
+      return { hex: PAL.calm, css: PAL.calmCss, label: 'Normal Flow' };
     }
 
     function init3DCity() {
@@ -1028,16 +1152,19 @@
       twin3d.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       twin3d.scene = new THREE.Scene();
-      twin3d.scene.fog = new THREE.FogExp2(0x031428, 0.017);
+      twin3d.scene.fog = new THREE.FogExp2(PAL.bg, PAL.fogDensity);
+      bindLook(twin3d.scene.fog, 'color', 'bg'); bindLook(twin3d.scene.fog, 'density', 'fogDensity');
 
       twin3d.camera = new THREE.PerspectiveCamera(42, w / h, 0.5, 160);
       twin3d.clock = new THREE.Clock();
 
       // Dramatic Dimensional Lighting (Oceanic Cyan Key + Rim + Hemisphere Bounce)
-      const hemi = new THREE.HemisphereLight(0x38bdf8, 0x020c1a, 0.72);
+      const hemi = new THREE.HemisphereLight(PAL.hemiSky, PAL.hemiGround, PAL.hemi);
+      bindLook(hemi, 'color', 'hemiSky'); bindLook(hemi, 'groundColor', 'hemiGround'); bindLook(hemi, 'intensity', 'hemi');
       twin3d.scene.add(hemi);
 
-      const dirLight = new THREE.DirectionalLight(0x7dd3fc, 1.35);
+      const dirLight = new THREE.DirectionalLight(PAL.key, PAL.keyI);
+      bindLook(dirLight, 'color', 'key'); bindLook(dirLight, 'intensity', 'keyI');
       dirLight.position.set(18, 28, 14);
       dirLight.castShadow = true;
       dirLight.shadow.mapSize.width = 1024;
@@ -1050,19 +1177,21 @@
       dirLight.shadow.camera.bottom = -26;
       twin3d.scene.add(dirLight);
 
-      const rimLight = new THREE.DirectionalLight(0x0284c7, 0.85);
+      const rimLight = new THREE.DirectionalLight(PAL.rim, PAL.rimI);
+      bindLook(rimLight, 'color', 'rim'); bindLook(rimLight, 'intensity', 'rimI');
       rimLight.position.set(-22, 14, -18);
       twin3d.scene.add(rimLight);
 
       // Base Ground Plane + Luminous Blueprint Grid
       const groundGeo = new THREE.PlaneGeometry(90, 90);
-      const groundMat = new THREE.MeshStandardMaterial({ color: 0x031830, roughness: 0.85, metalness: 0.25 });
+      const groundMat = bindLook(new THREE.MeshStandardMaterial({ color: PAL.ground, roughness: 0.9, metalness: 0.1 }), 'color', 'ground');
       const ground = new THREE.Mesh(groundGeo, groundMat);
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
       twin3d.scene.add(ground);
 
-      const gridHelper = new THREE.GridHelper(64, 32, 0x0ea5e9, 0x072c4d);
+      const gridHelper = new THREE.GridHelper(64, 32, PAL.gridLine, PAL.gridLine);
+      lookGrid(gridHelper);
       gridHelper.position.y = 0.02;
       gridHelper.material.opacity = 0.45;
       gridHelper.material.transparent = true;
@@ -1076,20 +1205,22 @@
       }
 
       const bldgMatMain = new THREE.MeshStandardMaterial({
-        color: 0x073660,
-        roughness: 0.42,
-        metalness: 0.48,
-        emissive: 0x02162b,
+        color: PAL.bldg,
+        roughness: PAL.rough,
+        metalness: PAL.metal,
+        emissive: PAL.bldgEmissive,
         emissiveIntensity: 0.4
       });
       const bldgMatTall = new THREE.MeshStandardMaterial({
-        color: 0x0a4b82,
-        roughness: 0.3,
-        metalness: 0.58,
-        emissive: 0x032445,
+        color: PAL.bldgTall,
+        roughness: PAL.rough,
+        metalness: PAL.metal,
+        emissive: PAL.bldgEmissive,
         emissiveIntensity: 0.55
       });
-      const edgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22 });
+      const edgeMat = new THREE.LineBasicMaterial({ color: PAL.edge, transparent: true, opacity: PAL.edgeOpacity });
+      [bldgMatMain, bldgMatTall].forEach(m => { bindLook(m, 'color', m === bldgMatMain ? 'bldg' : 'bldgTall'); bindLook(m, 'emissive', 'bldgEmissive'); bindLook(m, 'roughness', 'rough'); bindLook(m, 'metalness', 'metal'); });
+      bindLook(edgeMat, 'color', 'edge'); bindLook(edgeMat, 'opacity', 'edgeOpacity');
 
       const dmaCenters = createBaselineDMAs().map(d => ({ x: d.pos3d[0], z: d.pos3d[2] }));
       const cityGroup = new THREE.Group();
@@ -1131,19 +1262,25 @@
 
       // Glowing Subsurface Water-Main Network Pipes connecting DMAs
       twin3d.pipeGroup = new THREE.Group();
-      const pipeLinks = [
-        [0, 3], // GUL - MIR
-        [0, 4], // GUL - UTT
-        [0, 2], // GUL - DHN
-        [2, 1], // DHN - MDP
-        [1, 3], // MDP - MIR
-        [3, 4]  // MIR - UTT
-      ];
       const baseDmas = createBaselineDMAs();
-      const pipeMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.55 });
-      const pulseMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+      const pipeLinks = [];
+      const seenLinks = new Set();
+      baseDmas.forEach((d, idx) => {
+        const nearest = baseDmas
+          .map((o, j) => ({ j, dist: j === idx ? Infinity : Math.hypot(d.pos3d[0] - o.pos3d[0], d.pos3d[2] - o.pos3d[2]) }))
+          .sort((a, b) => a.dist - b.dist)
+          .slice(0, Math.min(2, Math.max(0, baseDmas.length - 1)));
+        nearest.forEach(({ j }) => {
+          const key = idx < j ? `${idx}-${j}` : `${j}-${idx}`;
+          if (!seenLinks.has(key)) { seenLinks.add(key); pipeLinks.push([idx, j]); }
+        });
+      });
+      const pipeMat = new THREE.MeshBasicMaterial({ color: PAL.pipe, transparent: true, opacity: PAL.pipeOpacity });
+      const pulseMat = new THREE.MeshBasicMaterial({ color: PAL.pulse });
+      bindLook(pipeMat, 'color', 'pipe'); bindLook(pipeMat, 'opacity', 'pipeOpacity'); bindLook(pulseMat, 'color', 'pulse');
 
       pipeLinks.forEach(([aIdx, bIdx]) => {
+        if (!baseDmas[aIdx] || !baseDmas[bIdx]) return;
         const pA = new THREE.Vector3(...baseDmas[aIdx].pos3d);
         const pB = new THREE.Vector3(...baseDmas[bIdx].pos3d);
         pA.y = 0.14; pB.y = 0.14;
@@ -1175,7 +1312,7 @@
           const inner = 0.55 + r * 0.55;
           const ringGeo = new THREE.RingGeometry(inner, inner + 0.14, 36);
           const ringMat = new THREE.MeshBasicMaterial({
-            color: 0x22d3ee,
+            color: PAL.calm,
             side: THREE.DoubleSide,
             transparent: true,
             opacity: 0.85 - r * 0.22
@@ -1188,7 +1325,7 @@
         }
 
         // Glowing Center Core Disc
-        const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const coreMat = bindLook(new THREE.MeshBasicMaterial({ color: PAL.core }), 'color', 'core');
         const core = new THREE.Mesh(new THREE.CircleGeometry(0.32, 24), coreMat);
         core.rotation.x = -Math.PI / 2;
         core.position.y = 0.06;
@@ -1197,13 +1334,13 @@
         // Vertical Holographic Leader Stem (like reference image!)
         const stemHeight = 5.4;
         const stemGeo = new THREE.CylinderGeometry(0.035, 0.035, stemHeight, 8);
-        const stemMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.88 });
+        const stemMat = new THREE.MeshBasicMaterial({ color: PAL.cap, transparent: true, opacity: 0.88 });
         const stem = new THREE.Mesh(stemGeo, stemMat);
         stem.position.y = stemHeight / 2;
         group.add(stem);
 
         // Subtle PointLight glow on surrounding buildings
-        const pLight = new THREE.PointLight(0x22d3ee, 1.3, 9);
+        const pLight = new THREE.PointLight(PAL.calm, 1.3, 9);
         pLight.position.y = 1.6;
         group.add(pLight);
 
@@ -1290,15 +1427,13 @@
         const isSel = d.id === state.selectedDmaId;
 
         node.rings.forEach(r => r.material.color.setHex(style.hex));
-        node.stem.material.color.setHex(isSel ? 0xffffff : style.hex);
+        node.stem.material.color.setHex(isSel ? PAL.selStem : style.hex);
         node.pLight.color.setHex(style.hex);
-        node.pLight.intensity = isSel ? 2.4 : 1.3;
+        node.pLight.intensity = (style.hex === PAL.danger || style.hex === PAL.warn ? 1.3 : 0) + (isSel ? 1.1 : 0);
 
-        hud.style.background = isSel ? 'rgba(6, 32, 62, 0.94)' : 'rgba(3, 18, 38, 0.82)';
-        hud.style.borderColor = isSel ? '#67e8f9' : style.css;
-        hud.style.boxShadow = isSel
-          ? `0 0 18px ${style.css}66, inset 0 1px 0 rgba(255,255,255,0.35)`
-          : `0 6px 16px rgba(0,0,0,0.65)`;
+        hud.style.background = isSel ? PAL.hudSel : PAL.hud;
+        hud.style.borderColor = isSel ? PAL.accentInk : style.css;
+        hud.style.boxShadow = isSel ? `inset 0 0 0 1px ${PAL.accentInk}` : 'none';
         hud.style.zIndex = isSel ? '25' : '15';
 
         hud.innerHTML = `
@@ -1475,13 +1610,13 @@
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       const colors = {
-        info: 'bg-[#07213d] text-cyan-100 border-cyan-400/40',
+        info: 'bg-slate-900 text-cyan-100 border-cyan-400/40',
         success: 'bg-emerald-950/95 text-emerald-100 border-emerald-400/50',
         warning: 'bg-amber-950/95 text-amber-100 border-amber-400/50',
         error: 'bg-rose-950/95 text-rose-100 border-rose-400/50'
       };
       const el = document.createElement('div');
-      el.className = `px-3.5 py-2.5 rounded-lg border shadow-xl backdrop-blur-md text-xs font-medium flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
+      el.className = `px-3.5 py-2.5 rounded-lg border shadow-xl text-xs font-medium flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
@@ -1664,7 +1799,21 @@
         .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[REDACTED_EMAIL]');
     }
 
-    function runInvalidIngestDemo() {
+    async function runInvalidIngestDemo() {
+      if (LIVE && LIVE.on) {
+        try {
+          const res = await getJson('/api/ingest/invalid-test', { method: 'POST' });
+          await loadLive();
+          const rej = res.rejected_rows ?? 0;
+          pushObsLog('ERROR', 'schema-validator', `Live invalid-ingest test: ${rej} malformed rows rejected & logged with PII redaction.`);
+          showToast(`Backend rejected ${rej} invalid rows (PII redacted in logs).`, 'error');
+          renderAll();
+          return;
+        } catch (err) {
+          showToast(`Invalid ingest test failed: ${err.message}`, 'warning');
+          return;
+        }
+      }
       const malformedRows = [
         { row: 1, dma_id: 'DMA-XXX-999', timestamp: '2026-12-04T08:00:00Z', contact: '01712345678', reason: 'Unknown DMA ID absent from dma_master.csv' },
         { row: 2, dma_id: 'DMA-GUL-014', timestamp: 'not-a-timestamp', contact: 'caller@example.com', reason: 'Invalid ISO-8601 UTC timestamp format' },
@@ -1682,8 +1831,32 @@
     function handleUploadedFile(file) {
       const feedback = document.getElementById('uploadFeedback');
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         const text = String(e.target.result || '');
+        if (LIVE && LIVE.on && !file.name.endsWith('.json')) {
+          const low = file.name.toLowerCase();
+          const recordType = low.includes('report') ? 'citizen_report' : 'dma_metric';
+          try {
+            const res = await getJson('/api/ingest/upload', {
+              method: 'POST',
+              body: JSON.stringify({ record_type: recordType, csv_text: text, filename: file.name })
+            });
+            await loadLive();
+            const acc = res.accepted ?? 0;
+            const rej = res.rejected ?? 0;
+            pushObsLog('INFO', 'ingest-worker', `Uploaded ${file.name} (${recordType}) to backend: ${acc} accepted, ${rej} rejected.`);
+            feedback.className = `text-xs rounded-lg p-2.5 mb-3 ${rej > 0 ? 'bg-amber-950/80 border border-amber-400/40 text-amber-200' : 'bg-emerald-950/80 border border-emerald-400/40 text-emerald-200'}`;
+            feedback.textContent = `Backend processed ${file.name}: ${acc} valid rows accepted, ${rej} invalid rows rejected & logged.`;
+            feedback.classList.remove('hidden');
+            renderAll();
+            return;
+          } catch (err) {
+            feedback.className = 'text-xs rounded-lg p-2.5 mb-3 bg-rose-950/80 border border-rose-400/40 text-rose-200';
+            feedback.textContent = `Upload error: ${err.message}`;
+            feedback.classList.remove('hidden');
+            return;
+          }
+        }
         const validIds = new Set(state.dmas.map(d => d.id));
         let accepted = 0;
         let rejected = 0;
@@ -1792,8 +1965,8 @@
       ];
 
       document.getElementById('healthStrip').innerHTML = workers.map(w => {
-        const dot = w.status === 'ok' ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : w.status === 'degraded' ? 'bg-amber-400 shadow-[0_0_6px_#fbbf24]' : 'bg-rose-500 shadow-[0_0_6px_#f43f5e]';
-        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#071a33] border border-cyan-500/20 text-sky-200">
+        const dot = w.status === 'ok' ? 'bg-emerald-400' : w.status === 'degraded' ? 'bg-amber-400' : 'bg-rose-500';
+        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-900 border border-cyan-500/20 text-sky-200">
           <span class="w-1.5 h-1.5 rounded-full ${dot}"></span>
           <span class="font-medium">${w.name}:</span>
           <span class="font-mono text-sky-300/75">${w.detail}</span>
@@ -1816,7 +1989,7 @@
         const isActive = btn.dataset.scenario === state.activeScenario;
         btn.className = `scenario-btn px-2.5 py-1 text-[11px] rounded-md font-semibold border transition ${
           isActive
-            ? 'bg-cyan-400 text-slate-950 border-cyan-300 shadow-sm'
+            ? 'bg-accent text-onaccent border-accent'
             : 'bg-transparent text-slate-300 border-transparent hover:bg-slate-800/80 hover:text-white'
         }`;
       });
@@ -1825,7 +1998,7 @@
         const isActive = btn.dataset.tab === state.activeTab;
         btn.className = `tab-btn flex-1 min-w-[110px] px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
           isActive
-            ? 'bg-gradient-to-r from-cyan-500/25 to-sky-500/25 text-cyan-200 border border-cyan-400/45 shadow-[inset_0_1px_0_rgba(186,230,253,0.3)]'
+            ? 'bg-accent/15 text-accent-ink border border-accent-ink/50'
             : 'text-sky-300/75 hover:bg-cyan-950/50 hover:text-white border border-transparent'
         }`;
       });
@@ -1886,9 +2059,9 @@
             <div class="flex items-start justify-between gap-2 mb-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 shadow-md ${
-                  d.rank === 1 ? 'bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-rose-500/30'
-                  : d.rank === 2 ? 'bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 shadow-amber-500/30'
-                  : 'bg-[#0b2748] text-cyan-200 border border-cyan-500/30'
+                  d.rank === 1 ? 'bg-slate-100 text-slate-950'
+                  : d.rank === 2 ? 'bg-slate-700 text-white'
+                  : 'bg-slate-800 text-cyan-200 border border-cyan-500/30'
                 }">#${d.rank}</div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
@@ -1905,7 +2078,7 @@
             </div>
 
             <div class="flex items-center gap-1.5 flex-wrap mb-2.5">
-              ${d.patterns.map(p => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#092444] text-sky-200 border border-cyan-500/25">${p}</span>`).join('')}
+              ${d.patterns.map(p => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-sky-200 border border-cyan-500/25">${p}</span>`).join('')}
               <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${sensor.cls}">${sensor.label}</span>
               ${effRev ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/50">REVIEW REQUIRED</span>` : ''}
               ${d.fusion.conflict ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/50">SIGNAL CONFLICT</span>` : ''}
@@ -1914,17 +2087,17 @@
 
             <div class="grid grid-cols-4 gap-2 mb-2.5 text-[10px]">
               ${[
-                { label: 'Temporal', val: d.scores.temporal, disabled: state.faultMode === 'model_down', color: 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.5)]' },
-                { label: 'Hydraulic', val: d.scores.hydraulic, disabled: false, color: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.5)]' },
-                { label: 'Citizen NLP', val: d.scores.nlp, disabled: state.faultMode === 'nlp_down' || state.faultMode === 'model_down', color: 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.5)]' },
-                { label: 'Impact/SLA', val: d.scores.impact, disabled: false, color: 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.5)]' }
+                { label: 'Temporal', val: d.scores.temporal, disabled: state.faultMode === 'model_down', color: 'bg-slate-300' },
+                { label: 'Hydraulic', val: d.scores.hydraulic, disabled: false, color: 'bg-slate-300' },
+                { label: 'Citizen NLP', val: d.scores.nlp, disabled: state.faultMode === 'nlp_down' || state.faultMode === 'model_down', color: 'bg-slate-300' },
+                { label: 'Impact/SLA', val: d.scores.impact, disabled: false, color: 'bg-slate-300' }
               ].map(f => `
                 <div class="${f.disabled ? 'opacity-35' : ''}">
                   <div class="flex justify-between text-sky-200/80 mb-0.5">
                     <span>${f.label}</span>
                     <span class="font-mono font-semibold text-white">${f.disabled ? 'N/A' : f.val}</span>
                   </div>
-                  <div class="h-1.5 bg-[#020d1c] rounded-full overflow-hidden border border-cyan-500/15">
+                  <div class="h-1.5 bg-slate-950 rounded-full overflow-hidden border border-cyan-500/15">
                     <div class="${f.color} h-full rounded-full" style="width: ${f.disabled ? 0 : f.val}%"></div>
                   </div>
                 </div>
@@ -1966,7 +2139,7 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950">RANK #${dma.rank}</span>
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-950">RANK #${dma.rank}</span>
                 <h2 class="text-base font-extrabold text-white">${dma.id}: ${dma.name}</h2>
               </div>
               <p class="text-[11px] text-sky-300/75 mt-0.5">${dma.ward} • Last live telemetry: <span class="font-mono text-cyan-200">${formatTs(dma.lastLiveAt)}</span></p>
@@ -1992,7 +2165,7 @@
           </div>
         ` : ''}
 
-        <div class="rounded-xl bg-gradient-to-br from-cyan-500/15 to-sky-600/10 border border-cyan-400/35 p-3 shadow-[inset_0_1px_0_rgba(186,230,253,0.2)]">
+        <div class="rounded-xl bg-slate-800/50 border border-cyan-400/35 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-300 mb-0.5">Recommended Safe Next Step (No Auto-Dispatch)</div>
           <div class="text-xs font-bold text-white">${dma.fusion.nextStep}</div>
           <div class="text-[11px] text-sky-200/80 mt-1">
@@ -2006,28 +2179,28 @@
             <div class="p-2.5 rounded-lg inset-well">
               <div class="flex justify-between font-bold text-white mb-1">
                 <span>1. Temporal / NRW</span>
-                <span class="font-mono text-cyan-300">${state.faultMode === 'model_down' ? 'DOWN' : dma.scores.temporal}</span>
+                <span class="font-mono text-white">${state.faultMode === 'model_down' ? 'DOWN' : dma.scores.temporal}</span>
               </div>
               <p class="text-[11px] text-sky-200/75">Night-flow <strong class="text-white">${dma.metrics.nightFlowDeltaPct >= 0 ? '+' : ''}${dma.metrics.nightFlowDeltaPct.toFixed(1)}%</strong> vs 28d baseline. Apparent loss: <strong class="text-white">${dma.metrics.apparentLossKl} kL</strong>.</p>
             </div>
             <div class="p-2.5 rounded-lg inset-well">
               <div class="flex justify-between font-bold text-white mb-1">
                 <span>2. Hydraulic / Stress</span>
-                <span class="font-mono text-sky-300">${dma.scores.hydraulic}</span>
+                <span class="font-mono text-white">${dma.scores.hydraulic}</span>
               </div>
               <p class="text-[11px] text-sky-200/75">Last pressure: <strong class="text-white">${dma.metrics.pressureBar} bar</strong>. Open work: <strong class="text-white">${dma.workOrder.woId}</strong> (${dma.workOrder.openDays}d).</p>
             </div>
             <div class="p-2.5 rounded-lg inset-well ${state.faultMode === 'nlp_down' ? 'border-amber-400/50' : ''}">
               <div class="flex justify-between font-bold text-white mb-1">
                 <span>3. Citizen NLP</span>
-                <span class="font-mono text-violet-300">${state.faultMode === 'nlp_down' || state.faultMode === 'model_down' ? 'GAP' : dma.scores.nlp}</span>
+                <span class="font-mono text-white">${state.faultMode === 'nlp_down' || state.faultMode === 'model_down' ? 'GAP' : dma.scores.nlp}</span>
               </div>
               <p class="text-[11px] text-sky-200/75"><strong class="text-white">${dma.reports.rawCount} raw</strong> → <strong class="text-white">${dma.reports.dedupClusters} unique clusters</strong> (${dma.reports.languages}).</p>
             </div>
             <div class="p-2.5 rounded-lg inset-well">
               <div class="flex justify-between font-bold text-white mb-1">
                 <span>4. Impact &amp; Constraints</span>
-                <span class="font-mono text-rose-300">${dma.scores.impact}</span>
+                <span class="font-mono text-white">${dma.scores.impact}</span>
               </div>
               <p class="text-[11px] text-sky-200/75">${dma.criticalSite.type} at <strong class="text-white">${dma.criticalSite.distanceM}m</strong>. Flags: <code class="text-[10px] bg-cyan-950 text-cyan-200 px-1 rounded">${dma.dataQualityFlags.join('|')}</code></p>
             </div>
@@ -2072,18 +2245,18 @@
         </div>
 
         <div class="rounded-xl border border-cyan-500/25 overflow-hidden">
-          <div class="bg-[#061c36] px-3 py-1.5 flex items-center justify-between border-b border-cyan-500/20">
+          <div class="bg-slate-900 px-3 py-1.5 flex items-center justify-between border-b border-cyan-500/20">
             <span class="text-[11px] font-bold text-cyan-200">Grounded Operator Alert</span>
             <div class="flex items-center gap-1.5">
-              <button id="langEnBtn" type="button" class="px-2 py-0.5 text-[11px] rounded font-semibold ${state.alertLang === 'en' ? 'bg-cyan-400 text-slate-950' : 'bg-[#082242] text-sky-200 border border-cyan-500/30'}">English</button>
-              <button id="langBnBtn" type="button" class="px-2 py-0.5 text-[11px] rounded font-semibold ${state.alertLang === 'bn' ? 'bg-cyan-400 text-slate-950' : 'bg-[#082242] text-sky-200 border border-cyan-500/30'}">বাংলা</button>
-              <button id="copyAlertBtn" type="button" class="px-2 py-0.5 text-[11px] rounded bg-[#082242] border border-cyan-500/30 text-sky-200 hover:bg-[#0d2e56]">Copy</button>
+              <button id="langEnBtn" type="button" class="px-2 py-0.5 text-[11px] rounded font-semibold ${state.alertLang === 'en' ? 'bg-accent text-onaccent' : 'bg-slate-800 text-sky-200 border border-cyan-500/30'}">English</button>
+              <button id="langBnBtn" type="button" class="px-2 py-0.5 text-[11px] rounded font-semibold ${state.alertLang === 'bn' ? 'bg-accent text-onaccent' : 'bg-slate-800 text-sky-200 border border-cyan-500/30'}">বাংলা</button>
+              <button id="copyAlertBtn" type="button" class="px-2 py-0.5 text-[11px] rounded bg-slate-800 border border-cyan-500/30 text-sky-200 hover:bg-slate-700">Copy</button>
             </div>
           </div>
-          <pre id="alertPreviewText" class="p-3 text-[11px] whitespace-pre-wrap font-sans leading-relaxed bg-[#031124] text-sky-100">${activeAlertText}</pre>
+          <pre id="alertPreviewText" class="p-3 text-[11px] whitespace-pre-wrap font-sans leading-relaxed bg-slate-950 text-sky-100">${activeAlertText}</pre>
         </div>
 
-        <div class="rounded-xl border border-cyan-400/30 bg-[#051830] p-3.5 shadow-inner">
+        <div class="rounded-xl border border-cyan-400/30 bg-slate-900 p-3.5">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-bold text-white">Case Workflow: ${dma.workOrder.woId}</h3>
             <span class="text-[10px] font-semibold px-2 py-0.5 rounded border ${getStatusBadge(dma.workOrder.status)}">${dma.workOrder.status}</span>
@@ -2106,11 +2279,11 @@
             <input id="caseNoteInput" type="text" placeholder="Add verification note or resolution code..." value="${dma.workOrder.notes || ''}" class="w-full px-2.5 py-1.5 text-xs rounded-md inset-well text-white placeholder-sky-400/40" />
           </div>
           <div class="flex flex-wrap gap-1.5">
-            <button data-case-action="Assigned" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold">Assign Crew</button>
-            <button data-case-action="Acknowledged" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold">Acknowledge</button>
-            <button data-case-action="Escalated" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">Escalate</button>
-            <button data-case-action="False Positive" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Flag False Positive</button>
-            <button data-case-action="Closed" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Close Case</button>
+            <button data-case-action="Assigned" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-onaccent text-xs font-bold">Assign Crew</button>
+            <button data-case-action="Acknowledged" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold">Acknowledge</button>
+            <button data-case-action="Escalated" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md border border-rose-400/60 text-rose-300 hover:bg-rose-500/10 text-xs font-semibold">Escalate</button>
+            <button data-case-action="False Positive" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Flag False Positive</button>
+            <button data-case-action="Closed" type="button" class="case-action-btn btn-3d px-2.5 py-1.5 rounded-md bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Close Case</button>
           </div>
         </div>
       `;
@@ -2139,18 +2312,18 @@
             {
               label: 'Observed Night Flow (L/s)',
               data: dma.metrics.observedSeries,
-              borderColor: dma.fusion.conflict ? '#fb7185' : '#22d3ee',
-              backgroundColor: dma.fusion.conflict ? 'rgba(251, 113, 133, 0.16)' : 'rgba(34, 211, 238, 0.16)',
+              borderColor: dma.fusion.conflict ? PAL.dangerCss : PAL.seriesA,
+              backgroundColor: (dma.fusion.conflict ? PAL.dangerCss : PAL.seriesA) + '29',
               borderWidth: 2.5,
               tension: 0.25,
               fill: true,
               pointRadius: 3,
-              pointBackgroundColor: '#e0f2fe'
+              pointBackgroundColor: PAL.seriesA
             },
             {
               label: 'Extended Baseline (Synthetic)',
               data: dma.metrics.baselineSeries,
-              borderColor: '#94a3b8',
+              borderColor: PAL.seriesB,
               borderDash: [5, 4],
               borderWidth: 1.6,
               tension: 0.2,
@@ -2163,22 +2336,70 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'bottom', labels: { color: '#bae6fd', boxWidth: 12, font: { size: 10 } } }
+            legend: { position: 'bottom', labels: { color: PAL.muted, boxWidth: 12, font: { size: 10 } } }
           },
           scales: {
-            x: { ticks: { color: '#7dd3fc', font: { size: 10 } }, grid: { display: false } },
-            y: { ticks: { color: '#7dd3fc', font: { size: 10 } }, grid: { color: 'rgba(56, 189, 248, 0.1)' }, beginAtZero: false }
+            x: { ticks: { color: PAL.muted, font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: PAL.muted, font: { size: 10 } }, grid: { color: PAL.hair }, beginAtZero: false }
           }
         }
       });
     }
 
-    function handleCaseTransition(dmaId, newStatus) {
+    async function handleCaseTransition(dmaId, newStatus) {
       const dma = state.dmas.find(d => d.id === dmaId);
       if (!dma) return;
-      const ownerVal = document.getElementById('caseOwnerInput').value.trim() || 'Control Room Coordinator';
+      const ownerVal = document.getElementById('caseOwnerInput').value.trim() || 'control_room_coordinator';
       const crewVal = document.getElementById('caseCrewSelect').value || null;
       const noteVal = document.getElementById('caseNoteInput').value.trim();
+
+      if (LIVE && LIVE.on) {
+        const statusMap = {
+          'Assigned': 'assigned',
+          'Acknowledged': 'in_progress',
+          'Escalated': 'escalated',
+          'False Positive': 'closed',
+          'Closed': 'closed'
+        };
+        const apiStatus = statusMap[newStatus] || 'assigned';
+        const resCode = newStatus === 'False Positive' ? 'false_positive' : newStatus === 'Closed' ? 'leak_repaired' : null;
+        try {
+          let woId = dma.workOrder.woId;
+          if (!woId || woId === 'No open case') {
+            const created = await getJson('/api/cases', {
+              method: 'POST',
+              body: JSON.stringify({
+                dma_id: dma.id,
+                assignee_role: ownerVal,
+                actor: state.role,
+                notes: noteVal || `Opened case for ${dma.id} via 3D Digital Twin`
+              })
+            });
+            woId = created.wo_id || created.case?.wo_id;
+          }
+          if (woId) {
+            await getJson(`/api/cases/${encodeURIComponent(woId)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({
+                status: apiStatus,
+                assignee_role: ownerVal,
+                actor: state.role,
+                resolution_code: resCode,
+                notes: noteVal || `Updated to ${apiStatus}${crewVal ? ` (crew ${crewVal})` : ''} via 3D Digital Twin`
+              })
+            });
+          }
+          await loadLive();
+          pushAudit(ownerVal, dma.id, woId || 'NEW', newStatus.toUpperCase(), `Saved to live backend: ${apiStatus}${crewVal ? ` | Crew: ${crewVal}` : ''}.`);
+          pushObsLog('INFO', 'case-service', `Synced case ${woId || dma.id} -> ${apiStatus} on live backend.`);
+          showToast(`Saved ${woId || dma.id} (${newStatus}) to live backend.`, 'success');
+          renderAll();
+          return;
+        } catch (err) {
+          showToast(`Case update failed: ${err.message}`, 'warning');
+          return;
+        }
+      }
 
       if (dma.workOrder.assignedCrew && dma.workOrder.assignedCrew !== crewVal) {
         const prevCrew = state.crews.find(c => c.id === dma.workOrder.assignedCrew);
@@ -2281,17 +2502,17 @@
               // Measured: docs/LOAD_TEST_REPORT.md, GET /api/queue in Docker, 0.00% errors.
               labels: ['10 clients', '25 clients', '50 clients'],
               datasets: [
-                { label: 'p50 (ms)', data: [28.89, 83.98, 172.01], backgroundColor: '#22d3ee', borderRadius: 4 },
-                { label: 'p95 (ms)', data: [57.94, 269.17, 716.34], backgroundColor: '#818cf8', borderRadius: 4 }
+                { label: 'p50 (ms)', data: [28.89, 83.98, 172.01], backgroundColor: PAL.seriesB, borderRadius: 4 },
+                { label: 'p95 (ms)', data: [57.94, 269.17, 716.34], backgroundColor: PAL.seriesA, borderRadius: 4 }
               ]
             },
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              plugins: { legend: { position: 'bottom', labels: { color: '#bae6fd', boxWidth: 10, font: { size: 10 } } } },
+              plugins: { legend: { position: 'bottom', labels: { color: PAL.muted, boxWidth: 10, font: { size: 10 } } } },
               scales: {
-                x: { ticks: { color: '#7dd3fc', font: { size: 10 } }, grid: { display: false } },
-                y: { beginAtZero: true, ticks: { color: '#7dd3fc', font: { size: 10 } }, grid: { color: 'rgba(56,189,248,0.1)' } }
+                x: { ticks: { color: PAL.muted, font: { size: 10 } }, grid: { display: false } },
+                y: { beginAtZero: true, ticks: { color: PAL.muted, font: { size: 10 } }, grid: { color: PAL.hair } }
               }
             }
           });
@@ -2318,7 +2539,7 @@
 
       ranked.forEach(d => {
         const isHigh = d.rank <= 2 && d.compositeScore >= 65;
-        const color = d.sensorStatus !== 'live' || d.fusion.conflict ? '#f59e0b' : isHigh ? '#e11d48' : '#10b981';
+        const color = d.sensorStatus !== 'live' || d.fusion.conflict ? PAL.warnCss : isHigh ? PAL.dangerCss : PAL.mapCalm;
 
         const circle = L.circle(d.coords, {
           radius: 950,
@@ -2344,8 +2565,8 @@
 
         const siteMarker = L.circleMarker(d.criticalSite.coords, {
           radius: 5,
-          color: '#0891b2',
-          fillColor: '#22d3ee',
+          color: PAL.site,
+          fillColor: '#ffffff',
           fillOpacity: 0.95,
           weight: 1.5
         });
@@ -2403,6 +2624,8 @@
     // 8. EVENT WIRING
     // =========================================================================
     function initEvents() {
+      document.querySelectorAll('[data-set-look]').forEach(b => b.addEventListener('click', () => setLook(b.dataset.setLook)));
+      syncLookButtons();
       document.getElementById('roleSelect').addEventListener('change', (e) => { state.role = e.target.value; renderAll(); });
       document.getElementById('tzToggleBtn').addEventListener('click', () => { state.useBST = !state.useBST; renderAll(); });
 
@@ -2555,28 +2778,35 @@
       hero3d.renderer.setSize(w, h, false);
 
       hero3d.scene = new THREE.Scene();
-      hero3d.scene.fog = new THREE.FogExp2(0x021226, 0.0155);
+      hero3d.scene.fog = new THREE.FogExp2(PAL.bg, PAL.heroFogDensity);
+      bindLook(hero3d.scene.fog, 'color', 'bg'); bindLook(hero3d.scene.fog, 'density', 'heroFogDensity');
       hero3d.camera = new THREE.PerspectiveCamera(44, w / h, 0.5, 180);
       hero3d.clock = new THREE.Clock();
 
       // Atmospheric Key + Rim Lighting
-      hero3d.scene.add(new THREE.HemisphereLight(0x38bdf8, 0x020b18, 0.75));
-      const key = new THREE.DirectionalLight(0x7dd3fc, 1.4);
+      const heroHemi = new THREE.HemisphereLight(PAL.hemiSky, PAL.hemiGround, PAL.hemi);
+      bindLook(heroHemi, 'color', 'hemiSky'); bindLook(heroHemi, 'groundColor', 'hemiGround'); bindLook(heroHemi, 'intensity', 'hemi');
+      hero3d.scene.add(heroHemi);
+      const key = new THREE.DirectionalLight(PAL.key, PAL.keyI);
+      bindLook(key, 'color', 'key'); bindLook(key, 'intensity', 'keyI');
       key.position.set(20, 32, 16);
       hero3d.scene.add(key);
-      const rim = new THREE.DirectionalLight(0x0ea5e9, 0.9);
+      const rim = new THREE.DirectionalLight(PAL.rim, PAL.rimI);
+      bindLook(rim, 'color', 'rim'); bindLook(rim, 'intensity', 'rimI');
       rim.position.set(-24, 14, -20);
       hero3d.scene.add(rim);
 
       // Ground + Blueprint Grid
       const ground = new THREE.Mesh(
         new THREE.PlaneGeometry(110, 110),
-        new THREE.MeshStandardMaterial({ color: 0x02162c, roughness: 0.85, metalness: 0.25 })
+        new THREE.MeshStandardMaterial({ color: PAL.ground, roughness: 0.9, metalness: 0.1 })
       );
       ground.rotation.x = -Math.PI / 2;
+      bindLook(ground.material, 'color', 'ground');
       hero3d.scene.add(ground);
 
-      const grid = new THREE.GridHelper(80, 40, 0x0ea5e9, 0x06294a);
+      const grid = new THREE.GridHelper(80, 40, PAL.gridLine, PAL.gridLine);
+      lookGrid(grid);
       grid.position.y = 0.02;
       grid.material.opacity = 0.42;
       grid.material.transparent = true;
@@ -2585,9 +2815,11 @@
       // Procedural Extruded City Skyline
       let seed = 8841;
       function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-      const matLow = new THREE.MeshStandardMaterial({ color: 0x06325a, roughness: 0.44, metalness: 0.5, emissive: 0x021528, emissiveIntensity: 0.45 });
-      const matHigh = new THREE.MeshStandardMaterial({ color: 0x0b528c, roughness: 0.28, metalness: 0.62, emissive: 0x04284c, emissiveIntensity: 0.55 });
-      const edgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24 });
+      const matLow = new THREE.MeshStandardMaterial({ color: PAL.bldg, roughness: PAL.rough, metalness: PAL.metal, emissive: PAL.bldgEmissive, emissiveIntensity: 0.45 });
+      const matHigh = new THREE.MeshStandardMaterial({ color: PAL.bldgTall, roughness: PAL.rough, metalness: PAL.metal, emissive: PAL.bldgEmissive, emissiveIntensity: 0.55 });
+      const edgeMat = new THREE.LineBasicMaterial({ color: PAL.edge, transparent: true, opacity: PAL.edgeOpacity });
+      [matLow, matHigh].forEach(m => { bindLook(m, 'color', m === matLow ? 'bldg' : 'bldgTall'); bindLook(m, 'emissive', 'bldgEmissive'); bindLook(m, 'roughness', 'rough'); bindLook(m, 'metalness', 'metal'); });
+      bindLook(edgeMat, 'color', 'edge'); bindLook(edgeMat, 'opacity', 'edgeOpacity');
 
       const baseDmas = createBaselineDMAs();
       for (let i = 0; i < 210; i++) {
@@ -2613,9 +2845,23 @@
       }
 
       // Glowing Subsurface Trunk Mains + Animated Pulses
-      const pipeMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.6 });
-      const pulseMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
-      [[0,3],[0,4],[0,2],[2,1],[1,3],[3,4]].forEach(([a, b]) => {
+      const pipeMat = new THREE.MeshBasicMaterial({ color: PAL.pipe, transparent: true, opacity: PAL.pipeOpacity });
+      const pulseMat = new THREE.MeshBasicMaterial({ color: PAL.pulse });
+      bindLook(pipeMat, 'color', 'pipe'); bindLook(pipeMat, 'opacity', 'pipeOpacity'); bindLook(pulseMat, 'color', 'pulse');
+      const heroPipeLinks = [];
+      const heroSeen = new Set();
+      baseDmas.forEach((d, idx) => {
+        baseDmas
+          .map((o, j) => ({ j, dist: j === idx ? Infinity : Math.hypot(d.pos3d[0] - o.pos3d[0], d.pos3d[2] - o.pos3d[2]) }))
+          .sort((a, b) => a.dist - b.dist)
+          .slice(0, Math.min(2, Math.max(0, baseDmas.length - 1)))
+          .forEach(({ j }) => {
+            const key = idx < j ? `${idx}-${j}` : `${j}-${idx}`;
+            if (!heroSeen.has(key)) { heroSeen.add(key); heroPipeLinks.push([idx, j]); }
+          });
+      });
+      heroPipeLinks.forEach(([a, b]) => {
+        if (!baseDmas[a] || !baseDmas[b]) return;
         const pA = new THREE.Vector3(baseDmas[a].pos3d[0], 0.14, baseDmas[a].pos3d[2]);
         const pB = new THREE.Vector3(baseDmas[b].pos3d[0], 0.14, baseDmas[b].pos3d[2]);
         hero3d.scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(pA, pB), 10, 0.085, 6, false), pipeMat));
@@ -2625,9 +2871,10 @@
       });
 
       // 5 DMA Sonar Beacons in Hero Scene
-      const beaconColors = [0xfb7185, 0xfbbf24, 0x38bdf8, 0x22d3ee, 0x22d3ee];
+      const beaconKeys = ['danger', 'warn', 'watch', 'calm', 'calm'];
       baseDmas.forEach((d, idx) => {
-        const color = beaconColors[idx] || 0x22d3ee;
+        const beaconKey = beaconKeys[idx] || 'calm';
+        const color = PAL[beaconKey];
         const g = new THREE.Group();
         g.position.set(d.pos3d[0], 0.08, d.pos3d[2]);
         for (let r = 0; r < 3; r++) {
@@ -2638,6 +2885,7 @@
           );
           rm.rotation.x = -Math.PI / 2;
           rm.position.y = 0.02 + r * 0.01;
+          bindLook(rm.material, 'color', beaconKey);
           g.add(rm);
           hero3d.rings.push({ mesh: rm, offset: idx * 0.35 + r * 0.33 });
         }
@@ -2646,11 +2894,12 @@
           new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 })
         );
         stem.position.y = 3.1;
+        bindLook(stem.material, 'color', beaconKey);
         g.add(stem);
-        const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
+        const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), bindLook(new THREE.MeshBasicMaterial({ color: PAL.cap }), 'color', 'cap'));
         cap.position.y = 6.35;
         g.add(cap);
-        const pl = new THREE.PointLight(color, 1.8, 12);
+        const pl = bindLook(new THREE.PointLight(color, beaconKey === 'danger' || beaconKey === 'warn' ? 1.8 : 0, 12), 'color', beaconKey);
         pl.position.y = 2.0;
         g.add(pl);
         hero3d.scene.add(g);
@@ -2717,7 +2966,7 @@
         const dot = btn.querySelector('.hero-rail-dot');
         if (idx === beatIdx) {
           btn.className = 'hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-cyan-200 font-bold';
-          if (dot) dot.className = 'hero-rail-dot w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] transition-all';
+          if (dot) dot.className = 'hero-rail-dot w-2.5 h-2.5 rounded-full bg-white transition-all';
         } else {
           btn.className = 'hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-sky-300/60';
           if (dot) dot.className = 'hero-rail-dot w-2 h-2 rounded-full bg-sky-500/40 transition-all';
@@ -2974,11 +3223,44 @@
       renderAll();
     }
 
+    function syncHeroBeatsWithLive() {
+      const ranked = getRankedDMAs();
+      const top = ranked[0];
+      if (!top) return;
+      const beat1 = document.getElementById('heroBeat1');
+      if (beat1) {
+        const deltaStr = top.metrics.nightFlowDeltaPct >= 0 ? `+${top.metrics.nightFlowDeltaPct.toFixed(1)}%` : `${top.metrics.nightFlowDeltaPct.toFixed(1)}%`;
+        beat1.innerHTML = `
+          <div class="splash-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600/60 text-[11px] font-mono text-slate-200 mb-3">
+            <span>02 / MULTI-SIGNAL DETECTION • ${top.id}</span>
+          </div>
+          <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
+            4 Intelligence Roles.<br />
+            <span class="splash-ink text-slate-400">One Ranked Queue.</span>
+          </h2>
+          <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
+            Top priority <strong>${top.name} (Rank #${top.rank})</strong>: Temporal night-flow <strong>${deltaStr}</strong> vs baseline, ${top.reports.rawCount} raw reports clustered into ${top.reports.dedupClusters} unique locations, and the nearest critical site, ${top.criticalSite.name}, is ${top.criticalSite.distanceM}m away.
+          </p>
+          <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Temporal</div><div class="font-mono font-bold text-white text-sm">${top.scores.temporal}</div></div>
+            <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Hydraulic</div><div class="font-mono font-bold text-white text-sm">${top.scores.hydraulic}</div></div>
+            <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Citizen NLP</div><div class="font-mono font-bold text-white text-sm">${top.scores.nlp}</div></div>
+            <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Impact/SLA</div><div class="font-mono font-bold text-white text-sm">${top.scores.impact}</div></div>
+          </div>`;
+      }
+      const conflictDma = ranked.find(d => d.fusion.conflict || d.sensorStatus !== 'live') || ranked[1] || top;
+      const beat2Para = document.querySelector('#heroBeat2 p');
+      if (beat2Para && conflictDma) {
+        beat2Para.innerHTML = `When viral report floods hit <strong>${conflictDma.id} (${conflictDma.name})</strong> while SCADA stays flat, or pressure telemetry goes stale or offline, the fusion policy lowers confidence, flags degraded feeds, and enforces <strong>Verification-First</strong> instead of blind dispatch.`;
+      }
+    }
+
     function renderLiveBadge() {
       const el = document.getElementById('clockDisplay');
       if (el) el.textContent = LIVE.on ? `Live queue: ${formatTs(LIVE.updatedAt)}` : 'Sample data: backend not reachable';
       const chip = document.getElementById('heroLiveChip');
       if (chip) chip.textContent = LIVE.on ? `${state.dmas.length} DMAs Live • fusion-v1.0` : 'Sample data • fusion-v1.0';
+      syncHeroBeatsWithLive();
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
