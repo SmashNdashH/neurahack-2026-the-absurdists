@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-12-04T04:43:47Z",
+  "target_base_url": "http://127.0.0.1:8011",
+  "method": "Async httpx concurrency load harness (CPU-only FastAPI + SQLite WAL + 4 intelligence roles + Fusion Policy)",
+  "tiers": [
+    {
+      "path": "/api/queue",
+      "concurrency": 10,
+      "total_requests": 150,
+      "elapsed_sec": 6.473,
+      "rps": 23.17,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "status_counts": {
+        "200": 150
+      },
+      "p50_ms": 421.39,
+      "p95_ms": 540.71,
+      "p99_ms": 778.32,
+      "mean_ms": 421.03,
+      "max_ms": 942.24
+    },
+    {
+      "path": "/api/queue",
+      "concurrency": 25,
+      "total_requests": 150,
+      "elapsed_sec": 6.46,
+      "rps": 23.22,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "status_counts": {
+        "200": 150
+      },
+      "p50_ms": 1057.22,
+      "p95_ms": 1149.63,
+      "p99_ms": 1156.34,
+      "mean_ms": 986.01,
+      "max_ms": 1157.39
+    },
+    {
+      "path": "/api/queue",
+      "concurrency": 50,
+      "total_requests": 150,
+      "elapsed_sec": 7.457,
+      "rps": 20.12,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "status_counts": {
+        "200": 150
+      },
+      "p50_ms": 2204.62,
+      "p95_ms": 2878.03,
+      "p99_ms": 2983.98,
+      "mean_ms": 1989.95,
+      "max_ms": 2994.4
+    },
+    {
+      "path": "/api/map",
+      "concurrency": 25,
+      "total_requests": 100,
+      "elapsed_sec": 7.775,
+      "rps": 12.86,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "status_counts": {
+        "200": 100
+      },
+      "p50_ms": 1947.46,
+      "p95_ms": 2489.6,
+      "p99_ms": 2535.01,
+      "mean_ms": 1769.76,
+      "max_ms": 2542.35
+    },
+    {
+      "path": "/health",
+      "concurrency": 50,
+      "total_requests": 100,
+      "elapsed_sec": 0.638,
+      "rps": 156.76,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "status_counts": {
+        "200": 100
+      },
+      "p50_ms": 307.53,
+      "p95_ms": 331.96,
+      "p99_ms": 378.62,
+      "mean_ms": 245.31,
+      "max_ms": 384.83
+    }
+  ]
+}

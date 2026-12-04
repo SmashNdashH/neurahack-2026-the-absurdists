@@ -1,0 +1,275 @@
+"""
+Comprehensive automated verification suite for NRW Command Platform.
+Runs cleanly via BOTH `python tests/test_platform.py` (stdlib unittest + httpx ASGITransport) AND `pytest`.
+Covers:
+  - Baseline load + 28-day extended history labeling (starter rows untouched)
+  - Schema & referential rejection of all 6 rows in samples/invalid_ingest.csv
+  - Offline holdout self-test (samples/holdout_injection.csv) without ground_truth_tag leakage
+  - Scenarios A, B, C, D, E, and combined tie-breaker B+C
+  - All 4 intelligence roles contributing to rank + single-role outage + fallback ranker
+  - Case workflow ownership preservation & immutable audit trail
+  - Health, Prometheus /metrics, PII redaction in logs
+"""
+import asyncio
+import os
+import sys
+import unittest
+from pathlib import Path
+
+import httpx
+
+FINAL_DIR = Path(__file__).resolve().parent.parent
+if str(FINAL_DIR) not in sys.path:
+    sys.path.insert(0, str(FINAL_DIR))
+
+os.environ["NRW_DB_PATH"] = str(FINAL_DIR / "test_nrw_command.db")
+
+from backend.cli import _run_holdout_eval  # noqa: E402
+from backend.fusion.policy import compute_fused_queue  # noqa: E402
+from backend.ingest.loader import load_baseline_data  # noqa: E402
+from backend.main import app  # noqa: E402
+from backend.observability import redact_pii  # noqa: E402
+
+
+class _SyncASGIClient:
+    """Thin synchronous wrapper around httpx.AsyncClient + ASGITransport (avoids Python 3.14 TestClient portal hangs)."""
+
+    def __init__(self, asgi_app):
+        self._app = asgi_app
+        self._loop = asyncio.new_event_loop()
+
+    def request(self, method: str, path: str, **kwargs):
+        async def _call():
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=self._app), base_url="http://testserver"
+            ) as c:
+                return await c.request(method, path, **kwargs)
+
+        return self._loop.run_until_complete(_call())
+
+    def get(self, path: str, **kwargs):
+        return self.request("GET", path, **kwargs)
+
+    def post(self, path: str, **kwargs):
+        return self.request("POST", path, **kwargs)
+
+    def patch(self, path: str, **kwargs):
+        return self.request("PATCH", path, **kwargs)
+
+    def close(self):
+        self._loop.close()
+
+
+class TestNRWCommandPlatform(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        load_baseline_data(extend_history=True)
+        compute_fused_queue()
+        cls.client = _SyncASGIClient(app)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.client.close()
+        for name in ("test_nrw_command.db", "test_diag.db", "test_diag2.db"):
+            for suffix in ("", "-wal", "-shm"):
+                p = FINAL_DIR / f"{name}{suffix}"
+                if p.exists():
+                    try:
+                        p.unlink()
+                    except OSError:
+                        pass
+
+    def test_01_health_and_metrics(self):
+        r = self.client.get("/health")
+        self.assertEqual(r.status_code, 200)
+        body = r.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertTrue(
+            {"database", "ingest", "temporal_nrw", "hydraulic_stress", "citizen_nlp", "impact_ranker", "fusion_policy"}.issubset(
+                body["components"].keys()
+            )
+        )
+        m = self.client.get("/metrics")
+        self.assertEqual(m.status_code, 200)
+        self.assertIn("nrw_fusion_runs_total", m.text)
+        self.assertIn("nrw_ingest_accepted_total", m.text)
+
+    def test_02_baseline_queue_and_extended_history(self):
+        r = self.client.post("/api/scenarios/reset")
+        self.assertEqual(r.status_code, 200)
+        counts = r.json()["loaded_counts"]
+        self.assertEqual(counts["dma_master"], 8)
+        self.assertEqual(counts["dma_metrics_starter"], 17)
+        self.assertEqual(counts["dma_metrics_synthetic_baseline"], 8 * 28)
+        self.assertEqual(counts["work_orders"], 4)
+        self.assertEqual(counts["pressure_events"], 3)
+
+        queue = r.json()["queue"]
+        self.assertEqual(len(queue["items"]), 8)
+        top_two = {queue["items"][0]["dma_id"], queue["items"][1]["dma_id"]}
+        self.assertEqual(top_two, {"DMA-MDP-007", "DMA-GUL-014"})
+
+        top = queue["items"][0]
+        self.assertEqual(len(top["ranking_factors"]), 4)
+        for k in ("temporal_nrw", "hydraulic_stress", "citizen_nlp", "impact_ranker"):
+            self.assertTrue(top["role_scores"][k]["available"])
+        self.assertIn("PRIORITY CASE:", top["alert_en"])
+        self.assertGreater(len(top["alert_bn"]), 30)
+
+        detail = self.client.get("/api/dmas/DMA-GUL-014").json()
+        synth = [x for x in detail["metrics_history"] if x["is_synthetic_baseline"]]
+        orig = [x for x in detail["metrics_history"] if not x["is_synthetic_baseline"]]
+        self.assertEqual(len(synth), 28)
+        self.assertEqual(len(orig), 4)
+
+    def test_03_invalid_ingest_rejects_all_six_rows(self):
+        res = self.client.post("/api/ingest/invalid-test")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data["total_rows"], 6)
+        self.assertEqual(data["accepted_rows"], 0)
+        self.assertEqual(data["rejected_rows"], 6)
+        self.assertEqual(len(data["rejections"]), 6)
+
+    def test_04_scenario_a_billing_artifact(self):
+        res = self.client.post("/api/scenarios/A/replay", json={"reset_first": True})
+        self.assertEqual(res.status_code, 200)
+        by_dma = {it["dma_id"]: it for it in res.json()["queue"]["items"]}
+        jtr = by_dma["DMA-JTR-002"]
+        self.assertEqual(jtr["pattern_type"], "billing_batch_artifact")
+        self.assertTrue(jtr["conflict_detected"])
+        self.assertTrue(jtr["review_required"])
+        self.assertEqual(jtr["crew_allocation"]["status"], "monitor_only")
+
+    def test_05_scenario_b_report_flood_verification_first(self):
+        res = self.client.post("/api/scenarios/B/replay", json={"reset_first": True})
+        self.assertEqual(res.status_code, 200)
+        by_dma = {it["dma_id"]: it for it in res.json()["queue"]["items"]}
+        dhn = by_dma["DMA-DHN-003"]
+        self.assertEqual(dhn["pattern_type"], "report_driven_suspicion")
+        self.assertTrue(dhn["conflict_detected"])
+        self.assertTrue(dhn["review_required"])
+        self.assertEqual(dhn["confidence_label"], "low")
+        self.assertEqual(dhn["crew_allocation"]["status"], "verification_first")
+        # Both verified physical leaks stay ranked above report-only suspicion
+        self.assertLess(by_dma["DMA-MDP-007"]["rank"], dhn["rank"])
+        self.assertLess(by_dma["DMA-GUL-014"]["rank"], dhn["rank"])
+
+        nlp_sig = dhn["role_scores"]["citizen_nlp"]["signals"]
+        self.assertGreaterEqual(nlp_sig["raw_report_count"], 10)
+        self.assertLess(nlp_sig["unique_cluster_count"], nlp_sig["raw_report_count"])
+        self.assertGreaterEqual(nlp_sig["duplicate_count"], 5)
+
+    def test_06_scenario_c_stale_and_offline_pressure_degraded_mode(self):
+        res = self.client.post("/api/scenarios/C/replay", json={"reset_first": True})
+        self.assertEqual(res.status_code, 200)
+        queue = res.json()["queue"]
+        self.assertEqual(queue["global_ingest_status"], "degraded")
+        by_dma = {it["dma_id"]: it for it in queue["items"]}
+
+        gul = by_dma["DMA-GUL-014"]
+        mdp = by_dma["DMA-MDP-007"]
+        dhn = by_dma["DMA-DHN-003"]
+
+        self.assertTrue(gul["degraded_mode"])
+        self.assertEqual(gul["sensor_status"], "stale")
+        self.assertNotEqual(gul["confidence_label"], "high")
+        self.assertTrue(gul["review_required"])
+        self.assertEqual(gul["last_observation_ts"], "2025-12-01T00:00:00Z")
+        self.assertEqual(gul["overlay_ts"], "2025-12-01T18:00:00Z")
+        self.assertIn("stale", gul["data_quality_flags"])
+
+        self.assertTrue(mdp["degraded_mode"])
+        self.assertEqual(mdp["sensor_status"], "offline")
+        self.assertEqual(mdp["confidence_label"], "low")
+        self.assertTrue(mdp["review_required"])
+        self.assertEqual(mdp["last_observation_ts"], "2025-12-01T00:00:00Z")
+
+        self.assertFalse(dhn["degraded_mode"])
+        self.assertEqual(dhn["sensor_status"], "live")
+
+    def test_07_scenario_bc_combined_tie_breaker(self):
+        res = self.client.post("/api/scenarios/BC/replay", json={"reset_first": True})
+        self.assertEqual(res.status_code, 200)
+        queue = res.json()["queue"]
+        self.assertTrue({"B", "C"}.issubset(set(queue["active_scenarios"])))
+        by_dma = {it["dma_id"]: it for it in queue["items"]}
+        self.assertEqual(by_dma["DMA-DHN-003"]["pattern_type"], "report_driven_suspicion")
+        self.assertFalse(by_dma["DMA-DHN-003"]["degraded_mode"])
+        self.assertTrue(by_dma["DMA-GUL-014"]["degraded_mode"])
+        self.assertTrue(by_dma["DMA-MDP-007"]["degraded_mode"])
+
+    def test_08_scenario_d_combined_stress_multi_cause(self):
+        res = self.client.post("/api/scenarios/D/replay", json={"reset_first": True})
+        self.assertEqual(res.status_code, 200)
+        by_dma = {it["dma_id"]: it for it in res.json()["queue"]["items"]}
+        mdp = by_dma["DMA-MDP-007"]
+        self.assertEqual(mdp["pattern_type"], "combined_leak_and_heat_surge")
+        self.assertEqual(mdp["rank"], 1)
+
+    def test_09_scenario_e_case_closure_preserves_owner_and_refreshes_rank(self):
+        self.client.post("/api/scenarios/reset")
+        before = {it["dma_id"]: it for it in self.client.get("/api/queue").json()["items"]}
+        rank_before = before["DMA-GUL-014"]["rank"]
+
+        res = self.client.post("/api/scenarios/E/replay", json={"reset_first": False})
+        self.assertEqual(res.status_code, 200)
+        after = {it["dma_id"]: it for it in res.json()["queue"]["items"]}
+        self.assertEqual(after["DMA-GUL-014"]["pattern_type"], "normalized")
+        self.assertGreater(after["DMA-GUL-014"]["rank"], rank_before)
+
+        audit = self.client.get("/api/cases/WO-8831/audit").json()
+        self.assertEqual(audit["case"]["status"], "closed")
+        self.assertEqual(audit["case"]["assignee_role"], "crew_lead_night")
+        self.assertEqual(audit["case"]["resolution_code"], "leak_repaired")
+        self.assertGreaterEqual(len(audit["audit_trail"]), 2)
+
+    def test_10_case_lifecycle_and_resilience_modes(self):
+        self.client.post("/api/scenarios/reset")
+
+        p1 = self.client.patch(
+            "/api/cases/WO-9155",
+            json={"status": "assigned", "assignee_role": "crew_lead_night", "actor": "coordinator", "notes": "Assigned night crew"},
+        )
+        self.assertEqual(p1.status_code, 200)
+        self.assertEqual(p1.json()["case"]["assignee_role"], "crew_lead_night")
+
+        p2 = self.client.patch(
+            "/api/cases/WO-9155",
+            json={"status": "escalated", "actor": "crew_lead_night", "notes": "Needs hospital valve coordination"},
+        )
+        self.assertEqual(p2.status_code, 200)
+        self.assertEqual(p2.json()["case"]["assignee_role"], "crew_lead_night")
+        self.assertGreaterEqual(len(p2.json()["case"]["audit"]), 3)
+
+        r1 = self.client.post("/api/resilience", json={"disabled_roles": ["citizen_nlp"]})
+        self.assertEqual(r1.status_code, 200)
+        q1 = r1.json()["queue"]
+        self.assertEqual(q1["disabled_roles"], ["citizen_nlp"])
+        self.assertFalse(q1["items"][0]["role_scores"]["citizen_nlp"]["available"])
+        self.assertTrue(any("citizen_nlp" in c for c in q1["items"][0]["caveats"]))
+
+        r2 = self.client.post("/api/resilience", json={"model_service_down": True, "disabled_roles": []})
+        self.assertEqual(r2.status_code, 200)
+        q2 = r2.json()["queue"]
+        self.assertTrue(q2["fallback_ranker_active"])
+        self.assertTrue(all(it["review_required"] for it in q2["items"]))
+
+        self.client.post("/api/resilience", json={"model_service_down": False, "db_read_only_snapshot": True})
+        q3 = self.client.get("/api/queue")
+        self.assertEqual(q3.status_code, 200)
+        self.assertTrue(q3.json()["degraded_db_snapshot"])
+        w_fail = self.client.patch("/api/cases/WO-9155", json={"status": "closed", "actor": "coordinator"})
+        self.assertEqual(w_fail.status_code, 503)
+
+        self.client.post("/api/resilience", json={"model_service_down": False, "disabled_roles": [], "db_read_only_snapshot": False})
+
+    def test_11_holdout_offline_validation_and_pii_redaction(self):
+        res = _run_holdout_eval()
+        self.assertTrue(res["all_passed"])
+        self.assertIn("REDACTED_PHONE", redact_pii("Call 01712345678 immediately"))
+        self.assertIn("REDACTED_EMAIL", redact_pii("Contact user@example.com"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
