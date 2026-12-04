@@ -74,10 +74,25 @@ def compute_fused_queue(
         if snap is not None:
             snap["degraded_db_snapshot"] = True
             snap["global_ingest_status"] = "degraded"
+            snap_ts = str(snap.get("generated_at") or utc_now_iso())
+            caveat_en = f"DB/cache read-only snapshot active (cached ranking from {snap_ts}; verify live state)"
+            caveat_bn = f"সতর্কতা: ডেটাবেস রিড-অনলি স্ন্যাপশট মোড চালু ({snap_ts} সময়ের ক্যাশড র‍্যাঙ্কিং); মাঠ পর্যায়ে পাঠানোর আগে লাইভ ডেটা যাচাই করুন।"
             for item in snap["items"]:
                 item["review_required"] = True
-                if "DB/cache read-only snapshot active" not in item["caveats"]:
-                    item["caveats"].append("DB/cache read-only snapshot active (serving cached ranking)")
+                item["degraded_mode"] = True
+                if item.get("confidence_label") == "high":
+                    item["confidence_label"] = "medium"
+                item["confidence_score"] = min(float(item.get("confidence_score", 0.5)), 0.65)
+                if not any("read-only snapshot" in str(c).lower() for c in item["caveats"]):
+                    item["caveats"].append(caveat_en)
+                if item.get("alert_en"):
+                    item["alert_en"] = item["alert_en"].replace(
+                        "All primary telemetry feeds live", caveat_en
+                    )
+                    if "read-only snapshot" not in item["alert_en"].lower():
+                        item["alert_en"] = f"{item['alert_en']}\nSnapshot Notice: {caveat_en}"
+                if item.get("alert_bn") and "রিড-অনলি স্ন্যাপশট" not in item["alert_bn"]:
+                    item["alert_bn"] = f"{item['alert_bn']} {caveat_bn}"
             return snap
 
     cache_k = (str(db_path), get_state_version(), resilience.cache_key())

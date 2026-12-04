@@ -699,6 +699,28 @@ export default function App() {
                     {alertLang === "en" ? selectedItem.alert_en : selectedItem.alert_bn}
                   </div>
 
+                  {/* SOP grounding + post-generation self-healing read-back verifier */}
+                  {(selectedItem.sop_reference || selectedItem.self_healing_audit || selectedItem.rank_frozen_at) && (
+                    <div className="meta-row" style={{ marginTop: "6px", marginBottom: "10px" }}>
+                      {selectedItem.sop_reference && (
+                        <span className="pill pill-slate" title={selectedItem.sop_reference.guidance}>
+                          {selectedItem.sop_reference.sop_id}: {selectedItem.sop_reference.title}
+                        </span>
+                      )}
+                      {selectedItem.self_healing_audit?.verified && (
+                        <span className="pill pill-low">
+                          Advisory checks: {(selectedItem.self_healing_audit.checks_passed || []).length}/3 (
+                          {selectedItem.self_healing_audit.repairs_applied || 0} repairs)
+                        </span>
+                      )}
+                      {selectedItem.rank_frozen_at && (
+                        <span className="pill pill-degraded">
+                          Pressure last live: {String(selectedItem.rank_frozen_at).slice(11, 16)} UTC
+                        </span>
+                      )}
+                    </div>
+                  )}
+
                   {/* Per-role model evidence */}
                   <RoleEvidence item={selectedItem} />
 

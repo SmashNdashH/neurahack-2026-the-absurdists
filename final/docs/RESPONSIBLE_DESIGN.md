@@ -9,7 +9,7 @@ NRW Command is strictly a **decision-support platform**, never an autonomous con
 ## 2. Safe Language & Non-Punitive Framing
 - Every UI label, API explanation, and bilingual Bangla alert strictly uses non-accusatory utility wording: **`suspected loss`**, **`needs verification`**, and **`unusual pattern`**.
 - The schema category `illegal_connection_review` is explicitly labeled in both API and UI as **"Review category only (requires field inspection; never a finding or verdict)"**. The system never claims theft or illegal use.
-- All bilingual English and Bangla alerts are template-grounded directly to stored database and fusion metrics; no free-form hallucinated readings or invented sensor values can appear.
+- All bilingual English and Bangla alerts are template-grounded directly to stored database and fusion metrics, tagged with an operational SOP code (`SOP-NRW-01` through `SOP-NRW-14`), and checked by a post-generation **Self-Healing Read-Back Verifier** (`backend/intelligence/explainer.py::verify_and_self_heal_advisory`) that verifies numeric consistency, sanitizes any banned accusatory or autonomous-shutoff phrasing, and enforces capped confidence plus `rank_frozen_at` disclosure whenever telemetry is degraded.
 
 ## 3. Documented False Positives & Failure Modes
 1. **Billing-Batch Artifacts (Scenario A & `DMA-DHN-003` Nov 30):** Batch meter reads inflate `metered_consumption_kl` without changing `inflow_kl`, driving apparent loss negative. Our temporal engine detects this signature explicitly, suppresses excavation priority, and routes to `meter_audit`.

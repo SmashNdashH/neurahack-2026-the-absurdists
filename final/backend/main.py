@@ -411,6 +411,13 @@ async def update_case(wo_id: str, req: UpdateCaseRequest) -> Dict[str, Any]:
 
     old_status = existing["status"]
     new_owner = req.assignee_role if req.assignee_role is not None else existing["assignee_role"]
+    if isinstance(new_owner, str) and not new_owner.strip():
+        new_owner = None
+    if req.status == "assigned" and not new_owner:
+        raise HTTPException(
+            status_code=400,
+            detail="Assigning a case requires a non-empty assignee_role owner.",
+        )
     ts = utc_now_iso()
     closed_at = ts if req.status == "closed" else existing["closed_at"]
     res_code = req.resolution_code if req.resolution_code is not None else existing["resolution_code"]

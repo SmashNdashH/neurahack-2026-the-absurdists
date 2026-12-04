@@ -58,7 +58,7 @@ Start from pre-flight state, but with the 3D landing page (`http://localhost:300
 "One night crew, eight Dhaka zones, and signals that disagree at 2 AM. NRW Command ranks the zones and plans the crew run, and a coordinator approves every dispatch. It runs on a plain CPU."
 
 **0:20 to 1:20, the hero case (driver shows, talker explains):**
-- Queue: "Rank #1 is Mirpur-10, a suspected physical loss. Night flow is 62% above its 28-day baseline."
+- Queue: "Rank #1 is Mirpur-10, a suspected physical loss. Night flow is +55.8% above its 28-day baseline."
 - Inspector: point at the four role panels. "Each of four independent models reads one kind of evidence: night flow drift, pressure against a Huber model, citizen reports in Bangla and English, and impact on critical sites."
 - Map tab: "An integer program assigns tonight's two crew slots and draws the route. It is a recommendation; the coordinator confirms it."
 
