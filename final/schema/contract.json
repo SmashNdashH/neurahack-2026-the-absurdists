@@ -1,0 +1,191 @@
+{
+  "contract_version": "1.0.0",
+  "base_url": "/api",
+  "endpoints": {
+    "GET /health": {
+      "description": "Component health check for API, database, ingest, intelligence roles, fusion policy, and active resilience faults.",
+      "response": {
+        "status": "ok | degraded",
+        "version": "1.0.0",
+        "policy_version": "fusion-v1.0",
+        "model_version": "nrw-cpu-v1.0",
+        "active_scenarios": ["B"],
+        "global_ingest_status": "ok | degraded | down",
+        "fallback_ranker_active": false,
+        "components": {
+          "database": "ok | read_only_snapshot",
+          "ingest": "ok | degraded",
+          "temporal_nrw": "ok | down",
+          "hydraulic_stress": "ok | down",
+          "citizen_nlp": "ok | down",
+          "impact_ranker": "ok | down",
+          "fusion_policy": "ok"
+        },
+        "uptime_sec": 124.5
+      }
+    },
+    "GET /metrics": {
+      "description": "Prometheus text exposition format metrics for API latency, ingest accepted/rejected counts, fusion runs, degraded DMAs, and case transitions."
+    },
+    "GET /api/queue": {
+      "description": "Returns the ranked DMA priority queue with full 4-role breakdown, fusion policy decisions, crew slot allocations, bilingual alerts, and global summary.",
+      "response": {
+        "generated_at": "2025-12-01T18:00:00Z",
+        "policy_version": "fusion-v1.0",
+        "model_version": "nrw-cpu-v1.0",
+        "global_ingest_status": "ok | degraded | down",
+        "active_scenarios": [],
+        "fallback_ranker_active": false,
+        "disabled_roles": [],
+        "crew_summary": {
+          "available_now": [
+            {
+              "crew_id": "CREW-N1",
+              "crew_name": "Night Acoustic Crew 1",
+              "crew_type": "acoustic_survey",
+              "assignee_role": "crew_lead_night",
+              "shift": "night",
+              "status": "available",
+              "max_jobs_per_shift": 2,
+              "allocated_jobs": 2
+            }
+          ],
+          "busy_now": ["CREW-N2"],
+          "off_shift": ["CREW-D1", "CREW-D2", "CREW-D3"]
+        },
+        "items": [
+          {
+            "rank": 1,
+            "dma_id": "DMA-MDP-007",
+            "dma_name": "Mirpur-10 Block A",
+            "zone_code": "MDP",
+            "centroid_lat": 23.8066,
+            "centroid_lon": 90.3683,
+            "population_est": 55000,
+            "pipe_km_est": 22.0,
+            "priority_score": 88.4,
+            "priority_band": "critical | high | medium | low",
+            "pattern_type": "physical_leak_onset | billing_batch_artifact | report_driven_suspicion | heat_demand_surge | combined_leak_and_heat_surge | stale_sensor_degraded | normalized",
+            "pattern_label": "Suspected physical loss onset",
+            "confidence_score": 0.84,
+            "confidence_label": "high | medium | low",
+            "review_required": false,
+            "degraded_mode": false,
+            "sensor_status": "live | stale | offline",
+            "sensor_last_live_at": "2025-12-01T18:00:00Z",
+            "staleness_minutes": 0,
+            "data_quality_flags": ["ok"],
+            "conflict_detected": false,
+            "conflict_summary": null,
+            "role_scores": {
+              "temporal_nrw": { "score": 91.0, "available": true, "summary": "+56% night flow vs 28d baseline; CUSUM alert", "signals": {} },
+              "hydraulic_stress": { "score": 78.0, "available": true, "summary": "High pressure drop (128 kPa); WO-9012 open 6d", "signals": {} },
+              "citizen_nlp": { "score": 44.0, "available": true, "summary": "1 raw / 1 unique report (Mirpur-10 Banglish)", "signals": {} },
+              "impact_ranker": { "score": 86.0, "available": true, "summary": "NRW 145-165 kL/day; 1 school; pop 55,000", "signals": {} }
+            },
+            "ranking_factors": [
+              { "name": "Temporal NRW Drift", "weight": 0.35, "contribution": 31.8 },
+              { "name": "Hydraulic & SLA Stress", "weight": 0.25, "contribution": 19.5 },
+              { "name": "Citizen Report Cluster", "weight": 0.15, "contribution": 6.6 },
+              { "name": "Impact & Critical Sites", "weight": 0.25, "contribution": 21.5 }
+            ],
+            "nrw_band_kl_day": "145-165 kL/day",
+            "critical_sites": [
+              { "site_id": "SITE-004", "name": "Mirpur-10 High School", "site_type": "school", "lat": 23.8075, "lon": 90.3675 }
+            ],
+            "crew_allocation": {
+              "status": "recommended_dispatch | verification_first | queued_next_shift | monitor_only",
+              "assigned_crew_id": "CREW-N1",
+              "slot_label": "CREW-N1 Slot 1/2 (Night Acoustic)",
+              "next_step": "Acoustic crew - verify before excavation"
+            },
+            "caveats": [],
+            "alternatives_considered": [
+              "Excavation dispatch rejected: CREW-N2 busy; verify with acoustic survey first"
+            ],
+            "human_decision_required": "Confirm CREW-N1 dispatch order and review pressure history",
+            "evidence_bullets": [
+              "+56.0% night flow vs 28d baseline (23.4 vs 15.0 kL/h)",
+              "Apparent loss widened to 160.0 kL/day (baseline 10.0 kL/day)"
+            ],
+            "alert_en": "PRIORITY CASE: DMA-MDP-007 | Rank #1 ...",
+            "alert_bn": "মিরপুর-১০ ব্লক এ (DMA-MDP-007) এলাকায়...",
+            "active_case_id": "WO-9012",
+            "active_case_status": "assigned",
+            "active_case_owner": "zone_engineer_mirpur"
+          }
+        ]
+      }
+    },
+    "GET /api/dmas/{dma_id}": {
+      "description": "Deep DMA detail view including full 28-day + original metrics series (labeled is_synthetic_baseline), pressure events, deduplicated citizen reports, linked work orders/cases, and audit history."
+    },
+    "GET /api/map": {
+      "description": "Returns dma_boundaries.geojson enriched with live rank, priority_band, confidence, degraded_mode, all 8 DMA centroids, and critical_sites pins."
+    },
+    "GET /api/cases": {
+      "description": "Lists all work orders / operator cases with current owner, status, SLA, resolution_code, notes, and full audit history."
+    },
+    "POST /api/cases": {
+      "description": "Creates a new human-owned investigation case for a DMA.",
+      "request": {
+        "dma_id": "DMA-GUL-014",
+        "type": "suspected_leak | meter_audit | pressure_survey | illegal_connection_review",
+        "priority_hint": "high | medium | low",
+        "assignee_role": "crew_lead_night",
+        "actor": "control_room_coordinator",
+        "notes": "Dispatched CREW-N1 for acoustic verification"
+      }
+    },
+    "PATCH /api/cases/{wo_id}": {
+      "description": "Transitions case status (open -> assigned -> in_progress -> escalated | closed), preserves or updates owner, logs immutable audit entry, and refreshes queue.",
+      "request": {
+        "status": "assigned | in_progress | escalated | closed",
+        "assignee_role": "crew_lead_night",
+        "actor": "control_room_coordinator | crew_lead_night | nrw_analyst",
+        "resolution_code": "leak_repaired | false_positive_billing | verified_normal | escalated_field | null",
+        "notes": "Acoustic team confirmed joint leak and clamped"
+      }
+    },
+    "GET /api/cases/{wo_id}/audit": {
+      "description": "Returns exportable JSON audit trail for a specific case."
+    },
+    "POST /api/scenarios/{scenario_id}/replay": {
+      "description": "Replays scenario A, B, C, D, E, or BC (B+C combined) onto current state (or resets first if reset_first=true).",
+      "request": { "reset_first": false },
+      "response": {
+        "scenario_id": "B",
+        "applied_files": ["citizen_reports_burst.csv", "dma_metrics_overlay.csv"],
+        "ingested_rows": 11,
+        "rejected_rows": 0,
+        "summary": "Replayed 10 burst reports on DMA-DHN-003 (deduped to 4 unique) against flat SCADA metrics; fusion triggered report_driven_suspicion (verification-first)."
+      }
+    },
+    "POST /api/scenarios/reset": {
+      "description": "Resets database cleanly back to baseline Data_Pack + 28d synthetic history."
+    },
+    "POST /api/ingest/invalid-test": {
+      "description": "Runs Data_Pack/samples/invalid_ingest.csv through the strict schema & referential validator and returns all rejected rows with structured error reasons."
+    },
+    "POST /api/ingest/records": {
+      "description": "Validates and ingests custom metric or citizen report JSON payloads, rejecting & logging invalid items."
+    },
+    "GET /api/resilience": {
+      "description": "Gets current simulated failure / chaos states."
+    },
+    "POST /api/resilience": {
+      "description": "Toggles demonstrable resilience modes for live judge demo.",
+      "request": {
+        "model_service_down": false,
+        "disabled_roles": [],
+        "db_read_only_snapshot": false
+      }
+    },
+    "GET /api/logs": {
+      "description": "Returns recent structured, PII-redacted operational, ingest-rejection, and fusion-decision logs."
+    },
+    "GET /api/observability/summary": {
+      "description": "JSON summary of metrics, ingest rejection log, role latencies, and latest load-test report results for the UI Observability tab."
+    }
+  }
+}

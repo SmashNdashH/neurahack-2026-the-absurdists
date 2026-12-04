@@ -9,6 +9,7 @@
 *Top_35_Teams_Preliminary_Results*.pdf
 *.eml
 Hackathon_Winners_Context.md
+neurahack_2026_final_winning_playbook.md
 
 # Python and Jupyter artifacts
 __pycache__/
@@ -23,3 +24,13 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .vscode/
+**/__MACOSX/
+
+# Final build artifacts, SQLite runtime files, and raw downloaded archive
+node_modules/
+**/node_modules/
+final/frontend/dist/
+*.db
+*.db-wal
+*.db-shm
+NeuraHack 2026 - AI Hackathon Final/
