@@ -126,6 +126,33 @@ class CustomIngestRequest(BaseModel):
     records: List[Dict[str, Any]]
 
 
+@app.get("/")
+async def api_root() -> Dict[str, Any]:
+    return {
+        "service": "NRW Command - Water Loss & Leak Prioritization Platform API",
+        "status": "ok",
+        "version": APP_VERSION,
+        "policy_version": POLICY_VERSION,
+        "model_version": MODEL_VERSION,
+        "operator_workbench_urls": {
+            "dev_ui": "http://localhost:5173",
+            "docker_ui": "http://localhost:3000",
+        },
+        "endpoints": {
+            "interactive_swagger_docs": "/docs",
+            "health": "/health",
+            "prometheus_metrics": "/metrics",
+            "priority_queue": "/api/queue",
+            "spatial_map": "/api/map",
+            "cases": "/api/cases",
+            "intelligence_validation_and_ablation": "/api/intelligence/validation",
+            "observability_summary": "/api/observability/summary",
+            "resilience_controls": "/api/resilience",
+            "logs": "/api/logs",
+        },
+    }
+
+
 @app.get("/health")
 async def health_check() -> Dict[str, Any]:
     faults = resilience.get_state()
