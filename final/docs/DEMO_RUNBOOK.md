@@ -19,6 +19,10 @@ Shared backend: scenario buttons change the queue for everyone using `:3000` and
 
 Useful direct links: `#queue`, `#map`, `#resilience`, `#observability`, `#whatif` after `http://localhost:3000/`.
 
+Landing page: `http://localhost:3000/` (no `#`) opens the 3D landing page; its **Open Live Operations** button goes to the workbench queue. Every `#queue`, `#map`, ... link above skips the landing page.
+
+3D view: **Open 3D Digital Twin** on the Dhaka DMA Map tab (or `http://localhost:3000/digital-twin.html#twin`) shows the same live queue as 3D beacons over Dhaka. Its scenario and fault controls act on the shared backend, exactly like the workbench buttons. Opened as a plain file without the backend, it shows sample data and says so in its header.
+
 ## 2. 90-second backup recording (OBS)
 
 **Setup (once):**
@@ -46,7 +50,7 @@ On stage, keep `DEMO_BACKUP.mp4` open and paused on its first frame behind the b
 
 ## 3. Three-minute walk-up demo (judges at the table)
 
-Start from pre-flight state. One person drives (Abrar), one talks (Fatema or Salma); swap if a judge asks a technical question.
+Start from pre-flight state, but with the 3D landing page (`http://localhost:3000/`) on screen. One person drives (Abrar), one talks (Fatema or Salma); swap if a judge asks a technical question. Click **Open Live Operations** as the hook line ends.
 
 **0:00 to 0:20, hook (talker):**
 "One night crew, eight Dhaka zones, and signals that disagree at 2 AM. NRW Command ranks the zones and plans the crew run, and a coordinator approves every dispatch. It runs on a plain CPU."
@@ -77,6 +81,7 @@ Start from pre-flight state. One person drives (Abrar), one talks (Fatema or Sal
 | "What about bad data?" | **Test Invalid Ingest (6 Bad Rows)**: all 6 rejected with reasons. With the judge's own file: **Resilience & Chaos Lab**, **Upload CSV**, then **Baseline Reset** (accepted rows go into the shared database) |
 | "What if you weighted reports higher, or had another crew?" | **What-If Simulator** tab: move a role weight or pick +1 crew; the table shows every rank change and the new crew plan. It is read-only, so nothing needs resetting |
 | "Can I audit a decision?" | Case Inspector, **Audit JSON** |
+| "Can I see it on the city?" | **Open 3D Digital Twin** from the map tab: drag to orbit, click a beacon to open its evidence |
 | "Did you train on the answers?" | `QA_CHEATSHEET.md` Q2: `ground_truth_tag` is read only by the offline evaluation |
 
 ## 4. Recovery

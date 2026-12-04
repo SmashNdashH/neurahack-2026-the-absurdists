@@ -1,5 +1,5 @@
 import React from "react";
-import { Truck } from "lucide-react";
+import { Box, Truck } from "lucide-react";
 
 // Band colors mirror the --critical / --high / --medium / --low tokens in index.css.
 const BAND = {
@@ -247,7 +247,14 @@ export default function DhakaMap({ mapData, queue, selectedDmaId, motionPaused, 
     <div className="card">
       <div className="card-title">
         <span>Dhaka Utility DMA Spatial Command Map (GeoJSON Polygons + All 8 DMAs + Critical Sites)</span>
-        <span className="small-muted">Select any zone to inspect its evidence</span>
+        <span className="meta-row" style={{ marginTop: 0 }}>
+          <span className="small-muted">Select any zone to inspect its evidence</span>
+          {/* Same origin as the workbench, so the twin reads the same live queue through the /api proxy. */}
+          <a className="btn" href="/digital-twin.html#twin" target="_blank" rel="noopener">
+            <Box size={13} aria-hidden="true" />
+            Open 3D Digital Twin
+          </a>
+        </span>
       </div>
 
       <div className="map-layout">

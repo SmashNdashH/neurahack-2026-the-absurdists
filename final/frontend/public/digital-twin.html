@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dhaka WASA — 3D NRW &amp; Leak Prioritization Command Platform</title>
+  <title>NRW Command | 3D Digital Twin of the Live Priority Queue</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -90,7 +90,7 @@
       transform: translateY(0px);
     }
 
-    /* Flattened Tonal Well — eliminates card-inside-card border clutter */
+    /* Flattened tonal well: eliminates card-inside-card border clutter */
     .inset-well {
       background: rgba(3, 10, 20, 0.56);
       border: 1px solid rgba(148, 163, 184, 0.10);
@@ -182,14 +182,14 @@
             <i data-lucide="droplets" class="w-5 h-5 text-cyan-300"></i>
           </div>
           <div>
-            <div class="text-sm font-extrabold tracking-tight text-white">DHAKA WASA <span class="text-cyan-300">NRW COMMAND</span></div>
+            <div class="text-sm font-extrabold tracking-tight text-white">NRW COMMAND <span class="text-cyan-300">3D TWIN</span></div>
             <div class="text-[10px] font-mono text-sky-300/75 uppercase tracking-widest">NeuraHack 2026 • 3D Spatial Intelligence</div>
           </div>
         </div>
         <div class="flex items-center gap-2">
           <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-950/80 border border-cyan-400/30 text-[11px] font-mono text-cyan-200">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-            5 DMAs Live • Policy v2.4.1
+            <span id="heroLiveChip">Sample data • fusion-v1.0</span>
           </span>
           <button id="heroJumpCmdBtn" type="button" class="btn-3d px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
             <span>Launch Command Center</span>
@@ -255,7 +255,7 @@
               <span class="text-amber-300">Conflict or Go Stale.</span>
             </h2>
             <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
-              When viral report floods hit <strong>DMA-MDP-007</strong> while SCADA stays flat—or pressure telemetry lags 45 minutes—the fusion policy lowers confidence, freezes ranks, and enforces <strong>Verification-First</strong> instead of blind dispatch.
+              When viral report floods hit <strong>DMA-MDP-007</strong> while SCADA stays flat, or pressure telemetry lags 45 minutes, the fusion policy lowers confidence, freezes ranks, and enforces <strong>Verification-First</strong> instead of blind dispatch.
             </p>
             <div class="mt-4 flex flex-wrap gap-2">
               <button id="heroReplayBBtn" type="button" class="btn-3d px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold">
@@ -338,8 +338,8 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">WASA 3D NRW Command Platform</h1>
-            <span id="policyVersionBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-950/90 text-cyan-300 border border-cyan-500/35 shadow-inner">policy v2.4.1-fusion</span>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">NRW Command 3D Digital Twin</h1>
+            <span id="policyVersionBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-950/90 text-cyan-300 border border-cyan-500/35 shadow-inner">policy fusion-v1.0</span>
           </div>
           <p class="text-[11px] text-sky-300/75 truncate">3D Spatial Digital Twin • Multi-Signal Leak Prioritization &amp; Human-in-the-Loop Dispatch</p>
         </div>
@@ -409,7 +409,7 @@
           <button data-scenario="A" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">A: Billing Spike</button>
           <button data-scenario="B" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">B: Report Flood</button>
           <button data-scenario="C" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">C: Stale Pressure</button>
-          <button data-scenario="D" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">D: Combined Stress</button>
+          <button data-scenario="D" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">D: Heat + Leak</button>
           <button data-scenario="E" type="button" class="scenario-btn px-2.5 py-1 text-[11px] rounded-md font-medium border">E: Case Closure</button>
         </div>
       </div>
@@ -443,7 +443,7 @@
         <div class="px-3.5 py-2.5 border-b border-cyan-500/20 flex flex-wrap items-center justify-between gap-2 bg-[#041428]/80">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
-            <h2 class="text-xs sm:text-sm font-bold tracking-wide text-white">3D Dhaka DMA Digital Twin — Live Leak &amp; Sensor Hologram</h2>
+            <h2 class="text-xs sm:text-sm font-bold tracking-wide text-white">3D Dhaka DMA Digital Twin: Live Leak &amp; Sensor Hologram</h2>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <button id="toggleAutoOrbitBtn" type="button" class="btn-3d text-[11px] px-2 py-1 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-medium">Auto-Orbit: ON</button>
@@ -588,7 +588,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="panel-3d rounded-xl p-3.5">
             <h2 class="text-sm font-bold text-white mb-1">API Prioritization Latency (Load Evidence)</h2>
-            <p class="text-[11px] text-sky-300/70 mb-2">GET /api/queue p50 vs p95 latency (ms) under 25 concurrent requests</p>
+            <p class="text-[11px] text-sky-300/70 mb-2">GET /api/queue p50 vs p95 latency (ms), measured Docker load test</p>
             <div class="relative h-48">
               <canvas id="latencyChart"></canvas>
             </div>
@@ -661,7 +661,7 @@
       { id: 'CREW-A1', name: 'Emergency Excavation D', shift: 'Standby (24/7)', specialty: 'Pipe Joint Repair', status: 'Standby', activeCase: null }
     ];
 
-    function createBaselineDMAs() {
+    function createSampleDMAs() {
       return [
         {
           id: 'DMA-GUL-014',
@@ -682,7 +682,7 @@
             conflict: false,
             conflictNote: null,
             nrwBand: '42-55 kL/day',
-            nextStep: 'Dispatch Acoustic Team Alpha — verify leak location before excavation',
+            nextStep: 'Dispatch Acoustic Team Alpha: verify leak location before excavation',
             alternatives: [
               'Direct excavation (rejected: acoustic pinpointing avoids unnecessary road cut)',
               'Monitor 24h more (rejected: clinic within 380m + 7-day upward night-flow drift)'
@@ -922,7 +922,7 @@
           reports: {
             rawCount: 0,
             dedupClusters: 0,
-            languages: '—',
+            languages: 'none',
             landmarks: [],
             samples: []
           },
@@ -959,12 +959,12 @@
       showPipes: true,
       ingestStats: { accepted: 184, rejected: 0, dedupSaved: 6, piiRedacted: 3 },
       auditLog: [
-        { ts: '2026-12-04T07:45:00Z', actor: 'System (Fusion v2.4.1)', dmaId: 'DMA-GUL-014', woId: 'WO-8831', action: 'PRIORITIZED', detail: 'Ranked #1 via Temporal (+18.4% night-flow) + Citizen Cluster (4 unique). Confidence: High.' },
+        { ts: '2026-12-04T07:45:00Z', actor: 'System (fusion-v1.0)', dmaId: 'DMA-GUL-014', woId: 'WO-8831', action: 'PRIORITIZED', detail: 'Ranked #1 via Temporal (+18.4% night-flow) + Citizen Cluster (4 unique). Confidence: High.' },
         { ts: '2026-12-04T08:05:00Z', actor: 'Nadia Rahman (Coordinator)', dmaId: 'DMA-GUL-014', woId: 'WO-8831', action: 'ASSIGNED', detail: 'Assigned CREW-N2 (Field Verification Unit B) for acoustic check before excavation.' }
       ],
       obsLogs: [
-        { ts: '2026-12-04T08:30:02Z', level: 'INFO', service: 'ingest-worker', msg: 'Loaded baseline Data_Pack (5 DMAs, 14d synthetic+starter history, 4 crews).' },
-        { ts: '2026-12-04T08:30:04Z', level: 'INFO', service: 'fusion-policy', msg: 'Completed 4-role ranking cycle (policy=v2.4.1-fusion, latency=38ms).' },
+        { ts: '2026-12-04T08:30:02Z', level: 'INFO', service: 'ingest-worker', msg: 'Loaded sample DMAs for offline viewing. Live mode replaces them with the fused queue from /api/queue.' },
+        { ts: '2026-12-04T08:30:04Z', level: 'INFO', service: 'fusion-policy', msg: 'Completed 4-role ranking cycle (policy=fusion-v1.0).' },
         { ts: '2026-12-04T08:31:10Z', level: 'INFO', service: 'pii-redactor', msg: 'Scrubbed 3 phone/contact tokens from citizen_reports.csv prior to NLP indexing.' }
       ]
     };
@@ -1412,6 +1412,7 @@
     }
 
     function computeCompositeScore(dma) {
+      if (dma.liveScore != null) return dma.liveScore;
       const s = dma.scores;
       if (state.faultMode === 'model_down') {
         return Math.round(s.hydraulic * 0.5 + s.impact * 0.5);
@@ -1419,7 +1420,7 @@
       if (state.faultMode === 'nlp_down') {
         return Math.round(s.temporal * 0.40 + s.hydraulic * 0.35 + s.impact * 0.25);
       }
-      let raw = s.temporal * 0.32 + s.hydraulic * 0.26 + s.nlp * 0.20 + s.impact * 0.22;
+      let raw = s.temporal * 0.36 + s.hydraulic * 0.24 + s.nlp * 0.16 + s.impact * 0.24;
       if (dma.dataQualityFlags.includes('billing_batch')) raw = Math.min(raw, 41);
       if (dma.sensorStatus === 'offline') raw = Math.max(25, raw - 6);
       return Math.round(raw);
@@ -1428,7 +1429,7 @@
     function getRankedDMAs() {
       return [...state.dmas]
         .map(d => ({ ...d, compositeScore: computeCompositeScore(d) }))
-        .sort((a, b) => b.compositeScore - a.compositeScore)
+        .sort((a, b) => (a.liveRank != null ? a.liveRank - b.liveRank : b.compositeScore - a.compositeScore))
         .map((d, idx) => ({ ...d, rank: idx + 1 }));
     }
 
@@ -1457,7 +1458,7 @@
 
       const enText = `PRIORITY CASE: ${dma.id} (${dma.name}) | Rank #${rank}\n` +
         `Pattern: ${dma.patterns.join(' + ')}\n` +
-        `Evidence: Night-flow ${deltaStr} vs 14d baseline; ${dma.reports.rawCount} raw reports (${dma.reports.dedupClusters} unique clusters); ${dma.workOrder.woId} (${dma.workOrder.status}, open ${dma.workOrder.openDays}d)\n` +
+        `Evidence: Night-flow ${deltaStr} vs 28d baseline; ${dma.reports.rawCount} raw reports (${dma.reports.dedupClusters} unique clusters); ${dma.workOrder.woId} (${dma.workOrder.status}, open ${dma.workOrder.openDays}d)\n` +
         `Impact: NRW band ${dma.fusion.nrwBand}; ${dma.criticalSite.name} within ${dma.criticalSite.distanceM}m\n` +
         `Next safe step: ${dma.fusion.nextStep}\n` +
         `Caveat: ${caveatEn}`;
@@ -1467,6 +1468,7 @@
         `${caveatBn} ` +
         `পরবর্তী নিরাপদ পদক্ষেপ: ${dma.fusion.conflict || dma.sensorStatus !== 'live' ? 'সরাসরি খনন না করে আগে মাঠ পর্যায়ে যাচাই ও শব্দের মাধ্যমে লিক পরীক্ষা করা।' : 'শব্দ শনাক্তকারী যন্ত্র দিয়ে পাইপে লিক আছে কি না যাচাই করতে দল পাঠানো।'}`;
 
+      if (dma.alertEn) return { enText: dma.alertEn, bnText: dma.alertBn || bnText };
       return { enText, bnText };
     }
 
@@ -1499,7 +1501,7 @@
     // =========================================================================
     // 5. SCENARIO REPLAY ENGINE (SCENARIOS A - E)
     // =========================================================================
-    function applyScenario(scenarioId) {
+    function applyScenarioLocal(scenarioId) {
       state.dmas = createBaselineDMAs();
       state.crews = JSON.parse(JSON.stringify(INITIAL_CREWS));
       state.activeScenario = scenarioId;
@@ -1520,7 +1522,7 @@
           conflict: true,
           conflictNote: 'Metered consumption spiked (+39%) while inflow remained flat -> negative apparent loss (-350 kL). Signature matches CIS billing_batch artifact, not a physical leak.',
           nrwBand: 'Artifact (Apparent Loss -350 kL)',
-          nextStep: 'Route to NRW Analyst for CIS billing batch verification — do NOT dispatch leak crew',
+          nextStep: 'Route to NRW Analyst for CIS billing batch verification: do NOT dispatch leak crew',
           alternatives: [
             'Dispatch night acoustic crew (rejected: inflow & pressure are stable)',
             'Auto-adjust customer bills (prohibited by guardrail)'
@@ -1587,7 +1589,7 @@
         mdp.fusion.confidence = 'Low';
         mdp.fusion.reviewRequired = true;
         mdp.fusion.conflictNote = 'Pressure sensor OFFLINE since 11:10 BST. Last known reading retained; high confidence blocked by safety policy.';
-        mdp.fusion.nextStep = 'Manual review required — inspect telemetry gateway + verify via field gauge';
+        mdp.fusion.nextStep = 'Manual review required: inspect telemetry gateway + verify via field gauge';
 
         dhn.sensorStatus = 'live';
         dhn.dataQualityFlags = ['ok'];
@@ -1638,7 +1640,7 @@
           conflict: false,
           conflictNote: null,
           nrwBand: '5-9 kL/day (Recovered)',
-          nextStep: 'Case closed — keep under 48h post-repair stability watch',
+          nextStep: 'Case closed: keep under 48h post-repair stability watch',
           alternatives: ['Reopen work order only if night flow exceeds +6% over 48h'],
           humanDecision: 'Verify closure audit entry and release CREW-N2 back to available pool.'
         };
@@ -1766,21 +1768,22 @@
 
     function renderHeaderAndBanners() {
       document.getElementById('tzLabel').textContent = state.useBST ? 'BST (UTC+6)' : 'UTC (Z)';
-      document.getElementById('clockDisplay').textContent = `Snapshot: ${formatTs(BASE_TIME_ISO)}`;
+      renderLiveBadge();
       document.getElementById('logCountBadge').textContent = String(state.obsLogs.length);
 
       const scenNames = {
         baseline: 'Baseline',
-        A: 'A — Billing Spike',
-        B: 'B — Report Flood',
-        C: 'C — Stale Pressure',
-        D: 'D — Combined Stress',
-        E: 'E — Case Closure'
+        A: 'A: Billing Spike',
+        B: 'B: Report Flood',
+        C: 'C: Stale Pressure',
+        BC: 'B+C Combined',
+        D: 'D: Heat + Leak',
+        E: 'E: Case Closure'
       };
       document.getElementById('activeScenarioIndicator').textContent = `Scenario: ${scenNames[state.activeScenario]}`;
 
       const workers = [
-        { name: 'API', status: 'ok', detail: '42ms p95' },
+        { name: 'API', status: LIVE.on ? 'ok' : 'degraded', detail: LIVE.on ? (LIVE.queueP95 != null ? `${LIVE.queueP95}ms p95` : 'LIVE') : 'SAMPLE' },
         { name: 'Ingest', status: 'ok', detail: `${state.ingestStats.rejected} rej` },
         { name: 'Temporal', status: state.faultMode === 'model_down' ? 'down' : 'ok', detail: state.faultMode === 'model_down' ? 'DOWN' : 'OK' },
         { name: 'Hydraulic', status: state.faultMode === 'model_down' ? 'down' : 'ok', detail: state.faultMode === 'model_down' ? 'DOWN' : 'OK' },
@@ -1800,7 +1803,7 @@
       const banner = document.getElementById('globalResilienceBanner');
       const bannerText = document.getElementById('globalResilienceText');
       if (state.faultMode === 'model_down') {
-        bannerText.textContent = 'DEGRADED MODE: Intelligence model service unavailable. Deterministic Fallback Ranker active — Manual Human Review Required for all dispatch decisions.';
+        bannerText.textContent = 'DEGRADED MODE: Intelligence model service unavailable. Deterministic Fallback Ranker active. Manual Human Review Required for all dispatch decisions.';
         banner.classList.remove('hidden');
       } else if (state.faultMode === 'nlp_down') {
         bannerText.textContent = 'PARTIAL FUSION MODE: Citizen Reports NLP worker is offline. Ranking fused from Temporal + Hydraulic + Impact roles only; report cluster signal gap surfaced.';
@@ -1835,7 +1838,7 @@
       const topDma = ranked[0];
 
       const kpis = [
-        { label: 'Top Priority DMA', value: topDma ? topDma.id : '—', sub: topDma ? `Score ${topDma.compositeScore} • ${topDma.fusion.nrwBand}` : '', accent: 'text-rose-400' },
+        { label: 'Top Priority DMA', value: topDma ? topDma.id : 'none', sub: topDma ? `Score ${topDma.compositeScore} • ${topDma.fusion.nrwBand}` : '', accent: 'text-rose-400' },
         { label: 'Review Required', value: `${reviewCount} / ${ranked.length}`, sub: state.faultMode === 'model_down' ? 'Fallback active' : 'Human gate enforced', accent: reviewCount > 0 ? 'text-amber-300' : 'text-emerald-400' },
         { label: 'Degraded / Offline Feeds', value: String(degradedFeeds), sub: degradedFeeds > 0 ? 'Confidence capped' : 'All pressure feeds live', accent: degradedFeeds > 0 ? 'text-rose-400' : 'text-emerald-400' },
         { label: 'Available Field Crews', value: `${availCrews} / ${state.crews.length}`, sub: 'Shift constraints applied', accent: 'text-cyan-300' }
@@ -1964,7 +1967,7 @@
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950">RANK #${dma.rank}</span>
-                <h2 class="text-base font-extrabold text-white">${dma.id} — ${dma.name}</h2>
+                <h2 class="text-base font-extrabold text-white">${dma.id}: ${dma.name}</h2>
               </div>
               <p class="text-[11px] text-sky-300/75 mt-0.5">${dma.ward} • Last live telemetry: <span class="font-mono text-cyan-200">${formatTs(dma.lastLiveAt)}</span></p>
             </div>
@@ -1985,7 +1988,7 @@
               <span>${dma.fusion.conflict ? 'Fusion Conflict / Safe Fallback Policy' : 'Uncertainty &amp; Human Review Caveat'}</span>
             </div>
             <p class="leading-relaxed">${dma.fusion.conflictNote || 'Human coordinator verification required before field dispatch.'}</p>
-            ${dma.rankFrozenAt ? `<p class="mt-1 font-mono text-[11px] font-semibold text-amber-300">Rank frozen at ${formatTs(dma.rankFrozenAt)} — no false high certainty permitted.</p>` : ''}
+            ${dma.rankFrozenAt ? `<p class="mt-1 font-mono text-[11px] font-semibold text-amber-300">Rank frozen at ${formatTs(dma.rankFrozenAt)}: no false high certainty permitted.</p>` : ''}
           </div>
         ` : ''}
 
@@ -2005,7 +2008,7 @@
                 <span>1. Temporal / NRW</span>
                 <span class="font-mono text-cyan-300">${state.faultMode === 'model_down' ? 'DOWN' : dma.scores.temporal}</span>
               </div>
-              <p class="text-[11px] text-sky-200/75">Night-flow <strong class="text-white">${dma.metrics.nightFlowDeltaPct >= 0 ? '+' : ''}${dma.metrics.nightFlowDeltaPct.toFixed(1)}%</strong> vs 14d baseline. Apparent loss: <strong class="text-white">${dma.metrics.apparentLossKl} kL</strong>.</p>
+              <p class="text-[11px] text-sky-200/75">Night-flow <strong class="text-white">${dma.metrics.nightFlowDeltaPct >= 0 ? '+' : ''}${dma.metrics.nightFlowDeltaPct.toFixed(1)}%</strong> vs 28d baseline. Apparent loss: <strong class="text-white">${dma.metrics.apparentLossKl} kL</strong>.</p>
             </div>
             <div class="p-2.5 rounded-lg inset-well">
               <div class="flex justify-between font-bold text-white mb-1">
@@ -2033,7 +2036,7 @@
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300/75">Night-Flow Trend (10d Synthetic + 4d Observed)</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300/75">Night-Flow Trend (Last 14 Days, Expected vs Observed)</h3>
             <span class="text-[10px] text-sky-300/60">L/s (Synthetic Data_Pack)</span>
           </div>
           <div class="relative h-48 inset-well rounded-xl p-2">
@@ -2197,7 +2200,7 @@
       if (newStatus === 'Closed') dma.workOrder.resolutionCode = 'VERIFIED_CLOSED';
       if (newStatus === 'False Positive') dma.workOrder.resolutionCode = 'FALSE_POSITIVE_DOCUMENTED';
 
-      pushAudit(ownerVal, dma.id, dma.workOrder.woId, newStatus.toUpperCase(), `Transitioned ${prevStatus} -> ${newStatus}. Crew: ${crewVal || 'None'}. Note: ${noteVal || '—'}`);
+      pushAudit(ownerVal, dma.id, dma.workOrder.woId, newStatus.toUpperCase(), `Transitioned ${prevStatus} -> ${newStatus}. Crew: ${crewVal || 'None'}. Note: ${noteVal || ', '}`);
       pushObsLog('INFO', 'case-service', `Case ${dma.workOrder.woId} (${dma.id}) updated to ${newStatus} by ${ownerVal}.`);
       showToast(`${dma.workOrder.woId} updated to ${newStatus}. Audit trail recorded.`, 'success');
       renderAll();
@@ -2210,7 +2213,7 @@
       document.getElementById('crewCardsGrid').innerHTML = state.crews.map(c => `
         <div class="p-2.5 rounded-lg inset-well flex items-center justify-between gap-2 text-xs">
           <div>
-            <div class="font-bold text-white">${c.id} — ${c.name}</div>
+            <div class="font-bold text-white">${c.id}: ${c.name}</div>
             <div class="text-[11px] text-sky-300/70">${c.specialty} • ${c.shift}</div>
           </div>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
@@ -2234,7 +2237,7 @@
       document.getElementById('auditTrailList').innerHTML = state.auditLog.map(entry => `
         <div class="p-2.5 rounded-lg inset-well text-xs">
           <div class="flex items-center justify-between gap-2 mb-0.5">
-            <span class="font-bold text-white">${entry.woId} (${entry.dmaId}) — <span class="text-cyan-300">${entry.action}</span></span>
+            <span class="font-bold text-white">${entry.woId} (${entry.dmaId}): <span class="text-cyan-300">${entry.action}</span></span>
             <span class="font-mono text-[10px] text-sky-300/70">${formatTs(entry.ts)}</span>
           </div>
           <div class="text-[11px] text-sky-200/85">${entry.detail}</div>
@@ -2275,10 +2278,11 @@
           latencyChartInstance = new Chart(ctx, {
             type: 'bar',
             data: {
-              labels: ['5 req/s', '10 req/s', '15 req/s', '20 req/s', '25 req/s'],
+              // Measured: docs/LOAD_TEST_REPORT.md, GET /api/queue in Docker, 0.00% errors.
+              labels: ['10 clients', '25 clients', '50 clients'],
               datasets: [
-                { label: 'p50 (ms)', data: [14, 18, 22, 26, 31], backgroundColor: '#22d3ee', borderRadius: 4 },
-                { label: 'p95 (ms)', data: [24, 31, 37, 42, 54], backgroundColor: '#818cf8', borderRadius: 4 }
+                { label: 'p50 (ms)', data: [28.89, 83.98, 172.01], backgroundColor: '#22d3ee', borderRadius: 4 },
+                { label: 'p95 (ms)', data: [57.94, 269.17, 716.34], backgroundColor: '#818cf8', borderRadius: 4 }
               ]
             },
             options: {
@@ -2303,7 +2307,7 @@
       if (!leafletMap) {
         leafletMap = L.map(container).setView([23.785, 90.388], 12);
         L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-          attribution: 'Tiles © Esri — World Street Map',
+          attribution: 'Tiles © Esri, World Street Map',
           maxZoom: 18
         }).addTo(leafletMap);
         leafletLayerGroup = L.layerGroup().addTo(leafletMap);
@@ -2370,7 +2374,7 @@
     }
 
     function exportAuditJSON() {
-      const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), policy_version: 'v2.4.1-fusion', audit_trail: state.auditLog }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), policy_version: 'fusion-v1.0', audit_trail: state.auditLog }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2425,13 +2429,14 @@
       });
 
       document.getElementById('faultSelect').addEventListener('change', (e) => {
+        if (LIVE.on) { setLiveFault(e.target.value); return; }
         state.faultMode = e.target.value;
         if (state.faultMode === 'model_down') {
           pushObsLog('ERROR', 'model-service', 'Intelligence worker timeout (503). Switched to deterministic Fallback Ranker + review_required=true.');
-          showToast('Fallback Ranker active — manual review enforced.', 'warning');
+          showToast('Fallback Ranker active: manual review enforced.', 'warning');
         } else if (state.faultMode === 'nlp_down') {
           pushObsLog('WARN', 'citizen-nlp', 'NLP role unavailable. Fusing Temporal + Hydraulic + Impact roles and surfacing gap.');
-          showToast('NLP role degraded — fusing remaining 3 roles.', 'warning');
+          showToast('NLP role degraded: fusing remaining 3 roles.', 'warning');
         } else {
           pushObsLog('INFO', 'health-monitor', 'All intelligence workers restored to healthy state.');
           showToast('All intelligence workers healthy.', 'success');
@@ -2440,6 +2445,7 @@
       });
 
       document.getElementById('resetResilienceBtn').addEventListener('click', () => {
+        if (LIVE.on) { document.getElementById('faultSelect').value = 'normal'; setLiveFault('normal'); return; }
         state.faultMode = 'normal';
         document.getElementById('faultSelect').value = 'normal';
         pushObsLog('INFO', 'health-monitor', 'Operator restored intelligence services from degraded mode.');
@@ -2773,9 +2779,11 @@
     }
 
     function initHeroEvents() {
-      document.getElementById('heroJumpCmdBtn').addEventListener('click', scrollToCommandCenter);
-      document.getElementById('heroStartExploreBtn').addEventListener('click', scrollToCommandCenter);
-      document.getElementById('heroEnterAppBtn').addEventListener('click', scrollToCommandCenter);
+      // Landing CTAs open the live workbench; the 3D twin below stays reachable by scrolling or via #twin.
+      const openWorkbench = () => { window.location.href = '/#queue'; };
+      document.getElementById('heroJumpCmdBtn').addEventListener('click', openWorkbench);
+      document.getElementById('heroStartExploreBtn').addEventListener('click', openWorkbench);
+      document.getElementById('heroEnterAppBtn').addEventListener('click', openWorkbench);
       document.getElementById('heroNextBeatBtn').addEventListener('click', () => scrollToHeroBeat(1));
       document.getElementById('backToHeroBtn').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
@@ -2793,12 +2801,198 @@
       });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+
+    // =========================================================================
+    // 9. LIVE LINK: the twin draws the real fused queue from the NRW Command backend.
+    // Served from the workbench (same origin), /api calls go through the Vite or Nginx proxy.
+    // Opened as a plain file or with the backend down, it falls back to the sample DMAs above.
+    // =========================================================================
+    var LIVE = { on: false, dmas: null, queueP95: null, updatedAt: null }; // var, not const: `state` above calls createBaselineDMAs() before this line runs
+
+    // Dhaka centroids onto the 3D ground plane (x east, z south), centred on the city.
+    function toPos3d(lat, lon) {
+      return [+((lon - 90.40) * 150).toFixed(2), 0, +(-(lat - 23.79) * 150).toFixed(2)];
+    }
+
+    function metresBetween([lat1, lon1], [lat2, lon2]) {
+      const r = (x) => (x * Math.PI) / 180;
+      const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lon2 - lon1) / 2) ** 2;
+      return 12742000 * Math.asin(Math.sqrt(a));
+    }
+
+    const cap = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g, ' ') : '');
+
+    function fromLive(it, det) {
+      const rs = it.role_scores || {};
+      const score = (k) => (rs[k] && rs[k].available !== false ? rs[k].score : 0);
+      const ts = (rs.temporal_nrw || {}).signals || {};
+      const hs = (rs.hydraulic_stress || {}).signals || {};
+      const cs = (rs.citizen_nlp || {}).signals || {};
+      const reports = cs.reports || [];
+      const centre = [it.centroid_lat, it.centroid_lon];
+      const site = (it.critical_sites || [])[0];
+      const hist = ((det && det.metrics_history) || []).slice(-14);
+      const expected = ts.seasonal_expected_night_flow_kl_h ?? ts.baseline_median_night_flow_kl_h ?? null;
+      const firstReal = hist.findIndex((h) => !h.is_synthetic_baseline);
+      const wo = ((det && det.work_orders) || []).find((w) => w.wo_id === it.active_case_id);
+      const dataNow = Date.parse(it.last_observation_ts || '') || Date.now();
+      const pressureKpa = hs.min_pressure_kpa ?? hs.expected_pressure_kpa ?? null;
+      return {
+        id: it.dma_id,
+        name: it.dma_name,
+        ward: `Zone ${it.zone_code || ''}`.trim(),
+        coords: centre,
+        pos3d: toPos3d(it.centroid_lat, it.centroid_lon),
+        criticalSite: site
+          ? { name: site.name, distanceM: Math.round(metresBetween(centre, [site.lat, site.lon])), type: cap(site.site_type), coords: [site.lat, site.lon] }
+          : { name: 'No critical site on file', distanceM: 0, type: 'None', coords: centre },
+        sensorStatus: it.sensor_status === 'live' ? 'live' : it.sensor_status === 'offline' ? 'offline' : 'stale',
+        lastLiveAt: it.sensor_last_live_at || it.last_observation_ts,
+        rankFrozenAt: it.degraded_mode ? it.sensor_last_live_at || null : null,
+        patterns: [it.pattern_label],
+        dataQualityFlags: it.data_quality_flags && it.data_quality_flags.length ? it.data_quality_flags : ['ok'],
+        scores: { temporal: score('temporal_nrw'), hydraulic: score('hydraulic_stress'), nlp: score('citizen_nlp'), impact: score('impact_ranker') },
+        liveScore: it.priority_score,
+        alertEn: it.alert_en || null,
+        alertBn: it.alert_bn || null,
+        liveRank: it.rank,
+        fusion: {
+          confidence: cap(it.confidence_label),
+          reviewRequired: !!it.review_required,
+          conflict: !!it.conflict_detected,
+          conflictNote: it.conflict_summary || null,
+          nrwBand: it.nrw_band_kl_day,
+          nextStep: (it.crew_allocation && it.crew_allocation.next_step) || 'Keep under routine monitoring',
+          alternatives: it.alternatives_considered || [],
+          humanDecision: it.human_decision_required || 'Coordinator confirms any dispatch.'
+        },
+        metrics: {
+          nightFlowDeltaPct: ts.night_flow_uplift_pct ?? 0,
+          inflowKl: ts.latest_inflow_kl ?? 0,
+          meteredKl: ts.latest_metered_kl ?? 0,
+          apparentLossKl: Math.round(((ts.latest_inflow_kl ?? 0) - (ts.latest_metered_kl ?? 0)) * 10) / 10,
+          pressureBar: pressureKpa != null ? Math.round(pressureKpa) / 100 : 0,
+          historyLabels: hist.map((h) => h.ts.slice(5, 10)),
+          baselineSeries: hist.map(() => expected),
+          observedSeries: hist.map((h) => h.night_flow_kl_h),
+          syntheticCutoffIdx: firstReal < 0 ? hist.length - 1 : Math.max(0, firstReal - 1)
+        },
+        reports: {
+          rawCount: cs.raw_report_count ?? 0,
+          dedupClusters: cs.unique_cluster_count ?? 0,
+          languages: [...new Set(reports.map((r) => r.detected_language))].join(' / ') || 'none',
+          landmarks: [...new Set(reports.map((r) => r.landmark).filter(Boolean))],
+          samples: reports.slice(0, 3).map((r) => ({ id: r.report_id, text: r.text, lang: r.detected_language, landmark: r.landmark || 'none', dupCount: r.is_duplicate ? 1 : 0 }))
+        },
+        workOrder: {
+          woId: it.active_case_id || 'No open case',
+          openDays: wo ? Math.max(0, Math.round((dataNow - Date.parse(wo.opened_at)) / 864e5)) : 0,
+          status: cap(it.active_case_status || 'none'),
+          owner: it.active_case_owner || (wo && wo.assignee_role) || 'Unassigned',
+          assignedCrew: (it.crew_allocation && it.crew_allocation.assigned_crew_id) || null,
+          resolutionCode: wo ? wo.resolution_code : null,
+          notes: (wo && wo.notes) || ''
+        }
+      };
+    }
+
+    function crewsFromLive(summary) {
+      const out = (summary.available_now || []).map((c) => ({
+        id: c.crew_id, name: c.crew_name, shift: cap(c.shift), specialty: cap(c.crew_type), status: 'Available', activeCase: null
+      }));
+      (summary.busy_now || []).forEach((id) => out.push({ id, name: id, shift: 'Night', specialty: 'On an open job', status: 'Busy', activeCase: null }));
+      (summary.off_shift || []).forEach((id) => out.push({ id, name: id, shift: 'Day', specialty: 'Off shift tonight', status: 'Standby', activeCase: null }));
+      return out;
+    }
+
+    async function getJson(path, options) {
+      const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...options });
+      if (!res.ok) throw new Error(`HTTP ${res.status} on ${path}`);
+      return res.json();
+    }
+
+    // Pulls the live queue (plus each DMA's history and cases) into the page state. Returns false when offline.
+    async function loadLive() {
+      try {
+        const q = await getJson('/api/queue');
+        const details = await Promise.all(q.items.map((it) => getJson(`/api/dmas/${encodeURIComponent(it.dma_id)}`).catch(() => null)));
+        LIVE.dmas = q.items.map((it, i) => fromLive(it, details[i]));
+        LIVE.on = true;
+        LIVE.updatedAt = q.generated_at || new Date().toISOString();
+        state.dmas = createBaselineDMAs();
+        state.crews = crewsFromLive(q.crew_summary || {});
+        const act = q.active_scenarios || [];
+        state.activeScenario = act.includes('B') && act.includes('C') ? 'BC' : act[act.length - 1] || 'baseline';
+        state.faultMode = q.fallback_ranker_active ? 'model_down' : (q.disabled_roles || []).includes('citizen_nlp') ? 'nlp_down' : 'normal';
+        document.getElementById('faultSelect').value = state.faultMode;
+        if (!state.dmas.some((d) => d.id === state.selectedDmaId)) state.selectedDmaId = state.dmas[0] && state.dmas[0].id;
+        try {
+          const obs = await getJson('/api/observability/summary');
+          const m = obs.metrics || {};
+          state.ingestStats.accepted = m.ingest_accepted_total ?? state.ingestStats.accepted;
+          state.ingestStats.rejected = m.ingest_rejected_total ?? state.ingestStats.rejected;
+          state.ingestStats.dedupSaved = q.items.reduce((n, it) => n + (((it.role_scores.citizen_nlp || {}).signals || {}).duplicate_count || 0), 0);
+          LIVE.queueP95 = (m.http_endpoints && m.http_endpoints['/api/queue'] && m.http_endpoints['/api/queue'].p95_ms) ?? null;
+        } catch { /* observability is optional for the twin */ }
+        return true;
+      } catch {
+        LIVE.on = false;
+        return false;
+      }
+    }
+
+    function createBaselineDMAs() {
+      return LIVE && LIVE.on && LIVE.dmas ? JSON.parse(JSON.stringify(LIVE.dmas)) : createSampleDMAs();
+    }
+
+    // Scenario buttons replay on the real backend (shared with the workbench); offline they run the local sample engine.
+    async function applyScenario(scenarioId) {
+      if (!LIVE.on) return applyScenarioLocal(scenarioId);
+      try {
+        if (scenarioId === 'baseline') await getJson('/api/scenarios/reset', { method: 'POST' });
+        else await getJson(`/api/scenarios/${encodeURIComponent(scenarioId)}/replay`, { method: 'POST', body: JSON.stringify({ reset_first: scenarioId !== 'E' }) });
+        await loadLive();
+        pushObsLog('INFO', 'scenario-replay', scenarioId === 'baseline' ? 'Backend reset to baseline.' : `Backend replayed scenario ${scenarioId}.`);
+        showToast(scenarioId === 'baseline' ? 'Baseline restored on the live backend.' : `Scenario ${scenarioId} replayed on the live backend.`, 'info');
+      } catch (err) {
+        showToast(`Replay failed: ${err.message}`, 'warning');
+      }
+      renderAll();
+    }
+
+    async function setLiveFault(mode) {
+      const body = mode === 'model_down' ? { model_service_down: true, disabled_roles: [] }
+        : mode === 'nlp_down' ? { model_service_down: false, disabled_roles: ['citizen_nlp'] }
+        : { model_service_down: false, disabled_roles: [] };
+      try {
+        await getJson('/api/resilience', { method: 'POST', body: JSON.stringify(body) });
+        await loadLive();
+        showToast(mode === 'normal' ? 'All intelligence roles restored on the live backend.' : 'Fault applied on the live backend. Ranking re-fused.', mode === 'normal' ? 'success' : 'warning');
+      } catch (err) {
+        showToast(`Fault change failed: ${err.message}`, 'warning');
+      }
+      renderAll();
+    }
+
+    function renderLiveBadge() {
+      const el = document.getElementById('clockDisplay');
+      if (el) el.textContent = LIVE.on ? `Live queue: ${formatTs(LIVE.updatedAt)}` : 'Sample data: backend not reachable';
+      const chip = document.getElementById('heroLiveChip');
+      if (chip) chip.textContent = LIVE.on ? `${state.dmas.length} DMAs Live • fusion-v1.0` : 'Sample data • fusion-v1.0';
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadLive();
       initEvents();
       initHeroEvents();
       initHeroScroll3D();
       init3DCity();
       renderAll();
+      if (window.location.hash === '#twin') scrollToCommandCenter();
+      // Coming back from the workbench tab picks up any replay made there.
+      document.addEventListener('visibilitychange', async () => {
+        if (document.visibilityState === 'visible' && LIVE.on && await loadLive()) renderAll();
+      });
     });
   </script>
 </body>
