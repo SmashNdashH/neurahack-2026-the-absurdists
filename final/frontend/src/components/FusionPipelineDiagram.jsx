@@ -28,7 +28,7 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
 
   const outStroke =
     item.crew_allocation?.status === "recommended_dispatch"
-      ? "#1b5fae"
+      ? "#0b1b2c"
       : item.crew_allocation?.status === "verification_first"
       ? "#b06600"
       : "#46596d";
@@ -51,8 +51,8 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
         style={{
           width: "100%",
           height: "auto",
-          background: "#f3f7fb",
-          border: "1px solid #dae3ed",
+          background: "#f5f6f8",
+          border: "1px solid #e1e5ea",
           borderRadius: "7px",
           display: "block",
         }}
@@ -70,7 +70,7 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
             ? "#b06600"
             : item.degraded_mode && rm.key === "hydraulic_stress"
             ? "#6b3fa0"
-            : "#1b5fae";
+            : "#8796a5";
 
           return (
             <g key={rm.key}>
@@ -92,7 +92,7 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
                 height="28"
                 rx="5"
                 fill={isUp ? "#ffffff" : "#fbe9e7"}
-                stroke={isUp ? "#c2cfdc" : "#eea7a1"}
+                stroke={isUp ? "#cbd2da" : "#eea7a1"}
                 strokeWidth="1.2"
               />
               <circle cx="27" cy={rm.y} r="4" fill={isUp ? lineColor : "#c3312a"} />
@@ -105,7 +105,7 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
                 textAnchor="end"
                 fontSize="12.5"
                 fontWeight="700"
-                fill={isUp ? "#1b5fae" : "#c3312a"}
+                fill={isUp ? "#0b1b2c" : "#c3312a"}
               >
                 {isUp ? score : "DOWN"}
               </text>

@@ -5,8 +5,8 @@ import { Box, Truck } from "lucide-react";
 const BAND = {
   critical: { fill: "#c3312a", stroke: "#8a1f19" },
   high: { fill: "#b06600", stroke: "#6f4100" },
-  medium: { fill: "#0f7472", stroke: "#0a504f" },
-  low: { fill: "#2e7a36", stroke: "#1d5222" },
+  medium: { fill: "#3f4c5a", stroke: "#2c3742" },
+  low: { fill: "#5f6b78", stroke: "#3d4650" },
 };
 const ACCENT = "#1b5fae";
 const TENTATIVE = "#b06600";
@@ -15,8 +15,8 @@ const INK = "#0b1b2c";
 const MUTED = "#46596d";
 
 const SITES = {
-  hospital: { color: "#8a1f19", letter: "H", name: "Hospital" },
-  clinic: { color: "#0a504f", letter: "C", name: "Clinic" },
+  hospital: { color: "#0b1b2c", letter: "H", name: "Hospital" },
+  clinic: { color: "#46596d", letter: "C", name: "Clinic" },
   school: { color: "#46596d", letter: "S", name: "School" },
   other: { color: "#46596d", letter: "O", name: "Other site" },
 };
@@ -276,7 +276,7 @@ export default function DhakaMap({ mapData, queue, selectedDmaId, motionPaused, 
 
             {/* Reference grid */}
             {[0.2, 0.4, 0.6, 0.8].map((f) => (
-              <g key={f} stroke="#dae3ed" strokeWidth="1" strokeDasharray="4 4">
+              <g key={f} stroke="#e1e5ea" strokeWidth="1" strokeDasharray="4 4">
                 <line x1={PAD} y1={PAD + f * (H - PAD * 2)} x2={W - PAD} y2={PAD + f * (H - PAD * 2)} />
                 <line x1={PAD + f * (W - PAD * 2)} y1={PAD} x2={PAD + f * (W - PAD * 2)} y2={H - PAD} />
               </g>
@@ -389,7 +389,7 @@ export default function DhakaMap({ mapData, queue, selectedDmaId, motionPaused, 
               const isSel = l.id === selectedDmaId;
               return (
                 <g key={`label-${l.id}`} aria-hidden="true" style={{ cursor: "pointer" }} onClick={() => onSelectDma(l.id)}>
-                  <rect x={s.x} y={s.y} width={s.w} height={s.h} rx="6" fill="#ffffff" fillOpacity="0.96" stroke={isSel ? ACCENT : "#c2cfdc"} strokeWidth={isSel ? 2 : 1} />
+                  <rect x={s.x} y={s.y} width={s.w} height={s.h} rx="6" fill="#ffffff" fillOpacity="0.96" stroke={isSel ? ACCENT : "#cbd2da"} strokeWidth={isSel ? 2 : 1} />
                   <text x={s.x + 8} y={s.y + 15} fontSize="12" fontWeight="700" fill={INK}>
                     {l.id}
                     <tspan fontWeight="600" fill={MUTED}>{`  ${l.d.priority_score}`}</tspan>

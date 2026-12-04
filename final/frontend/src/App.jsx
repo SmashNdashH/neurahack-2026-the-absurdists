@@ -700,8 +700,8 @@ export default function App() {
                   <div
                     className="section-gap"
                     style={{
-                      background: "#f3f7fb",
-                      border: "1px solid #dae3ed",
+                      background: "#f5f6f8",
+                      border: "1px solid #e1e5ea",
                       borderRadius: "8px",
                       padding: "10px 12px",
                     }}

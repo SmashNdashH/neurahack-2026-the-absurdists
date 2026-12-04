@@ -29,9 +29,9 @@
 
 :root {
   /* Flood-bulletin palette: river-blue masthead, survey-paper ground, gauge levels for warning and danger. */
-  --bg: #e6edf4;
+  --bg: #eceef1;
   --surface: #ffffff;
-  --surface-subtle: #f3f7fb;
+  --surface-subtle: #f5f6f8;
   --bezel: #0f3a64;
   --bezel-elevated: #174b7d;
   --bezel-border: #2f6496;
@@ -40,16 +40,16 @@
 
   --ink: #0b1b2c;
   --ink-muted: #46596d;
-  --border: #c2cfdc;
-  --border-subtle: #dae3ed;
+  --border: #cbd2da;
+  --border-subtle: #e1e5ea;
 
   --accent: #1b5fae;
   --accent-strong: #134985;
   --accent-soft: #e2edf9;
 
   /* Gauge water and the two marked levels a hydrograph always carries. */
-  --water: #4f92dc;
-  --water-soft: #d3e5f7;
+  --water: #8fa6bd;
+  --water-soft: #e1e6ec;
   --warning-line: #b06600;
   --danger-line: #c3312a;
 
@@ -57,10 +57,10 @@
   --critical-soft: #fbe9e7;
   --high: #b06600;
   --high-soft: #fdf1dc;
-  --medium: #0f7472;
-  --medium-soft: #def3f1;
-  --low: #2e7a36;
-  --low-soft: #e4f3e3;
+  --medium: #3f4c5a;
+  --medium-soft: #e8ebee;
+  --low: #5f6b78;
+  --low-soft: #eef0f2;
   --degraded: #6b3fa0;
   --degraded-soft: #f1eafb;
 
@@ -238,13 +238,13 @@ button {
 }
 
 .btn-dark {
-  background: var(--bezel-elevated);
+  background: transparent;
   color: var(--bezel-fg);
   border-color: var(--bezel-border);
 }
 
 .btn-dark:hover:not(:disabled) {
-  background: #1f5a92;
+  background: var(--bezel-elevated);
   border-color: var(--bezel-muted);
 }
 
@@ -292,15 +292,15 @@ button {
 
 .pill-critical { background: var(--critical-soft); color: #8a1f19; border: 1px solid #eea7a1; }
 .pill-high { background: var(--high-soft); color: #6f4100; border: 1px solid #ecc27a; }
-.pill-medium { background: var(--medium-soft); color: #0a504f; border: 1px solid #8fd0cb; }
-.pill-low { background: var(--low-soft); color: #1d5222; border: 1px solid #9fd09f; }
+.pill-medium { background: var(--medium-soft); color: #2c3742; border: 1px solid #c3cad2; }
+.pill-low { background: var(--low-soft); color: #3d4650; border: 1px solid #d3d8de; }
 .pill-degraded { background: var(--degraded-soft); color: #4f2a7d; border: 1px solid #c8b0ec; }
-.pill-slate { background: #e7eef5; color: #2a3f55; border: 1px solid var(--border); }
-.pill-header-ok { background: #0d4a37; color: #b5f0d6; border: 1px solid #2e8a62; }
+.pill-slate { background: var(--low-soft); color: #2a3f55; border: 1px solid var(--border); }
+.pill-header-ok { background: transparent; color: var(--bezel-fg); border: 1px solid var(--bezel-border); }
 .pill-header-warn { background: #5c2b05; color: #fde0a8; border: 1px solid #d9822b; }
 
 .delta-up { background: var(--critical-soft); color: #8a1f19; border: 1px solid #eea7a1; }
-.delta-down { background: var(--low-soft); color: #1d5222; border: 1px solid #9fd09f; }
+.delta-down { background: var(--low-soft); color: #3d4650; border: 1px solid #d3d8de; }
 
 /* Tabs hang from the masthead; the selected one is cut from the page itself. */
 .tablist-bar {
@@ -587,7 +587,7 @@ button {
 
 .bar-fill {
   height: 100%;
-  background: var(--accent);
+  background: var(--ink-muted);
   border-radius: 3px;
   transition: width 220ms var(--ease-out);
 }
@@ -625,8 +625,10 @@ button {
 }
 
 .alert-box {
-  background: var(--bezel);
-  color: var(--bezel-fg);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--ink);
   border-radius: var(--radius);
   padding: 12px 14px;
   font-size: 0.95rem;
@@ -634,9 +636,8 @@ button {
   overflow-wrap: anywhere;
 }
 
-/* Muted text on the dark bezel needs a light tint to stay above 4.5:1 */
 .alert-box .small-muted {
-  color: var(--bezel-muted);
+  color: var(--ink-muted);
 }
 
 /* Generous line-height prevents Bengali kar/matra diacritic clipping (break-ui) */
@@ -795,7 +796,7 @@ table.data-table th {
 
 /* Header controls (token-based, replaces inline colors) */
 .pill-header-neutral {
-  background: var(--bezel-elevated);
+  background: transparent;
   color: var(--bezel-fg);
   border: 1px solid var(--bezel-border);
 }
@@ -861,7 +862,7 @@ table.data-table th {
 .toast > svg {
   flex: none;
   margin-top: 2px;
-  color: var(--water);
+  color: var(--bezel-muted);
 }
 
 .toast-error {
@@ -925,7 +926,7 @@ table.data-table th {
 
 .copy-status:not(:empty) {
   background: var(--low-soft);
-  border: 1px solid #9fd09f;
+  border: 1px solid #d3d8de;
   padding: 1px 7px;
 }
 
@@ -1224,7 +1225,7 @@ table.data-table th {
 .abl-track {
   position: relative;
   block-size: 16px;
-  background: #e7eef5;
+  background: var(--low-soft);
   border-radius: 3px;
 }
 
@@ -1309,7 +1310,7 @@ table.data-table th {
 .role-meter span {
   display: block;
   block-size: 100%;
-  background: var(--accent);
+  background: var(--ink-muted);
 }
 
 .sig-list {

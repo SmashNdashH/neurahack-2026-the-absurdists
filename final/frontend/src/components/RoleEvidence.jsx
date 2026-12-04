@@ -10,10 +10,10 @@ const ROLES = [
 
 const FACTORS = [
   { key: "nrw_excess_norm", label: "NRW excess", color: "#1b5fae" },
-  { key: "population_norm", label: "Population", color: "#4f92dc" },
-  { key: "sla_urgency_norm", label: "SLA urgency", color: "#9cc7f0" },
-  { key: "critical_site_norm", label: "Critical sites", color: "#b06600" },
-  { key: "intercept", label: "Base", color: "#a9b8c8" },
+  { key: "population_norm", label: "Population", color: "#46596d" },
+  { key: "sla_urgency_norm", label: "SLA urgency", color: "#7d8b99" },
+  { key: "critical_site_norm", label: "Critical sites", color: "#a9b5c1" },
+  { key: "intercept", label: "Base", color: "#d5dbe1" },
 ];
 
 const fmt = (v, digits = 1) => (v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v).toFixed(digits));

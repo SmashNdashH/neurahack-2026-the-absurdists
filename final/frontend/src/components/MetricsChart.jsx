@@ -45,8 +45,8 @@ export default function MetricsChart({ history, dmaId }) {
         style={{
           width: "100%",
           height: "auto",
-          background: "#f3f7fb",
-          border: "1px solid #dae3ed",
+          background: "#f5f6f8",
+          border: "1px solid #e1e5ea",
           borderRadius: "8px",
           display: "block",
         }}
@@ -58,7 +58,7 @@ export default function MetricsChart({ history, dmaId }) {
           const y = toY(val);
           return (
             <g key={f}>
-              <line x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="#dae3ed" strokeWidth="1" />
+              <line x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="#e1e5ea" strokeWidth="1" />
               <text x={PAD_L - 6} y={y + 3} textAnchor="end" fontSize="12" fill="#46596d">
                 {val.toFixed(1)}
               </text>

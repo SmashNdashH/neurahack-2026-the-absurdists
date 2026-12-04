@@ -83,7 +83,7 @@ export default function ObservabilityTab({ obsData, onRefresh }) {
         </div>
         <div className="kpi-box">
           <div className="kpi-lbl">Invalid Rejected</div>
-          <div className="kpi-val" style={{ color: "#c3312a" }}>{m.ingest_rejected_total ?? 0}</div>
+          <div className="kpi-val">{m.ingest_rejected_total ?? 0}</div>
         </div>
         <div className="kpi-box">
           <div className="kpi-lbl">Fusion Runs</div>
@@ -91,11 +91,11 @@ export default function ObservabilityTab({ obsData, onRefresh }) {
         </div>
         <div className="kpi-box">
           <div className="kpi-lbl">Conflicts Caught</div>
-          <div className="kpi-val" style={{ color: "#b06600" }}>{m.fusion_conflicts_total ?? 0}</div>
+          <div className="kpi-val">{m.fusion_conflicts_total ?? 0}</div>
         </div>
         <div className="kpi-box">
           <div className="kpi-lbl">Offline Macro-F1</div>
-          <div className="kpi-val" style={{ color: "#1b5fae" }}>
+          <div className="kpi-val">
             {offline ? `${(offline.macro_f1 * 100).toFixed(0)}%` : "..."}
           </div>
         </div>

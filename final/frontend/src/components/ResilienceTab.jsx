@@ -38,7 +38,7 @@ function CsvUpload({ busy, setBusy, onRefresh, onNotify }) {
   };
 
   return (
-    <form className="section-gap csv-upload" onSubmit={upload} style={{ borderTop: "1px solid #dae3ed", paddingTop: "12px" }}>
+    <form className="section-gap csv-upload" onSubmit={upload} style={{ borderTop: "1px solid #e1e5ea", paddingTop: "12px" }}>
       <div className="card-title">
         <span>Upload Your Own CSV</span>
       </div>
@@ -283,7 +283,7 @@ export default function ResilienceTab({ health, resilienceState, onRefresh, onNo
           );
         })}
 
-        <div className="section-gap" style={{ borderTop: "1px solid #dae3ed", paddingTop: "12px" }}>
+        <div className="section-gap" style={{ borderTop: "1px solid #e1e5ea", paddingTop: "12px" }}>
           <div className="card-title">
             <span>Live Citizen Report Ingest Tester (Test Gazetteer &amp; Ambiguity Live)</span>
           </div>
@@ -360,7 +360,7 @@ export default function ResilienceTab({ health, resilienceState, onRefresh, onNo
           </div>
         </div>
 
-        <div className="section-gap" style={{ borderTop: "1px solid #dae3ed", paddingTop: "12px" }}>
+        <div className="section-gap" style={{ borderTop: "1px solid #e1e5ea", paddingTop: "12px" }}>
           <div className="card-title">
             <span>Invalid Ingest Rejection Proof (`samples/invalid_ingest.csv`)</span>
             <button type="button" className="btn btn-primary" onClick={runInvalidIngest} disabled={busy}>
