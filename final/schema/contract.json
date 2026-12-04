@@ -2,6 +2,9 @@
   "contract_version": "1.0.0",
   "base_url": "/api",
   "endpoints": {
+    "GET /": {
+      "description": "Self-documenting API index with operator workbench links and live endpoint catalog."
+    },
     "GET /health": {
       "description": "Component health check for API, database, ingest, intelligence roles, fusion policy, and active resilience faults.",
       "response": {
@@ -169,6 +172,25 @@
     },
     "POST /api/ingest/records": {
       "description": "Validates and ingests custom metric or citizen report JSON payloads, rejecting & logging invalid items."
+    },
+    "POST /api/ingest/upload": {
+      "description": "Validates and ingests bulk UTF-8 CSV telemetry or citizen reports (`record_type`, `csv_text`, `filename`), logging invalid rows and returning the refreshed queue.",
+      "request": {
+        "record_type": "dma_metric | citizen_report",
+        "csv_text": "dma_id,ts,metered_consumption_kl,night_flow_kl_h,inflow_kl,data_quality_flags\n...",
+        "filename": "judge_batch.csv"
+      }
+    },
+    "POST /api/queue/simulate": {
+      "description": "Read-only What-If Policy Weight & Crew Capacity Simulator comparing custom weights, extra night crews, or disabled roles against the live queue via Kendall-tau and HiGHS MILP.",
+      "request": {
+        "weights": { "temporal_nrw": 0.4, "hydraulic_stress": 0.2, "citizen_nlp": 0.25, "impact_ranker": 0.15 },
+        "extra_night_crews": 1,
+        "disabled_roles": []
+      }
+    },
+    "GET /api/intelligence/validation": {
+      "description": "Live Leave-One-Role-Out Ablation Sensitivity Proof, strictly offline starter+holdout F1 metrics (zero label leakage), HiGHS MILP crew summary, and CPU model registry."
     },
     "GET /api/resilience": {
       "description": "Gets current simulated failure / chaos states."

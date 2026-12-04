@@ -4,6 +4,9 @@ import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import numpy as np
+from scipy.stats import kendalltau
+
 from ..config import DB_PATH, DEFAULT_AS_OF_TS, MODEL_VERSION, POLICY_VERSION
 from ..db import fetch_all, get_active_scenarios, get_state, get_state_version
 from ..intelligence.citizen_nlp import evaluate_citizen_nlp
@@ -41,6 +44,8 @@ def compute_fused_queue(
     db_path: Path = DB_PATH,
     force_fresh: bool = False,
     override_disabled_roles: Optional[set] = None,
+    override_weights: Optional[Dict[str, float]] = None,
+    extra_night_crews: int = 0,
     record_metrics: bool = True,
 ) -> Dict[str, Any]:
     """
@@ -53,8 +58,14 @@ def compute_fused_queue(
          or serves last known cached snapshot when db_read_only_snapshot=True.
       5. Uses mutation-versioned caching (invalidated on every ingest, replay, case edit,
          or resilience fault change) with `force_fresh=True` bypass for cold recompute benchmarks.
+      6. Supports read-only shadow simulation (`override_weights`, `extra_night_crews`,
+         `override_disabled_roles`) without mutating live DB, cache, or Prometheus counters.
     """
-    is_shadow = override_disabled_roles is not None
+    is_shadow = (
+        (override_disabled_roles is not None)
+        or (override_weights is not None)
+        or (extra_night_crews > 0)
+    )
     faults = resilience.get_state()
 
     # Degraded DB read-only snapshot mode (Section 10)
@@ -84,13 +95,32 @@ def compute_fused_queue(
     reports = fetch_all("SELECT * FROM citizen_reports", db_path=db_path)
     critical_sites = fetch_all("SELECT * FROM critical_sites", db_path=db_path)
     crews = fetch_all("SELECT * FROM crews", db_path=db_path)
+    if extra_night_crews > 0:
+        sim_bases = ["MDP", "DHN", "JTR"]
+        for k in range(min(3, int(extra_night_crews))):
+            crews.append(
+                {
+                    "crew_id": f"CREW-SIM-{k + 1}",
+                    "crew_name": f"Simulated Night Acoustic Crew {k + 1}",
+                    "crew_type": "acoustic_survey",
+                    "assignee_role": "crew_lead_night",
+                    "shift": "night",
+                    "status": "available",
+                    "base_zone_code": sim_bases[k % len(sim_bases)],
+                    "max_jobs_per_shift": 2,
+                }
+            )
     gazetteer = fetch_all("SELECT * FROM landmark_gazetteer", db_path=db_path)
 
     global_ingest_status = get_state("global_ingest_status", "ok", db_path=db_path)
     active_scenarios = get_active_scenarios(db_path=db_path)
     as_of_ts = get_state("as_of_ts", DEFAULT_AS_OF_TS, db_path=db_path)
 
-    disabled_roles = set(override_disabled_roles) if is_shadow else set(faults["disabled_roles"])
+    disabled_roles = (
+        set(override_disabled_roles)
+        if override_disabled_roles is not None
+        else (set() if is_shadow else set(faults["disabled_roles"]))
+    )
     use_fallback = False if is_shadow else bool(faults["model_service_down"])
 
     # Execute intelligence roles unless simulated down
@@ -142,7 +172,15 @@ def compute_fused_queue(
         if r.get("dma_id_hint"):
             raw_reports_by_dma[r["dma_id_hint"]] = raw_reports_by_dma.get(r["dma_id_hint"], 0) + 1
 
-    active_weight_sum = sum(w for role, w in BASE_WEIGHTS.items() if role not in disabled_roles) or 1.0
+    configured_weights = dict(BASE_WEIGHTS)
+    if override_weights:
+        for role_k in BASE_WEIGHTS:
+            if role_k in override_weights and override_weights[role_k] is not None:
+                configured_weights[role_k] = max(0.0, float(override_weights[role_k]))
+        if sum(configured_weights.values()) <= 0.0:
+            configured_weights = dict(BASE_WEIGHTS)
+
+    active_weight_sum = sum(w for role, w in configured_weights.items() if role not in disabled_roles) or 1.0
 
     items: List[Dict[str, Any]] = []
     conflict_count = 0
@@ -223,7 +261,7 @@ def compute_fused_queue(
             # Re-normalize active weights across available roles
             ranking_factors = []
             fused_score = 0.0
-            for role_name, base_w in BASE_WEIGHTS.items():
+            for role_name, base_w in configured_weights.items():
                 if role_name in disabled_roles:
                     ranking_factors.append({"name": f"{ROLE_LABELS[role_name]} (DOWN)", "weight": 0.0, "contribution": 0.0})
                     caveats.append(f"Signal gap: '{role_name}' role unavailable; fused remaining active roles")
@@ -459,3 +497,87 @@ def compute_fused_queue(
                 _QUEUE_CACHE.clear()
             _QUEUE_CACHE[cache_k] = copy.deepcopy(payload)
     return payload
+
+
+def simulate_policy_what_if(
+    db_path: Path = DB_PATH,
+    weights: Optional[Dict[str, float]] = None,
+    extra_night_crews: int = 0,
+    disabled_roles: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """
+    Read-only What-If Policy Weight & Crew Capacity Simulator.
+    Computes side-by-side rank/score deltas, Kendall-tau correlation vs live production
+    ranking, and HiGHS MILP NRW relief impact without modifying live state.
+    """
+    live_q = compute_fused_queue(db_path=db_path)
+    live_by_dma = {it["dma_id"]: it for it in live_q["items"]}
+
+    dis_set = set(disabled_roles or [])
+    sim_q = compute_fused_queue(
+        db_path=db_path,
+        override_disabled_roles=dis_set,
+        override_weights=weights,
+        extra_night_crews=max(0, min(3, int(extra_night_crews))),
+        record_metrics=False,
+    )
+
+    dma_ids = sorted(live_by_dma.keys())
+    live_ranks = np.array([int(live_by_dma[d]["rank"]) for d in dma_ids], dtype=int)
+    sim_by_dma = {it["dma_id"]: it for it in sim_q["items"]}
+    sim_ranks = np.array([int(sim_by_dma[d]["rank"]) for d in dma_ids], dtype=int)
+
+    tau_val, _ = kendalltau(live_ranks, sim_ranks)
+    tau_clean = round(float(tau_val), 3) if not np.isnan(tau_val) else 1.0
+    rank_changes = int(np.sum(live_ranks != sim_ranks))
+
+    # Normalized effective weights used in the simulation
+    raw_w = dict(BASE_WEIGHTS)
+    if weights:
+        for k in BASE_WEIGHTS:
+            if k in weights and weights[k] is not None:
+                raw_w[k] = max(0.0, float(weights[k]))
+    if sum(raw_w.values()) <= 0.0:
+        raw_w = dict(BASE_WEIGHTS)
+    act_sum = sum(v for k, v in raw_w.items() if k not in dis_set) or 1.0
+    eff_weights = {k: round((0.0 if k in dis_set else v / act_sum), 3) for k, v in raw_w.items()}
+
+    diff_items = []
+    for it in sim_q["items"]:
+        live_it = live_by_dma[it["dma_id"]]
+        diff_items.append(
+            {
+                "dma_id": it["dma_id"],
+                "dma_name": it["dma_name"],
+                "live_rank": live_it["rank"],
+                "simulated_rank": it["rank"],
+                "rank_delta": live_it["rank"] - it["rank"],
+                "live_priority_score": live_it["priority_score"],
+                "simulated_priority_score": it["priority_score"],
+                "score_delta": round(it["priority_score"] - live_it["priority_score"], 1),
+                "pattern_type": it["pattern_type"],
+                "confidence_label": it["confidence_label"],
+                "crew_allocation": it["crew_allocation"],
+            }
+        )
+
+    live_opt = live_q.get("crew_summary", {}).get("optimization", {})
+    sim_opt = sim_q.get("crew_summary", {}).get("optimization", {})
+    relief_gain = round(
+        float(sim_opt.get("total_expected_nrw_relief_kl_day", 0.0))
+        - float(live_opt.get("total_expected_nrw_relief_kl_day", 0.0)),
+        1,
+    )
+
+    return {
+        "read_only_simulation": True,
+        "effective_weights": eff_weights,
+        "extra_night_crews": max(0, min(3, int(extra_night_crews))),
+        "disabled_roles": sorted(dis_set),
+        "kendall_tau_vs_live": tau_clean,
+        "rank_changes_count": rank_changes,
+        "live_milp_summary": live_opt,
+        "simulated_milp_summary": sim_opt,
+        "expected_nrw_relief_gain_kl_day": relief_gain,
+        "items": diff_items,
+    }

@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import time
 import uuid
@@ -21,7 +23,7 @@ from .db import (
     get_state,
     init_db,
 )
-from .fusion.policy import compute_fused_queue
+from .fusion.policy import compute_fused_queue, simulate_policy_what_if
 from .intelligence.validation import get_intelligence_validation_report
 from .ingest.loader import load_baseline_data, replay_scenario, run_invalid_ingest_test
 from .ingest.validators import (
@@ -126,6 +128,21 @@ class CustomIngestRequest(BaseModel):
     records: List[Dict[str, Any]]
 
 
+class CsvUploadRequest(BaseModel):
+    record_type: str = Field(description="dma_metric or citizen_report")
+    csv_text: str = Field(description="Raw UTF-8 CSV content with header row")
+    filename: str = Field(default="uploaded.csv")
+
+
+class SimulateQueueRequest(BaseModel):
+    weights: Optional[Dict[str, float]] = Field(
+        default=None,
+        description="Optional custom weights for temporal_nrw, hydraulic_stress, citizen_nlp, impact_ranker",
+    )
+    extra_night_crews: int = Field(default=0, ge=0, le=3)
+    disabled_roles: Optional[List[str]] = Field(default=None)
+
+
 @app.get("/")
 async def api_root() -> Dict[str, Any]:
     return {
@@ -143,6 +160,8 @@ async def api_root() -> Dict[str, Any]:
             "health": "/health",
             "prometheus_metrics": "/metrics",
             "priority_queue": "/api/queue",
+            "what_if_policy_simulator": "/api/queue/simulate",
+            "bulk_csv_upload_ingest": "/api/ingest/upload",
             "spatial_map": "/api/map",
             "cases": "/api/cases",
             "intelligence_validation_and_ablation": "/api/intelligence/validation",
@@ -192,6 +211,16 @@ async def prometheus_metrics() -> str:
 @app.get("/api/queue")
 async def get_priority_queue(fresh: bool = False) -> Dict[str, Any]:
     return compute_fused_queue(db_path=DB_PATH, force_fresh=fresh)
+
+
+@app.post("/api/queue/simulate")
+async def simulate_queue_what_if(req: SimulateQueueRequest) -> Dict[str, Any]:
+    return simulate_policy_what_if(
+        db_path=DB_PATH,
+        weights=req.weights,
+        extra_night_crews=req.extra_night_crews,
+        disabled_roles=req.disabled_roles,
+    )
 
 
 @app.get("/api/dmas/{dma_id}")
@@ -468,10 +497,11 @@ async def api_run_invalid_ingest() -> Dict[str, Any]:
     return run_invalid_ingest_test(db_path=DB_PATH)
 
 
-@app.post("/api/ingest/records")
-async def api_ingest_records(req: CustomIngestRequest) -> Dict[str, Any]:
-    if resilience.get_state()["db_read_only_snapshot"]:
-        raise HTTPException(status_code=503, detail="Database is in degraded read-only snapshot mode.")
+def _ingest_record_batch(
+    record_type: str,
+    records: List[Dict[str, Any]],
+    source_file: str,
+) -> Dict[str, Any]:
     known = {r["dma_id"] for r in fetch_all("SELECT dma_id FROM dma_master", db_path=DB_PATH)}
     accepted = 0
     rejected: List[Dict[str, Any]] = []
@@ -479,17 +509,17 @@ async def api_ingest_records(req: CustomIngestRequest) -> Dict[str, Any]:
     with _DB_LOCK:
         conn = get_connection(DB_PATH)
         try:
-            for idx, raw in enumerate(req.records, start=1):
-                if req.record_type == "dma_metric":
+            for idx, raw in enumerate(records, start=1):
+                if record_type == "dma_metric":
                     rec, errs = normalize_and_validate_dma_metric(raw, known)
                     if errs or rec is None:
                         safe_raw = {k: redact_pii(str(v)) for k, v in raw.items()}
                         conn.execute(
-                            "INSERT INTO ingest_rejections(ts, source_file, row_number, raw_row, errors) VALUES (?, 'api_ingest', ?, ?, ?)",
-                            (utc_now_iso(), idx, json.dumps(safe_raw), json.dumps(errs)),
+                            "INSERT INTO ingest_rejections(ts, source_file, row_number, raw_row, errors) VALUES (?, ?, ?, ?, ?)",
+                            (utc_now_iso(), source_file, idx, json.dumps(safe_raw), json.dumps(errs)),
                         )
                         metrics.inc_ingest(rejected=1)
-                        metrics.log_event("WARN", "ingest", "api_record_rejected", {"row": idx, "errors": errs})
+                        metrics.log_event("WARN", "ingest", "api_record_rejected", {"source": source_file, "row": idx, "errors": errs})
                         rejected.append({"row": idx, "errors": errs})
                         continue
                     conn.execute(
@@ -505,15 +535,16 @@ async def api_ingest_records(req: CustomIngestRequest) -> Dict[str, Any]:
                         (rec["dma_id"], rec["ts"], rec["metered_consumption_kl"], rec["night_flow_kl_h"], rec["inflow_kl"], json.dumps(rec["data_quality_flags"])),
                     )
                     accepted += 1
-                elif req.record_type == "citizen_report":
+                elif record_type == "citizen_report":
                     rec, errs = normalize_and_validate_citizen_report(raw)
                     if errs or rec is None:
                         safe_raw = {k: redact_pii(str(v)) for k, v in raw.items()}
                         conn.execute(
-                            "INSERT INTO ingest_rejections(ts, source_file, row_number, raw_row, errors) VALUES (?, 'api_ingest', ?, ?, ?)",
-                            (utc_now_iso(), idx, json.dumps(safe_raw), json.dumps(errs)),
+                            "INSERT INTO ingest_rejections(ts, source_file, row_number, raw_row, errors) VALUES (?, ?, ?, ?, ?)",
+                            (utc_now_iso(), source_file, idx, json.dumps(safe_raw), json.dumps(errs)),
                         )
                         metrics.inc_ingest(rejected=1)
+                        metrics.log_event("WARN", "ingest", "api_record_rejected", {"source": source_file, "row": idx, "errors": errs})
                         rejected.append({"row": idx, "errors": errs})
                         continue
                     conn.execute(
@@ -525,7 +556,7 @@ async def api_ingest_records(req: CustomIngestRequest) -> Dict[str, Any]:
                     )
                     accepted += 1
                 else:
-                    raise HTTPException(status_code=400, detail=f"Unsupported record_type '{req.record_type}'")
+                    raise HTTPException(status_code=400, detail=f"Unsupported record_type '{record_type}'")
             conn.commit()
         finally:
             conn.close()
@@ -534,6 +565,29 @@ async def api_ingest_records(req: CustomIngestRequest) -> Dict[str, Any]:
         bump_state_version()
         metrics.inc_ingest(accepted=accepted)
     return {"accepted": accepted, "rejected": len(rejected), "rejections": rejected}
+
+
+@app.post("/api/ingest/records")
+async def api_ingest_records(req: CustomIngestRequest) -> Dict[str, Any]:
+    if resilience.get_state()["db_read_only_snapshot"]:
+        raise HTTPException(status_code=503, detail="Database is in degraded read-only snapshot mode.")
+    return _ingest_record_batch(req.record_type, req.records, source_file="api_ingest")
+
+
+@app.post("/api/ingest/upload")
+async def api_upload_csv(req: CsvUploadRequest) -> Dict[str, Any]:
+    if resilience.get_state()["db_read_only_snapshot"]:
+        raise HTTPException(status_code=503, detail="Database is in degraded read-only snapshot mode.")
+    cleaned_csv = (req.csv_text or "").lstrip("\ufeff").strip()
+    if not cleaned_csv:
+        raise HTTPException(status_code=400, detail="Empty csv_text payload")
+    reader = csv.DictReader(io.StringIO(cleaned_csv))
+    rows = [dict(r) for r in reader]
+    if not rows:
+        raise HTTPException(status_code=400, detail="CSV contained header only and zero data rows")
+    res = _ingest_record_batch(req.record_type, rows, source_file=redact_pii(req.filename or "uploaded.csv"))
+    queue = compute_fused_queue(db_path=DB_PATH)
+    return {**res, "filename": req.filename, "total_rows": len(rows), "queue": queue}
 
 
 @app.get("/api/resilience")

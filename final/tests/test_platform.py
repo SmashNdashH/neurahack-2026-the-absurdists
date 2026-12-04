@@ -339,6 +339,122 @@ class TestNRWCommandPlatform(unittest.TestCase):
         # Restore clean baseline
         self.client.post("/api/scenarios/reset")
 
+    def test_14_what_if_policy_weight_and_crew_simulator(self):
+        self.client.post("/api/scenarios/reset")
+        before = self.client.get("/api/queue").json()
+
+        # Simulate heavily weighting citizen_nlp + adding 1 extra simulated night acoustic crew
+        res = self.client.post(
+            "/api/queue/simulate",
+            json={
+                "weights": {
+                    "temporal_nrw": 0.15,
+                    "hydraulic_stress": 0.15,
+                    "citizen_nlp": 0.55,
+                    "impact_ranker": 0.15,
+                },
+                "extra_night_crews": 1,
+            },
+        )
+        self.assertEqual(res.status_code, 200)
+        sim = res.json()
+        self.assertTrue(sim["read_only_simulation"])
+        self.assertEqual(sim["extra_night_crews"], 1)
+        self.assertAlmostEqual(sum(sim["effective_weights"].values()), 1.0, places=2)
+        self.assertEqual(sim["simulated_milp_summary"]["status"], "OPTIMAL")
+        self.assertEqual(sim["simulated_milp_summary"]["available_crew_capacity"], 4)
+        self.assertEqual(len(sim["items"]), 8)
+
+        # Ensure live production queue was NOT mutated by shadow simulation
+        after = self.client.get("/api/queue").json()
+        self.assertEqual(
+            [x["dma_id"] for x in before["items"]],
+            [x["dma_id"] for x in after["items"]],
+        )
+        self.assertEqual(after["crew_summary"]["optimization"]["available_crew_capacity"], 2)
+
+    def test_15_csv_text_bulk_upload_mixed_valid_and_invalid(self):
+        self.client.post("/api/scenarios/reset")
+        mixed_csv = (
+            "dma_id,ts,metered_consumption_kl,night_flow_kl_h,inflow_kl,data_quality_flags\n"
+            "DMA-BRD-005,2025-12-02T00:00:00Z,212.0,14.5,355.0,ok\n"
+            "DMA-FAKE-999,2025-12-02T00:00:00Z,100.0,10.0,120.0,ok\n"
+            "DMA-UTT-011,not-a-timestamp,-50.0,10.0,120.0,bad_flag\n"
+        )
+        res = self.client.post(
+            "/api/ingest/upload",
+            json={"record_type": "dma_metric", "csv_text": mixed_csv, "filename": "judge_mixed.csv"},
+        )
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data["total_rows"], 3)
+        self.assertEqual(data["accepted"], 1)
+        self.assertEqual(data["rejected"], 2)
+        brd = next(it for it in data["queue"]["items"] if it["dma_id"] == "DMA-BRD-005")
+        self.assertEqual(brd["pattern_type"], "physical_leak_onset")
+
+        # Also test citizen_report CSV upload with PII redaction
+        rep_csv = (
+            "report_id,ts,channel,text,language,landmark,dma_id_hint,lat,lon,duplicate_of\n"
+            "CR-CSV-1,2025-12-02T01:00:00Z,call_center,\"Beribadh e pani nei call 01811223344 or a@b.com\",mixed,Beribadh,,,,\n"
+        )
+        r2 = self.client.post(
+            "/api/ingest/upload",
+            json={"record_type": "citizen_report", "csv_text": rep_csv, "filename": "reports_live.csv"},
+        )
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(r2.json()["accepted"], 1)
+        gul = next(it for it in r2.json()["queue"]["items"] if it["dma_id"] == "DMA-GUL-014")
+        csv_rep = next(x for x in gul["role_scores"]["citizen_nlp"]["signals"]["reports"] if x["report_id"] == "CR-CSV-1")
+        self.assertNotIn("01811223344", csv_rep["text"])
+        self.assertNotIn("a@b.com", csv_rep["text"])
+        self.assertIn("REDACTED_PHONE", csv_rep["text"])
+        self.assertIn("REDACTED_EMAIL", csv_rep["text"])
+
+        self.client.post("/api/scenarios/reset")
+
+    def test_16_adversarial_edge_cases_and_audit_integrity(self):
+        self.client.post("/api/scenarios/reset")
+        # Root service index returns 200
+        root = self.client.get("/")
+        self.assertEqual(root.status_code, 200)
+        self.assertIn("endpoints", root.json())
+
+        # Invalid DMA, scenario, case, and empty CSV return clean 4xx (never 500)
+        self.assertEqual(self.client.get("/api/dmas/DMA-NOPE-000").status_code, 404)
+        self.assertEqual(self.client.post("/api/scenarios/ZZ/replay", json={"reset_first": False}).status_code, 400)
+        self.assertEqual(self.client.patch("/api/cases/WO-DOES-NOT-EXIST", json={"status": "closed"}).status_code, 404)
+        self.assertEqual(self.client.patch("/api/cases/WO-9155", json={"status": "hacked_status"}).status_code, 400)
+        self.assertEqual(
+            self.client.post("/api/ingest/upload", json={"record_type": "dma_metric", "csv_text": "   "}).status_code,
+            400,
+        )
+
+        # Rapid sequential case transitions preserve owner and ordered audit history
+        c = self.client.post(
+            "/api/cases",
+            json={
+                "dma_id": "DMA-BRD-005",
+                "type": "suspected_leak",
+                "assignee_role": "crew_lead_night",
+                "actor": "coordinator",
+                "notes": "Contact 01755667788 at valve junction",
+            },
+        )
+        self.assertEqual(c.status_code, 201 if c.status_code == 201 else 200)
+        wo_id = c.json()["case"]["wo_id"]
+        self.assertNotIn("01755667788", c.json()["case"]["notes"])
+
+        for st in ("in_progress", "escalated", "closed"):
+            u = self.client.patch(f"/api/cases/{wo_id}", json={"status": st, "actor": "crew_lead_night"})
+            self.assertEqual(u.status_code, 200)
+            self.assertEqual(u.json()["case"]["assignee_role"], "crew_lead_night")
+
+        audit = self.client.get(f"/api/cases/{wo_id}/audit").json()
+        self.assertEqual(len(audit["audit_trail"]), 4)
+        self.assertEqual(audit["case"]["status"], "closed")
+        self.client.post("/api/scenarios/reset")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
