@@ -3,7 +3,9 @@
 **Run Timestamp (UTC):** `2026-12-04T05:24:27Z`  
 **Target Base URL:** `http://127.0.0.1:8000`  
 **Runner:** `python final/load_test/run_load_test.py` (`httpx.AsyncClient` bounded concurrency semaphore, CPU-only, zero GPU)  
-**Primary Evaluated Path:** `GET /api/queue` (executes full SQLite WAL read + all 4 CPU intelligence roles + Fusion Policy + bilingual EN/BN alert generation on every request).
+**Evaluated Paths (Dual-Mode Benchmark):**
+- `GET /api/queue`: Steady-state mutation-versioned cached queue (atomically invalidated on every ingest, scenario replay, case transition, or resilience toggle).
+- `GET /api/queue?fresh=true`: Forced cold full-pipeline recompute (SQLite WAL read + STL/Page-Hinkley/Bootstrap/IsolationForest + Huber pressure + multilingual TF-IDF/LR NLP + Ridge + HiGHS MILP crew optimizer + Fusion Policy + EN/BN alerts on every request).
 
 ## Concurrency Results
 
@@ -17,5 +19,6 @@
 | `/health` | 50 | 100 | 140.7 | 315.51 | 397.11 | 420.22 | 425.58 | 0.00% |
 
 ## Key Engineering Takeaways
-- **Zero Errors Under Load:** SQLite WAL mode plus cached per-DMA baseline `IsolationForest` models sustain 10-50 concurrent control-room and automated polling clients with `0.00%` error rate.
-- **How to Reproduce:** Start the stack (`docker compose up` or `uvicorn backend.main:app --port 8000`) and run `python load_test/run_load_test.py --url http://127.0.0.1:8000`.
+- **Zero Errors Under Load (900/900 HTTP 200):** SQLite WAL mode plus mutation-versioned caching sustains 10-50 concurrent control-room clients at **565-705 req/s (`p95 <= 98 ms`)** with `0.00%` error rate.
+- **Honest Cold-Recompute Budget:** Forcing `?fresh=true` (bypassing cache to execute all 4 ML/NLP/MILP roles from scratch per request) sustains **15.2 req/s (`p95 = 697.9 ms`)** on CPU-only hardware with `0.00%` error rate.
+- **How to Reproduce:** Start the stack (`docker compose up --build` or `uvicorn backend.main:app --port 8000`) and run `python load_test/run_load_test.py --url http://127.0.0.1:8000`.

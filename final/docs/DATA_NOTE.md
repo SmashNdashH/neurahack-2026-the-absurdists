@@ -31,10 +31,12 @@ Because starter metrics span only 1 to 4 days per DMA, we extend each DMA backwa
 6. `invalid_ingest.csv`: Tested explicitly via CLI/API; all 6 invalid rows (negative consumption, bad timestamp, unknown DMA `DMA-XXX-999`, unknown flag `unknown_flag`, non-numeric `abc`, missing `dma_id`) are rejected and logged in `ingest_rejections`.
 7. `ground_truth_tag` strict isolation: Stored only for offline self-evaluation and **never** read by any production intelligence role or fusion policy.
 
-## 4. Offline Validation Results (`holdout_injection.csv`)
-Using `python -m backend.cli holdout-eval` (injecting `holdout_injection.csv` with physically continuous inflow and zero access to `ground_truth_tag`):
-- `DMA-BRD-005` (`2025-12-02`, `night_flow_kl_h = 14.2` vs `8.5` baseline, `+67%`): Correctly flagged **`physical_leak_onset`** (positive control PASS).
-- `DMA-UTT-011` (`2025-12-02`, `night_flow_kl_h = 11.1` vs `11.2` baseline, `-0.9%`): Correctly remained **`normal`** (negative control PASS).
+## 4. Offline Validation Results (`holdout_injection.csv` & Starter Causal Replay)
+Using `python -m backend.cli holdout-eval` and `python -m backend.cli validate` (evaluating strictly offline with zero access to `ground_truth_tag` during inference):
+- **Holdout Positive Control (`DMA-BRD-005`, `2025-12-02`, `night_flow_kl_h = 14.2` vs `8.5` baseline, `+67%`):** Correctly flagged **`physical_leak_onset`** (`Page-Hinkley = 15.66`, PASS).
+- **Holdout Negative Control (`DMA-UTT-011`, `2025-12-02`, `night_flow_kl_h = 11.1` vs `11.2` baseline, `-0.9%`):** Correctly remained **`normal`** (`Page-Hinkley = 0.0`, PASS).
+- **Causal Starter + Holdout Evaluation (19 total rows across 4 classes):** **`100%` accuracy** and **`1.00` Macro-F1** across `physical_leak_onset`, `billing_batch_artifact`, `heat_demand_surge`, and `normal`.
+- **Live Leave-One-Role-Out Ablation Proof (`GET /api/intelligence/validation`):** Confirms quantitatively (`all_roles_meaningful = true`) that all 4 intelligence roles move priority scores and DMA rankings.
 
 ## 5. Assumptions & Honest Limitations
 - All IDs, coordinates, and volumes in `Data_Pack/` are synthetic; thresholds and anomaly scores therefore evaluate **relative per-DMA drift** against each DMA's own 28-day median/MAD rather than absolute utility ratios.

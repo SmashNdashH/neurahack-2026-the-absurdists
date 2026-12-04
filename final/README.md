@@ -60,9 +60,13 @@ python -m backend.cli invalid-test
 
 # Run offline holdout self-test (samples/holdout_injection.csv, zero ground_truth leakage)
 python -m backend.cli holdout-eval
+
+# Run full offline F1, leave-one-role-out ablation proof, and MILP crew optimization check
+python -m backend.cli validate
 ```
 
 **REST API Equivalents:**
+- `GET /api/intelligence/validation` (live 4-role ablation proof, offline F1, and MILP crew telemetry)
 - `POST /api/scenarios/reset`
 - `POST /api/scenarios/{A|B|C|D|E|BC}/replay` (`{"reset_first": true}`)
 - `POST /api/ingest/invalid-test`
@@ -75,7 +79,7 @@ python -m backend.cli holdout-eval
 ```bash
 cd final
 
-# 1. Automated end-to-end test suite (11 tests covering ingest, Scenarios A-E/BC, holdout, cases, resilience, PII)
+# 1. Automated end-to-end test suite (13 tests covering ingest, Scenarios A-E/BC, holdout, MILP, ablation proof, live Banglish NLP, cases, resilience, PII)
 python tests/test_platform.py
 
 # 2. Concurrency load test (start backend first on port 8000)
@@ -85,7 +89,7 @@ python load_test/run_load_test.py --url http://127.0.0.1:8000 --requests 200
 ---
 
 ## Required Deliverable Index
-- **Architecture & Resilience Design:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Architecture & Resilience Design:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and interactive offline SVG [docs/architecture_diagram.html](docs/architecture_diagram.html)
 - **Data Methodology & Extended History Note:** [docs/DATA_NOTE.md](docs/DATA_NOTE.md)
 - **Responsible-Design & Human Boundaries Note:** [docs/RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md)
 - **Load Test Method & Results:** [docs/LOAD_TEST_REPORT.md](docs/LOAD_TEST_REPORT.md)

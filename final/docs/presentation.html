@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NRW Command - Stage Pitch Deck (Team The Absurdists)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #F3F6F5;
+      --surface: #FFFFFF;
+      --ink: #0C1B24;
+      --muted: #3D525E;
+      --teal: #0B6E75;
+      --teal-soft: rgba(11, 110, 117, 0.10);
+      --amber: #B45309;
+      --red: #B91C1C;
+      --blue: #1D4ED8;
+      --border: rgba(12, 27, 36, 0.14);
+      --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
+    }
+
+    html, body {
+      height: 100%;
+      background: #0C1B24;
+      color: var(--ink);
+      font-family: var(--sans);
+      overflow: hidden;
+    }
+
+    .deck {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .slide {
+      display: none;
+      width: min(1240px, 100%);
+      height: min(720px, 100%);
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 44px 52px 36px;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .speaker-pill {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 3.2vw, 2.85rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .lead {
+      font-size: 1.18rem;
+      line-height: 1.48;
+      color: var(--muted);
+      max-width: 920px;
+    }
+
+    .body-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .card.accent {
+      border-left: 4px solid var(--teal);
+      background: #F8FCFC;
+    }
+
+    .card.warn { border-left: 4px solid var(--amber); }
+    .card.danger { border-left: 4px solid var(--red); }
+
+    .big-num {
+      font-family: var(--mono);
+      font-size: 2.35rem;
+      font-weight: 700;
+      color: var(--teal);
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+
+    .card-h {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .card-p {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .mono-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--teal);
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .flow-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .flow-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flow-box.focal {
+      background: var(--teal);
+      color: #FFFFFF;
+      border-color: var(--teal);
+    }
+
+    .flow-box.focal .card-h,
+    .flow-box.focal .card-p,
+    .flow-box.focal .mono-tag { color: #FFFFFF; }
+
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 18px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button.nav-btn {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    button.nav-btn:hover { background: var(--teal); color: #FFFFFF; border-color: var(--teal); }
+
+    @media print {
+      html, body { background: #FFFFFF; overflow: visible; height: auto; }
+      .deck { display: block; padding: 0; height: auto; }
+      .slide { display: flex !important; width: 100%; height: 100vh; page-break-after: always; border: none; border-radius: 0; }
+      .controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+
+    <!-- SLIDE 1: HOOK & PROBLEM -->
+    <section class="slide active" aria-label="Slide 1: Problem and Mission">
+      <div class="slide-top">
+        <span class="eyebrow">01 / Problem &amp; Stakes · NSUCEC NeuraHack 2026</span>
+        <span class="speaker-pill">Fatema · 0:00 - 0:45</span>
+      </div>
+      <div class="body-area">
+        <h1>One night crew. Eight Dhaka zones.<br />Contradictory signals at 2 AM.</h1>
+        <p class="lead">
+          <strong>NRW Command</strong> turns noisy flow telemetry, stale pressure feeds, work orders, and Bangla/Banglish citizen complaints into a verified, human-approved dispatch queue, running 100% on CPU.
+        </p>
+        <div class="grid-3">
+          <div class="card accent">
+            <div class="big-num">1 Crew / 2 Slots</div>
+            <div class="card-h">Scarce Field Capacity</div>
+            <div class="card-p">Wrong dispatch wastes a full night acoustic shift while real pipe leaks drain water near hospitals.</div>
+          </div>
+          <div class="card warn">
+            <div class="big-num">4 Signal Feeds</div>
+            <div class="card-h">Noisy &amp; Conflicting Data</div>
+            <div class="card-p">Billing artifacts, viral social reposts, heat surges, and offline sensors distort simple thresholds.</div>
+          </div>
+          <div class="card">
+            <div class="big-num">Human Owned</div>
+            <div class="card-h">Safe Operational Boundaries</div>
+            <div class="card-p">Grounded English + Bangla briefs, immutable case audit trails, zero auto-dispatch, zero theft accusations.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Team The Absurdists · NRW Command Platform</span>
+        <div class="controls">
+          <button type="button" class="nav-btn" onclick="step(-1)">Prev</button>
+          <span>1 / 5</span>
+          <button type="button" class="nav-btn" onclick="step(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: WHY NAIVE SYSTEMS FAIL + LIVE DEMO HANDOFF -->
+    <section class="slide" aria-label="Slide 2: Why Naive Alerts Fail">
+      <div class="slide-top">
+        <span class="eyebrow">02 / Core Insight &amp; Live Demo Transition</span>
+        <span class="speaker-pill">Fatema -> Abrar Demo · 0:45 - 3:40</span>
+      </div>
+      <div class="body-area">
+        <h2>Models propose. Deterministic policy decides.<br />Humans approve every dispatch.</h2>
+        <div class="grid-3">
+          <div class="card danger">
+            <span class="mono-tag">Failure Mode A · Billing Artifact</span>
+            <div class="card-h">Negative Apparent Loss</div>
+            <div class="card-p">Batch meter reads spike metered volume while night flow stays flat. We suppress excavation and route to meter audit.</div>
+          </div>
+          <div class="card warn">
+            <span class="mono-tag">Failure Mode B · Social Flood</span>
+            <div class="card-h">Reports vs Flat SCADA</div>
+            <div class="card-p">Cosine-graph clustering collapses duplicate social bursts and holds crews for verification while real leaks stay Rank #1-2.</div>
+          </div>
+          <div class="card accent">
+            <span class="mono-tag">Failure Mode C · Stale/Offline Feed</span>
+            <div class="card-h">Per-DMA Degraded Mode</div>
+            <div class="card-p">Retains last-known readings and original observation timestamps, caps confidence below High, and requires operator sign-off.</div>
+          </div>
+        </div>
+        <div class="card" style="background:#0C1B24; color:#F3F6F5;">
+          <span class="mono-tag" style="color:#5EEAD4;">Live Demo Checklist (http://localhost:3000)</span>
+          <div style="font-size:1rem; line-height:1.5; margin-top:4px;">
+            1. Baseline Queue + Bangla Alert &nbsp;|&nbsp; 2. Replay Scenario B (Conflict) &nbsp;|&nbsp; 3. Layer Scenario C (B+C Degraded) &nbsp;|&nbsp; 4. Case Audit &amp; Live Ablation Tab
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Press Right Arrow after Live Demo for Architecture</span>
+        <div class="controls">
+          <button type="button" class="nav-btn" onclick="step(-1)">Prev</button>
+          <span>2 / 5</span>
+          <button type="button" class="nav-btn" onclick="step(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: ARCHITECTURE & MEANINGFUL AI/ML/NLP/MILP -->
+    <section class="slide" aria-label="Slide 3: System Architecture">
+      <div class="slide-top">
+        <span class="eyebrow">03 / Architecture &amp; Meaningful CPU Intelligence</span>
+        <span class="speaker-pill">Abrar · 3:40 - 4:35</span>
+      </div>
+      <div class="body-area">
+        <h2>Four independent CPU intelligence roles fused through a conflict-aware gate + MILP optimizer.</h2>
+        <div class="flow-row">
+          <div class="flow-box">
+            <span class="mono-tag">Ingest &amp; Store</span>
+            <div class="card-h">Schema Guard + SQLite WAL</div>
+            <div class="card-p">Draft-2020-12 JSON Schema, 6/6 invalid rejection, 28d labeled baseline, PII redaction.</div>
+          </div>
+          <div class="flow-box">
+            <span class="mono-tag">Roles 1 &amp; 2</span>
+            <div class="card-h">Temporal + Hydraulic ML</div>
+            <div class="card-p">STL-DoW, CUSUM, Page-Hinkley, IsolationForest, Bootstrap CI + Huber kPa residual.</div>
+          </div>
+          <div class="flow-box">
+            <span class="mono-tag">Roles 3 &amp; 4</span>
+            <div class="card-h">BN/EN NLP + Ridge Impact</div>
+            <div class="card-p">TF-IDF + LogisticRegression intent, Cosine-Graph dedup, Mirpur ambiguity guard, Ridge weights.</div>
+          </div>
+          <div class="flow-box focal">
+            <span class="mono-tag">Decision Core</span>
+            <div class="card-h">Fusion Gate + HiGHS MILP</div>
+            <div class="card-p">Conflict policy, per-DMA degraded mode, Haversine crew MILP (`3.3 ms`), fallback ranker.</div>
+          </div>
+          <div class="flow-box">
+            <span class="mono-tag">Operator Ops</span>
+            <div class="card-h">Workbench &amp; Observability</div>
+            <div class="card-p">React UI, Spatial Map, Audit Workflow, `/health`, Prometheus `/metrics`, Docker Compose.</div>
+          </div>
+        </div>
+        <div class="card accent">
+          <div class="card-p">
+            <strong>Zero-Leakage Guarantee:</strong> <code>ground_truth_tag</code> is never read by any inference role or fusion rule. All 4 roles execute in under 30 ms total on standard CPU with zero external API dependencies.
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Full verified offline SVG diagram: docs/architecture_diagram.html</span>
+        <div class="controls">
+          <button type="button" class="nav-btn" onclick="step(-1)">Prev</button>
+          <span>3 / 5</span>
+          <button type="button" class="nav-btn" onclick="step(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: MEASURED VALIDATION & BENCHMARK NUMBERS -->
+    <section class="slide" aria-label="Slide 4: Real Validation and Benchmarks">
+      <div class="slide-top">
+        <span class="eyebrow">04 / Measured Validation, Ablation Proof &amp; Load Test</span>
+        <span class="speaker-pill">Salma · 4:35 - 5:20</span>
+      </div>
+      <div class="body-area">
+        <h2>Every claim is verified by automated tests, leave-one-role-out ablation, and live concurrency benchmarks.</h2>
+        <div class="grid-4">
+          <div class="card accent">
+            <div class="big-num">13 / 13</div>
+            <div class="card-h">End-to-End Tests</div>
+            <div class="card-p">Scenarios A-E, combined B+C, 6/6 invalid rejections, resilience modes, PII redaction.</div>
+          </div>
+          <div class="card accent">
+            <div class="big-num">1.00 F1</div>
+            <div class="card-h">Offline Validation</div>
+            <div class="card-p">100% accuracy across 17 causal starter + 2 holdout rows (`DMA-BRD-005` PH=15.66).</div>
+          </div>
+          <div class="card accent">
+            <div class="big-num">4 / 4 Roles</div>
+            <div class="card-h">Ablation Proof</div>
+            <div class="card-p">Max swings `-33.0`, `-18.8`, `-27.9`, `-7.7` pts; Kendall tau drops to `0.786`.</div>
+          </div>
+          <div class="card accent">
+            <div class="big-num">0.00% Err</div>
+            <div class="card-h">900-Req Load Test</div>
+            <div class="card-p">`705 req/s` cached (`p95=17 ms`) and `15.2 req/s` cold full ML/MILP recompute.</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <span class="mono-tag">HiGHS MILP Crew Optimization</span>
+            <div class="card-p">
+              Status <strong>OPTIMAL</strong> in <strong>3.26 ms</strong>: allocates `2/2` night slots (`187.3 kL/day` expected NRW relief, `5.59 km` total Haversine travel) while safely excluding `6` non-dispatchable DMAs.
+            </div>
+          </div>
+          <div class="card">
+            <span class="mono-tag">Resilience Fault Verification</span>
+            <div class="card-p">
+              Tested live: Single-role outage re-normalizes weights; Model service down triggers deterministic Fallback Ranker; DB outage serves cached read-only snapshot + HTTP `503` on writes.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Reproduce via: python tests/test_platform.py &amp; python -m backend.cli validate</span>
+        <div class="controls">
+          <button type="button" class="nav-btn" onclick="step(-1)">Prev</button>
+          <span>4 / 5</span>
+          <button type="button" class="nav-btn" onclick="step(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: RESPONSIBLE DESIGN, DEPLOYMENT & CLOSE -->
+    <section class="slide" aria-label="Slide 5: Impact and Next Steps">
+      <div class="slide-top">
+        <span class="eyebrow">05 / Responsible Ops, Deployment Path &amp; Close</span>
+        <span class="speaker-pill">Salma · 5:20 - 6:00</span>
+      </div>
+      <div class="body-area">
+        <h2>Ready for Dhaka utility control rooms today. Built to scale citywide cleanly.</h2>
+        <div class="grid-3">
+          <div class="card accent">
+            <span class="mono-tag">Responsible Guardrails</span>
+            <div class="card-h">Non-Punitive &amp; Auditable</div>
+            <div class="card-p">Uses only "suspected loss / needs verification", scrubs BD phone/email/NID PII, never mutates valves or billing.</div>
+          </div>
+          <div class="card">
+            <span class="mono-tag">Clean-Machine Deploy</span>
+            <div class="card-h">One-Command Docker</div>
+            <div class="card-p">`docker compose up --build` launches backend (`:8000`) + Nginx frontend (`:3000`) with `/health` and Prometheus `/metrics`.</div>
+          </div>
+          <div class="card">
+            <span class="mono-tag">Citywide Scaling Path</span>
+            <div class="card-h">8 DMAs -> 140+ Dhaka DMAs</div>
+            <div class="card-p">Swap SQLite WAL to TimescaleDB + Redis behind the same FastAPI boundary; plug in live SCADA MQTT/OPC-UA adapters next.</div>
+          </div>
+        </div>
+        <div class="card" style="text-align:center; padding:22px; background:#0C1B24; color:#F3F6F5;">
+          <div style="font-size:1.45rem; font-weight:600; letter-spacing:-0.01em;">
+            Thank you. We are ready for your questions.
+          </div>
+          <div style="font-family:var(--mono); font-size:0.82rem; color:#94A3B8; margin-top:6px;">
+            Team The Absurdists · Abrar Mohammed Tanzim Alam · Fatema · Salma Hossain
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Keyboard: Left / Right Arrows · Print / Ctrl+P for PDF Backup</span>
+        <div class="controls">
+          <button type="button" class="nav-btn" onclick="step(-1)">Prev</button>
+          <span>5 / 5</span>
+          <button type="button" class="nav-btn" onclick="step(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+    function show(n) {
+      idx = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    }
+    function step(delta) { show(idx + delta); }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+      if (e.key === 'Home') show(0);
+      if (e.key === 'End') show(slides.length - 1);
+    });
+  </script>
+</body>
+</html>

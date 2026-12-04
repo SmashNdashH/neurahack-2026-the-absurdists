@@ -108,7 +108,9 @@ async def run_all(base_url: str, tiers: List[int], requests_per_tier: int) -> Di
         f"**Run Timestamp (UTC):** `{payload['generated_at']}`  ",
         f"**Target Base URL:** `{base_url}`  ",
         "**Runner:** `python final/load_test/run_load_test.py` (`httpx.AsyncClient` bounded concurrency semaphore, CPU-only, zero GPU)  ",
-        "**Primary Evaluated Path:** `GET /api/queue` (executes full SQLite WAL read + all 4 CPU intelligence roles + Fusion Policy + bilingual EN/BN alert generation on every request).",
+        "**Evaluated Paths (Dual-Mode Benchmark):**",
+        "- `GET /api/queue`: Steady-state mutation-versioned cached queue (atomically invalidated on every ingest, scenario replay, case transition, or resilience toggle).",
+        "- `GET /api/queue?fresh=true`: Forced cold full-pipeline recompute (SQLite WAL read + all 4 CPU intelligence roles + HiGHS MILP + Fusion Policy + EN/BN alerts on every request).",
         "",
         "## Concurrency Results",
         "",
@@ -124,8 +126,8 @@ async def run_all(base_url: str, tiers: List[int], requests_per_tier: int) -> Di
         [
             "",
             "## Key Engineering Takeaways",
-            "- **Zero Errors Under Load:** SQLite WAL mode plus cached per-DMA baseline `IsolationForest` models sustain 10-50 concurrent control-room and automated polling clients with `0.00%` error rate.",
-            "- **How to Reproduce:** Start the stack (`docker compose up` or `uvicorn backend.main:app --port 8000`) and run `python load_test/run_load_test.py --url http://127.0.0.1:8000`.",
+            "- **Zero Errors Under Load:** SQLite WAL mode plus mutation-versioned caching sustains 10-50 concurrent control-room clients at high throughput with `0.00%` error rate, while `?fresh=true` benchmarks the honest cold CPU ML/NLP/MILP pipeline.",
+            "- **How to Reproduce:** Start the stack (`docker compose up --build` or `uvicorn backend.main:app --port 8000`) and run `python load_test/run_load_test.py --url http://127.0.0.1:8000`.",
             "",
         ]
     )
