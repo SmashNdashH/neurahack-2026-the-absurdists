@@ -513,7 +513,7 @@ export default function App() {
               {/* LEFT: RANKED QUEUE */}
               <div className="card">
                 <div className="card-title">
-                  <span>Ranked DMA Priority Queue ({queueData.items.length} DMAs)</span>
+                  <h2 className="card-heading">Ranked DMA Priority Queue ({queueData.items.length} DMAs)</h2>
                   <span className="gauge-key">
                     <span>Warning {WARNING_LEVEL}</span>
                     <span className="danger">Danger {DANGER_LEVEL}</span>
@@ -620,9 +620,9 @@ export default function App() {
               {selectedItem && (
                 <div className="card inspector">
                   <div className="card-title">
-                    <span>
+                    <h2 className="card-heading">
                       Case Inspector: {selectedItem.dma_id} ({selectedItem.dma_name})
-                    </span>
+                    </h2>
                     <div className="meta-row" style={{ marginTop: 0 }}>
                       <button
                         type="button"
@@ -707,8 +707,7 @@ export default function App() {
                     className="section-gap"
                     style={{
                       background: "#f5f6f8",
-                      border: "1px solid #e1e5ea",
-                      borderRadius: "8px",
+                      borderLeft: "3px solid #1b5fae",
                       padding: "10px 12px",
                     }}
                   >

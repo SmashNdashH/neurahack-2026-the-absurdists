@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NRW Command | 3D Digital Twin of the Live Priority Queue</title>
+  <link rel="preload" href="/fonts/anek-bangla-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="expect" href="#heroSection" blocking="render" />
+  <meta name="theme-color" content="#0f3a64" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     // Look: a ?look= link wins, then the visitor's last pick (Light / Dark switch), then light.
@@ -17,28 +20,30 @@
       return 'light';
     })();
     document.documentElement.dataset.look = LOOK;
-    tailwind.config = { theme: { extend: { colors: {
-      slate: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
-      gray: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
-      cyan: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
-      sky: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
-      blue: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
-      indigo: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
-      emerald: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
-      green: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
-      teal: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
-      rose: { 50: 'rgb(var(--r-50) / <alpha-value>)', 100: 'rgb(var(--r-100) / <alpha-value>)', 200: 'rgb(var(--r-200) / <alpha-value>)', 300: 'rgb(var(--r-300) / <alpha-value>)', 400: 'rgb(var(--r-400) / <alpha-value>)', 500: 'rgb(var(--r-500) / <alpha-value>)', 600: 'rgb(var(--r-600) / <alpha-value>)', 700: 'rgb(var(--r-700) / <alpha-value>)', 800: 'rgb(var(--r-800) / <alpha-value>)', 900: 'rgb(var(--r-900) / <alpha-value>)', 950: 'rgb(var(--r-950) / <alpha-value>)' },
-      red: { 50: 'rgb(var(--r-50) / <alpha-value>)', 100: 'rgb(var(--r-100) / <alpha-value>)', 200: 'rgb(var(--r-200) / <alpha-value>)', 300: 'rgb(var(--r-300) / <alpha-value>)', 400: 'rgb(var(--r-400) / <alpha-value>)', 500: 'rgb(var(--r-500) / <alpha-value>)', 600: 'rgb(var(--r-600) / <alpha-value>)', 700: 'rgb(var(--r-700) / <alpha-value>)', 800: 'rgb(var(--r-800) / <alpha-value>)', 900: 'rgb(var(--r-900) / <alpha-value>)', 950: 'rgb(var(--r-950) / <alpha-value>)' },
-      amber: { 50: 'rgb(var(--a-50) / <alpha-value>)', 100: 'rgb(var(--a-100) / <alpha-value>)', 200: 'rgb(var(--a-200) / <alpha-value>)', 300: 'rgb(var(--a-300) / <alpha-value>)', 400: 'rgb(var(--a-400) / <alpha-value>)', 500: 'rgb(var(--a-500) / <alpha-value>)', 600: 'rgb(var(--a-600) / <alpha-value>)', 700: 'rgb(var(--a-700) / <alpha-value>)', 800: 'rgb(var(--a-800) / <alpha-value>)', 900: 'rgb(var(--a-900) / <alpha-value>)', 950: 'rgb(var(--a-950) / <alpha-value>)' },
-      yellow: { 50: 'rgb(var(--a-50) / <alpha-value>)', 100: 'rgb(var(--a-100) / <alpha-value>)', 200: 'rgb(var(--a-200) / <alpha-value>)', 300: 'rgb(var(--a-300) / <alpha-value>)', 400: 'rgb(var(--a-400) / <alpha-value>)', 500: 'rgb(var(--a-500) / <alpha-value>)', 600: 'rgb(var(--a-600) / <alpha-value>)', 700: 'rgb(var(--a-700) / <alpha-value>)', 800: 'rgb(var(--a-800) / <alpha-value>)', 900: 'rgb(var(--a-900) / <alpha-value>)', 950: 'rgb(var(--a-950) / <alpha-value>)' },
-      orange: { 50: 'rgb(var(--a-50) / <alpha-value>)', 100: 'rgb(var(--a-100) / <alpha-value>)', 200: 'rgb(var(--a-200) / <alpha-value>)', 300: 'rgb(var(--a-300) / <alpha-value>)', 400: 'rgb(var(--a-400) / <alpha-value>)', 500: 'rgb(var(--a-500) / <alpha-value>)', 600: 'rgb(var(--a-600) / <alpha-value>)', 700: 'rgb(var(--a-700) / <alpha-value>)', 800: 'rgb(var(--a-800) / <alpha-value>)', 900: 'rgb(var(--a-900) / <alpha-value>)', 950: 'rgb(var(--a-950) / <alpha-value>)' },
-      violet: { 50: 'rgb(var(--v-50) / <alpha-value>)', 100: 'rgb(var(--v-100) / <alpha-value>)', 200: 'rgb(var(--v-200) / <alpha-value>)', 300: 'rgb(var(--v-300) / <alpha-value>)', 400: 'rgb(var(--v-400) / <alpha-value>)', 500: 'rgb(var(--v-500) / <alpha-value>)', 600: 'rgb(var(--v-600) / <alpha-value>)', 700: 'rgb(var(--v-700) / <alpha-value>)', 800: 'rgb(var(--v-800) / <alpha-value>)', 900: 'rgb(var(--v-900) / <alpha-value>)', 950: 'rgb(var(--v-950) / <alpha-value>)' },
-      purple: { 50: 'rgb(var(--v-50) / <alpha-value>)', 100: 'rgb(var(--v-100) / <alpha-value>)', 200: 'rgb(var(--v-200) / <alpha-value>)', 300: 'rgb(var(--v-300) / <alpha-value>)', 400: 'rgb(var(--v-400) / <alpha-value>)', 500: 'rgb(var(--v-500) / <alpha-value>)', 600: 'rgb(var(--v-600) / <alpha-value>)', 700: 'rgb(var(--v-700) / <alpha-value>)', 800: 'rgb(var(--v-800) / <alpha-value>)', 900: 'rgb(var(--v-900) / <alpha-value>)', 950: 'rgb(var(--v-950) / <alpha-value>)' },
-      white: 'rgb(var(--white) / <alpha-value>)',
-      accent: { DEFAULT: 'rgb(var(--accent) / <alpha-value>)', hover: 'rgb(var(--accent-hover) / <alpha-value>)', ink: 'rgb(var(--accent-ink) / <alpha-value>)' },
-      onaccent: 'rgb(var(--onaccent) / <alpha-value>)',
-      fixedink: 'rgb(var(--fixedink) / <alpha-value>)'
-    } } } };
+    if (window.tailwind) {
+      tailwind.config = { theme: { extend: { colors: {
+        slate: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+        gray: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+        cyan: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+        sky: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+        blue: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+        indigo: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+        emerald: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+        green: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+        teal: { 50: 'rgb(var(--n-50) / <alpha-value>)', 100: 'rgb(var(--n-100) / <alpha-value>)', 200: 'rgb(var(--n-200) / <alpha-value>)', 300: 'rgb(var(--n-300) / <alpha-value>)', 400: 'rgb(var(--n-400) / <alpha-value>)', 500: 'rgb(var(--n-500) / <alpha-value>)', 600: 'rgb(var(--n-600) / <alpha-value>)', 700: 'rgb(var(--n-700) / <alpha-value>)', 800: 'rgb(var(--n-800) / <alpha-value>)', 900: 'rgb(var(--n-900) / <alpha-value>)', 950: 'rgb(var(--n-950) / <alpha-value>)' },
+        rose: { 50: 'rgb(var(--r-50) / <alpha-value>)', 100: 'rgb(var(--r-100) / <alpha-value>)', 200: 'rgb(var(--r-200) / <alpha-value>)', 300: 'rgb(var(--r-300) / <alpha-value>)', 400: 'rgb(var(--r-400) / <alpha-value>)', 500: 'rgb(var(--r-500) / <alpha-value>)', 600: 'rgb(var(--r-600) / <alpha-value>)', 700: 'rgb(var(--r-700) / <alpha-value>)', 800: 'rgb(var(--r-800) / <alpha-value>)', 900: 'rgb(var(--r-900) / <alpha-value>)', 950: 'rgb(var(--r-950) / <alpha-value>)' },
+        red: { 50: 'rgb(var(--r-50) / <alpha-value>)', 100: 'rgb(var(--r-100) / <alpha-value>)', 200: 'rgb(var(--r-200) / <alpha-value>)', 300: 'rgb(var(--r-300) / <alpha-value>)', 400: 'rgb(var(--r-400) / <alpha-value>)', 500: 'rgb(var(--r-500) / <alpha-value>)', 600: 'rgb(var(--r-600) / <alpha-value>)', 700: 'rgb(var(--r-700) / <alpha-value>)', 800: 'rgb(var(--r-800) / <alpha-value>)', 900: 'rgb(var(--r-900) / <alpha-value>)', 950: 'rgb(var(--r-950) / <alpha-value>)' },
+        amber: { 50: 'rgb(var(--a-50) / <alpha-value>)', 100: 'rgb(var(--a-100) / <alpha-value>)', 200: 'rgb(var(--a-200) / <alpha-value>)', 300: 'rgb(var(--a-300) / <alpha-value>)', 400: 'rgb(var(--a-400) / <alpha-value>)', 500: 'rgb(var(--a-500) / <alpha-value>)', 600: 'rgb(var(--a-600) / <alpha-value>)', 700: 'rgb(var(--a-700) / <alpha-value>)', 800: 'rgb(var(--a-800) / <alpha-value>)', 900: 'rgb(var(--a-900) / <alpha-value>)', 950: 'rgb(var(--a-950) / <alpha-value>)' },
+        yellow: { 50: 'rgb(var(--a-50) / <alpha-value>)', 100: 'rgb(var(--a-100) / <alpha-value>)', 200: 'rgb(var(--a-200) / <alpha-value>)', 300: 'rgb(var(--a-300) / <alpha-value>)', 400: 'rgb(var(--a-400) / <alpha-value>)', 500: 'rgb(var(--a-500) / <alpha-value>)', 600: 'rgb(var(--a-600) / <alpha-value>)', 700: 'rgb(var(--a-700) / <alpha-value>)', 800: 'rgb(var(--a-800) / <alpha-value>)', 900: 'rgb(var(--a-900) / <alpha-value>)', 950: 'rgb(var(--a-950) / <alpha-value>)' },
+        orange: { 50: 'rgb(var(--a-50) / <alpha-value>)', 100: 'rgb(var(--a-100) / <alpha-value>)', 200: 'rgb(var(--a-200) / <alpha-value>)', 300: 'rgb(var(--a-300) / <alpha-value>)', 400: 'rgb(var(--a-400) / <alpha-value>)', 500: 'rgb(var(--a-500) / <alpha-value>)', 600: 'rgb(var(--a-600) / <alpha-value>)', 700: 'rgb(var(--a-700) / <alpha-value>)', 800: 'rgb(var(--a-800) / <alpha-value>)', 900: 'rgb(var(--a-900) / <alpha-value>)', 950: 'rgb(var(--a-950) / <alpha-value>)' },
+        violet: { 50: 'rgb(var(--v-50) / <alpha-value>)', 100: 'rgb(var(--v-100) / <alpha-value>)', 200: 'rgb(var(--v-200) / <alpha-value>)', 300: 'rgb(var(--v-300) / <alpha-value>)', 400: 'rgb(var(--v-400) / <alpha-value>)', 500: 'rgb(var(--v-500) / <alpha-value>)', 600: 'rgb(var(--v-600) / <alpha-value>)', 700: 'rgb(var(--v-700) / <alpha-value>)', 800: 'rgb(var(--v-800) / <alpha-value>)', 900: 'rgb(var(--v-900) / <alpha-value>)', 950: 'rgb(var(--v-950) / <alpha-value>)' },
+        purple: { 50: 'rgb(var(--v-50) / <alpha-value>)', 100: 'rgb(var(--v-100) / <alpha-value>)', 200: 'rgb(var(--v-200) / <alpha-value>)', 300: 'rgb(var(--v-300) / <alpha-value>)', 400: 'rgb(var(--v-400) / <alpha-value>)', 500: 'rgb(var(--v-500) / <alpha-value>)', 600: 'rgb(var(--v-600) / <alpha-value>)', 700: 'rgb(var(--v-700) / <alpha-value>)', 800: 'rgb(var(--v-800) / <alpha-value>)', 900: 'rgb(var(--v-900) / <alpha-value>)', 950: 'rgb(var(--v-950) / <alpha-value>)' },
+        white: 'rgb(var(--white) / <alpha-value>)',
+        accent: { DEFAULT: 'rgb(var(--accent) / <alpha-value>)', hover: 'rgb(var(--accent-hover) / <alpha-value>)', ink: 'rgb(var(--accent-ink) / <alpha-value>)' },
+        onaccent: 'rgb(var(--onaccent) / <alpha-value>)',
+        fixedink: 'rgb(var(--fixedink) / <alpha-value>)'
+      } } } };
+    }
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -46,38 +51,92 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
+    /* Shared cross-document transitions & self-hosted Anek Bangla typography matching the Live Workbench */
+    @view-transition {
+      navigation: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      @view-transition {
+        navigation: none;
+      }
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 220ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    ::view-transition-group(nrw-masthead),
+    ::view-transition-group(nrw-subnav) {
+      animation-duration: 240ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @font-face {
+      font-family: "Anek Bangla";
+      font-style: normal;
+      font-weight: 300 700;
+      font-stretch: 75% 100%;
+      font-display: swap;
+      src: url("/fonts/anek-bangla-bengali.woff2") format("woff2");
+      unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+    }
+    @font-face {
+      font-family: "Anek Bangla";
+      font-style: normal;
+      font-weight: 300 700;
+      font-stretch: 75% 100%;
+      font-display: swap;
+      src: url("/fonts/anek-bangla-latin-ext.woff2") format("woff2");
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Anek Bangla";
+      font-style: normal;
+      font-weight: 300 700;
+      font-stretch: 75% 100%;
+      font-display: swap;
+      src: url("/fonts/anek-bangla-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
     :root, [data-look="dark"] {
       --n-50: 245 246 247; --n-100: 231 233 236; --n-200: 207 211 216; --n-300: 176 182 189; --n-400: 139 146 154; --n-500: 105 113 122; --n-600: 77 84 92; --n-700: 56 62 69; --n-800: 38 43 49; --n-900: 26 30 35; --n-950: 17 20 23; --r-50: 253 241 240; --r-100: 250 220 217; --r-200: 243 183 177; --r-300: 236 143 134; --r-400: 226 103 92; --r-500: 208 74 62; --r-600: 195 49 42; --r-700: 161 40 34; --r-800: 126 32 27; --r-900: 92 25 21; --r-950: 58 16 13; --a-50: 253 246 233; --a-100: 250 233 198; --a-200: 244 212 143; --a-300: 236 188 90; --a-400: 224 163 54; --a-500: 201 138 28; --a-600: 176 102 0; --a-700: 138 80 0; --a-800: 106 62 4; --a-900: 74 44 6; --a-950: 46 28 5; --v-50: 246 241 251; --v-100: 235 224 246; --v-200: 214 194 237; --v-300: 191 159 226; --v-400: 165 126 212; --v-500: 138 94 192; --v-600: 107 63 160; --v-700: 87 51 132; --v-800: 67 40 104; --v-900: 48 29 75; --v-950: 31 19 48; --white: 245 246 247; --accent: 47 111 191; --accent-hover: 61 127 208; --accent-ink: 141 187 239; --onaccent: 255 255 255; --fixedink: 17 20 23;
+      --bezel: #0f3a64;
+      --bezel-elevated: #174b7d;
+      --bezel-border: #2f6496;
+      --bezel-fg: #f3f8fd;
+      --bezel-muted: #aac6e2;
       --surface-0: #0e1114;
       --surface-1: #161a1e;
       --surface-2: #1b1f24;
       --well: #121518;
       --stage: 14 17 20;
-      --hero-card: rgba(22, 26, 30, 0.94);
-      --hairline: rgba(231, 233, 236, 0.09);
-      --hairline-strong: rgba(231, 233, 236, 0.2);
+      --hero-card: rgba(20, 24, 29, 0.92);
+      --hairline: rgba(231, 233, 236, 0.11);
+      --hairline-strong: rgba(231, 233, 236, 0.22);
       --body-ink: #e7e9ec;
       color-scheme: dark;
     }
     [data-look="light"] {
       --n-50: 17 20 23; --n-100: 26 30 35; --n-200: 38 43 49; --n-300: 56 62 69; --n-400: 77 84 92; --n-500: 105 113 122; --n-600: 139 146 154; --n-700: 176 182 189; --n-800: 207 211 216; --n-900: 231 233 236; --n-950: 245 246 247; --r-50: 92 25 21; --r-100: 126 32 27; --r-200: 143 36 30; --r-300: 161 40 34; --r-400: 195 49 42; --r-500: 208 74 62; --r-600: 195 49 42; --r-700: 161 40 34; --r-800: 243 183 177; --r-900: 250 220 217; --r-950: 253 241 240; --a-50: 74 44 6; --a-100: 106 62 4; --a-200: 122 71 0; --a-300: 138 80 0; --a-400: 176 102 0; --a-500: 201 138 28; --a-600: 176 102 0; --a-700: 138 80 0; --a-800: 244 212 143; --a-900: 250 233 198; --a-950: 253 246 233; --v-50: 48 29 75; --v-100: 67 40 104; --v-200: 78 46 120; --v-300: 87 51 132; --v-400: 107 63 160; --v-500: 138 94 192; --v-600: 107 63 160; --v-700: 87 51 132; --v-800: 214 194 237; --v-900: 235 224 246; --v-950: 246 241 251; --white: 17 20 23; --accent: 27 95 174; --accent-hover: 23 79 146; --accent-ink: 27 95 174; --onaccent: 255 255 255; --fixedink: 17 20 23;
-      --surface-0: #edf1f6;
+      --surface-0: #eceef1;
       --surface-1: #ffffff;
       --surface-2: #ffffff;
-      --well: #f3f4f6;
+      --well: #f5f6f8;
       --stage: 230 238 246;
-      --hero-card: rgba(255, 255, 255, 0.95);
-      --hairline: rgba(17, 20, 23, 0.11);
-      --hairline-strong: rgba(17, 20, 23, 0.24);
-      --body-ink: #1a1e23;
+      --hero-card: rgba(255, 255, 255, 0.94);
+      --hairline: rgba(11, 27, 44, 0.11);
+      --hairline-strong: rgba(11, 27, 44, 0.24);
+      --body-ink: #0b1b2c;
       color-scheme: light;
     }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      font-family: "Anek Bangla", "Noto Sans Bengali", "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--surface-0);
       color: var(--body-ink);
       -webkit-font-smoothing: antialiased;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
     .font-mono, .tabular-nums {
       font-variant-numeric: tabular-nums;
@@ -196,227 +255,607 @@
 
     .hero-glass {
       background: var(--hero-card);
-      border: 1px solid var(--hairline);
+      border: 1px solid var(--hairline-strong);
+      border-left: 3px solid rgb(var(--accent));
+      border-radius: 10px;
+      padding: 20px 22px;
+      box-shadow: 0 10px 30px rgba(11, 27, 44, 0.10);
     }
     .hero-beat-card {
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .hero-beat-hidden {
       opacity: 0;
-      transform: translateY(22px) scale(0.98);
+      transform: translateY(14px);
       pointer-events: none;
     }
     .hero-beat-active {
       opacity: 1;
-      transform: translateY(0px) scale(1);
+      transform: translateY(0px);
       pointer-events: auto;
     }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(6px); }
+
+    /* Unified river-blue masthead and folder tabs shared with the Operator Workbench (works 100% offline too) */
+    .nrw-masthead {
+      background: var(--bezel);
+      color: var(--bezel-fg);
+      padding: 12px 24px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 30;
     }
-    .animate-float-slow {
-      animation: floatSlow 2.2s ease-in-out infinite;
+    #heroMasthead {
+      view-transition-name: nrw-masthead;
+    }
+    .nrw-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      text-decoration: none;
+      color: var(--bezel-fg);
+    }
+    .nrw-brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--bezel-elevated);
+      border: 1px solid var(--bezel-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .nrw-brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+    }
+    .nrw-brand-sub {
+      font-size: 12px;
+      color: var(--bezel-muted);
+      line-height: 1.25;
+    }
+    .nrw-masthead-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nrw-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bezel-elevated);
+      border: 1px solid var(--bezel-border);
+      color: var(--bezel-fg);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nrw-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #8dbbef;
+      display: inline-block;
+    }
+    .nrw-masthead .look-switch,
+    .nrw-bezel-bar .look-switch {
+      background: var(--bezel-elevated);
+      border-color: var(--bezel-border);
+    }
+    .nrw-masthead .look-switch button,
+    .nrw-bezel-bar .look-switch button {
+      color: var(--bezel-muted);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+    .nrw-masthead .look-switch button:hover:not([aria-pressed="true"]),
+    .nrw-bezel-bar .look-switch button:hover:not([aria-pressed="true"]) {
+      color: #ffffff;
+    }
+    .nrw-masthead .look-switch button[aria-pressed="true"],
+    .nrw-bezel-bar .look-switch button[aria-pressed="true"] {
+      background: #ffffff;
+      color: var(--bezel);
+    }
+    .nrw-cta-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--bezel);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .nrw-cta-primary:hover {
+      background: #e2edf9;
+      transform: translateY(-1px);
+    }
+    .nrw-cta-solid {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 6px;
+      background: rgb(var(--accent));
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgb(var(--accent));
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .nrw-cta-solid:hover {
+      background: rgb(var(--accent-hover));
+      transform: translateY(-1px);
+    }
+    .nrw-cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 6px;
+      background: var(--well);
+      color: var(--body-ink);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--hairline-strong);
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .nrw-cta-secondary:hover {
+      border-color: rgb(var(--accent));
+    }
+
+    /* Unified folder-tab bar mirroring .tablist-bar in the React Workbench */
+    #heroSubnav {
+      background: var(--bezel);
+      padding: 0 24px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      overflow-x: auto;
+      position: relative;
+      z-index: 30;
+      view-transition-name: nrw-subnav;
+    }
+    .nrw-nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px 9px;
+      border-radius: 6px 6px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--bezel-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transition: color 0.14s ease, background-color 0.14s ease;
+    }
+    .nrw-nav-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .nrw-nav-tab-active {
+      background: rgb(var(--stage));
+      color: var(--body-ink);
+      font-weight: 700;
+    }
+    .nrw-nav-tab-active:hover {
+      background: rgb(var(--stage));
+      color: var(--body-ink);
+    }
+
+    /* Offline-safe Hero Stage Shell & Calm Bottom Chapter Dock */
+    #heroSection { position: relative; width: 100%; }
+    #heroStickyStage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: rgb(var(--stage));
+    }
+    #hero3dCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #heroOfflineBg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 4vw;
+      opacity: 0.92;
+    }
+    .hero-body-stage {
+      position: relative;
+      z-index: 20;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 24px 22px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      pointer-events: none;
+    }
+    .hero-card-stack {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      min-height: 248px;
+      margin-bottom: 14px;
+    }
+    .hero-card-stack .hero-beat-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+    .hero-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgb(var(--accent-ink));
+      margin-bottom: 6px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.16;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--body-ink);
+    }
+    .hero-copy {
+      margin: 8px 0 0;
+      font-size: 14px;
+      line-height: 1.48;
+      color: rgb(var(--n-300));
+    }
+    .hero-score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .hero-score-tile {
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .hero-score-label {
+      font-size: 10px;
+      color: rgb(var(--n-400));
+      line-height: 1.2;
+    }
+    .hero-score-val {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--body-ink);
+      margin-top: 2px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .hero-dock {
+      pointer-events: auto;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 520px;
+      background: var(--hero-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .hero-dock-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .hero-dock-btn {
+      padding: 4px 9px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgb(var(--n-400));
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .hero-dock-btn:hover {
+      color: var(--body-ink);
+      background: var(--well);
+    }
+    .hero-dock-btn-active {
+      background: rgb(var(--accent));
+      color: #ffffff;
+    }
+    .hero-dock-btn-active:hover {
+      background: rgb(var(--accent));
+      color: #ffffff;
+    }
+    .hero-dock-track {
+      width: 100%;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--hairline);
+      overflow: hidden;
+    }
+    .hero-dock-fill {
+      height: 100%;
+      background: rgb(var(--accent));
+      transition: width 120ms ease-out;
+    }
+    .hero-dock-hint {
+      font-size: 11px;
+      color: rgb(var(--n-400));
+      margin-left: auto;
+      padding-left: 8px;
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      .nrw-masthead { padding: 10px 14px; }
+      #heroSubnav { padding: 0 12px; }
+      .hero-body-stage { padding: 12px 14px 16px; }
+      .hero-title { font-size: 21px; }
+      .hero-dock-hint { display: none; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-100">
   <!-- INTERACTIVE 3D SCROLLYTELLING HERO SECTION -->
-  <section id="heroSection" class="relative w-full" style="height: 360vh;">
+  <section id="heroSection" style="height: 250vh;">
     <!-- Sticky Full-Viewport 3D Stage -->
-    <div id="heroStickyStage" class="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between" style="background: rgb(var(--stage));">
+    <div id="heroStickyStage">
       <!-- Three.js Hero 3D Canvas -->
-      <canvas id="hero3dCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+      <canvas id="hero3dCanvas"></canvas>
 
-      <!-- Subtle Atmospheric Vignette & Grid Glow -->
-      <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgb(var(--stage) / 0.78) 0%, rgb(var(--stage) / 0.16) 52%, rgb(var(--stage) / 0.4) 100%), linear-gradient(180deg, rgb(var(--stage) / 0.5) 0%, transparent 25%, transparent 78%, rgb(var(--stage) / 0.9) 100%);"></div>
-
-      <!-- Hero Top Floating Navbar -->
-      <div class="relative z-20 max-w-[1520px] w-full mx-auto px-4 sm:px-8 pt-5 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="splash-mark w-9 h-9 rounded-xl bg-slate-800 border border-slate-600/60 flex items-center justify-center">
-            <i data-lucide="droplets" class="w-5 h-5 text-cyan-300"></i>
-          </div>
-          <div>
-            <div class="text-sm font-extrabold tracking-tight text-white">NRW COMMAND <span class="text-cyan-300">3D TWIN</span></div>
-            <div class="text-[10px] font-mono text-sky-300/75 uppercase tracking-widest">NeuraHack 2026 • 3D Spatial Intelligence</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <div class="look-switch" role="group" aria-label="Colour mode">
-            <button type="button" data-set-look="light" aria-pressed="false"><i data-lucide="sun" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Light</span></button>
-            <button type="button" data-set-look="dark" aria-pressed="false"><i data-lucide="moon" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Dark</span></button>
-          </div>
-          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-950/80 border border-cyan-400/30 text-[11px] font-mono text-cyan-200">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span id="heroLiveChip">Sample data • fusion-v1.0</span>
-          </span>
-          <button id="heroJumpCmdBtn" type="button" class="btn-3d px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-onaccent font-bold text-xs flex items-center gap-1.5">
-            <span>Launch Command Center</span>
-            <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
+      <!-- Clean Offline Schematic Fallback (shown automatically if WebGL or Three.js CDN is unavailable) -->
+      <div id="heroOfflineBg" aria-hidden="true">
+        <svg viewBox="0 0 640 420" width="640" height="420" style="max-width:62vw; height:auto;">
+          <defs>
+            <pattern id="offlineGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(27,95,174,0.12)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="640" height="420" fill="url(#offlineGrid)" rx="12"/>
+          <g stroke="#1b5fae" stroke-width="2" stroke-opacity="0.45" fill="none">
+            <line x1="150" y1="115" x2="310" y2="150"/>
+            <line x1="310" y1="150" x2="465" y2="120"/>
+            <line x1="310" y1="150" x2="260" y2="265"/>
+            <line x1="260" y1="265" x2="430" y2="290"/>
+            <line x1="465" y1="120" x2="530" y2="225"/>
+            <line x1="430" y1="290" x2="530" y2="225"/>
+          </g>
+          <g font-family="Anek Bangla, Segoe UI, sans-serif" font-size="11" font-weight="700">
+            <circle cx="310" cy="150" r="22" fill="#c3312a" fill-opacity="0.16" stroke="#c3312a" stroke-width="2"/>
+            <circle cx="310" cy="150" r="6" fill="#c3312a"/>
+            <text x="338" y="146" fill="#c3312a">DMA-MIR-001 • Suspected Loss</text>
+            <circle cx="260" cy="265" r="18" fill="#b06600" fill-opacity="0.15" stroke="#b06600" stroke-width="2"/>
+            <circle cx="260" cy="265" r="5" fill="#b06600"/>
+            <text x="284" y="269" fill="#b06600">DMA-MDP-007 • Verification</text>
+            <circle cx="465" cy="120" r="14" fill="#1b5fae" fill-opacity="0.14" stroke="#1b5fae" stroke-width="1.8"/>
+            <circle cx="465" cy="120" r="4.5" fill="#1b5fae"/>
+            <text x="484" y="124" fill="#1b5fae">DMA-GUL-004</text>
+            <circle cx="150" cy="115" r="10" fill="#5f6b78" fill-opacity="0.16" stroke="#5f6b78" stroke-width="1.5"/>
+            <circle cx="430" cy="290" r="10" fill="#5f6b78" fill-opacity="0.16" stroke="#5f6b78" stroke-width="1.5"/>
+            <circle cx="530" cy="225" r="10" fill="#5f6b78" fill-opacity="0.16" stroke="#5f6b78" stroke-width="1.5"/>
+          </g>
+        </svg>
       </div>
 
-      <!-- Center Left: 4 Scroll-Driven Story Beat Cards (Overlapping Stack) -->
-      <div class="relative z-20 max-w-[1520px] w-full mx-auto px-4 sm:px-8 flex-1 flex items-center">
-        <div class="relative w-full max-w-xl min-h-[300px] flex items-center">
+      <!-- Subtle Soft Scrim on Bottom-Left Only (leaves 70%+ of the 3D skyline clear) -->
+      <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(95deg, rgb(var(--stage) / 0.72) 0%, rgb(var(--stage) / 0.14) 44%, transparent 72%), linear-gradient(180deg, transparent 62%, rgb(var(--stage) / 0.65) 100%);"></div>
+
+      <!-- Shared River-Blue Masthead (same brand, height, and color DNA as the Operator Workbench) -->
+      <header id="heroMasthead" class="nrw-masthead">
+        <a href="/digital-twin.html" class="nrw-brand">
+          <span class="nrw-brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          </span>
+          <div>
+            <div class="nrw-brand-title">NRW Command</div>
+            <div class="nrw-brand-sub">Dhaka Utility Water Loss &amp; Leak Prioritization Platform</div>
+          </div>
+        </a>
+
+        <div class="nrw-masthead-actions">
+          <span class="nrw-live-pill">
+            <span class="nrw-live-dot" aria-hidden="true"></span>
+            <span id="heroLiveChip">8 DMAs Live • fusion-v1.0</span>
+          </span>
+          <div class="look-switch" role="group" aria-label="3D view colour mode">
+            <button type="button" data-set-look="light" aria-pressed="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <span>Light</span>
+            </button>
+            <button type="button" data-set-look="dark" aria-pressed="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <span>Dark</span>
+            </button>
+          </div>
+          <a id="heroJumpCmdBtn" href="/#queue" class="nrw-cta-primary">
+            <span>Enter Live Command Platform</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+        </div>
+      </header>
+
+      <!-- Shared Folder-Tab Bar: switching from 3D Digital Twin to any Workbench tab feels like one unified app -->
+      <nav id="heroSubnav" aria-label="Platform views">
+        <span class="nrw-nav-tab nrw-nav-tab-active" aria-current="page">3D Digital Twin</span>
+        <a class="nrw-nav-tab" href="/#queue">Priority Queue &amp; Evidence</a>
+        <a class="nrw-nav-tab" href="/#map">Dhaka DMA Map</a>
+        <a class="nrw-nav-tab" href="/#resilience">Resilience &amp; Chaos Lab</a>
+        <a class="nrw-nav-tab" href="/#observability">Observability &amp; Load Test</a>
+        <a class="nrw-nav-tab" href="/#whatif">What-If Simulator</a>
+      </nav>
+
+      <!-- Bottom-Left Calm Editorial Card + Minimal Bottom Chapter Dock -->
+      <div class="hero-body-stage">
+        <div class="hero-card-stack">
           <!-- Beat 0: City Overview -->
-          <div id="heroBeat0" class="hero-beat-card hero-beat-active absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
-            <div class="splash-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-mono text-cyan-200 mb-3">
-              <span>01 / CITY-WIDE DIGITAL TWIN</span>
-            </div>
-            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              Build. Fuse. Prioritize.<br />
-              <span class="splash-ink text-slate-400">Water Loss Command.</span>
-            </h1>
-            <p class="mt-3 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
-              An intelligent operations platform for city water utilities. Fuse imperfect SCADA night-flow, hydraulic pressure, open work orders, and Bangla/English citizen reports into ranked, evidence-backed field priorities.
+          <div id="heroBeat0" class="hero-beat-card hero-beat-active hero-glass">
+            <span class="hero-kicker">01 / City-Wide Digital Twin</span>
+            <h1 class="hero-title">Fuse Signals. Prioritize Leaks.<br />Protect Dhaka's Water.</h1>
+            <p class="hero-copy">
+              Combines SCADA night-flow, pressure telemetry, open work orders, and Bangla/English citizen reports into ranked, evidence-backed field priorities.
             </p>
-            <div class="mt-5 flex flex-wrap items-center gap-2.5">
-              <button id="heroStartExploreBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-onaccent font-bold text-xs flex items-center gap-1.5">
-                <span>Open Live Operations</span>
-                <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+            <div class="hero-actions">
+              <a id="heroStartExploreBtn" href="/#queue" class="nrw-cta-solid">
+                <span>Enter Live Command Platform</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </a>
+              <button id="heroNextBeatBtn" type="button" class="nrw-cta-secondary">
+                <span>3D Scroll Tour</span>
               </button>
-              <button id="heroNextBeatBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-cyan-400/35 text-cyan-100 font-semibold text-xs flex items-center gap-1.5">
-                <span>Scroll Tour</span>
-                <i data-lucide="chevrons-down" class="w-4 h-4 text-cyan-300"></i>
+              <button id="heroExploreTwinBtn" type="button" class="nrw-cta-secondary" style="border-color: transparent; background: transparent; padding-left: 6px; padding-right: 6px;">
+                <span>3D Twin Below ↓</span>
               </button>
             </div>
           </div>
 
-          <!-- Beat 1: Multi-Signal Detection (Focus DMA-GUL-014) -->
-          <div id="heroBeat1" class="hero-beat-card hero-beat-hidden absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
-            <div class="splash-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600/60 text-[11px] font-mono text-slate-200 mb-3">
-              <span>02 / MULTI-SIGNAL DETECTION • DMA-GUL-014</span>
-            </div>
-            <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
-              4 Intelligence Roles.<br />
-              <span class="splash-ink text-slate-400">One Ranked Queue.</span>
-            </h2>
-            <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
-              Camera locked onto <strong>Gulshan-1 North (Rank #1)</strong>: Temporal night-flow drifted <strong>+18.4%</strong> vs 14-day baseline, 9 raw Bangla/Banglish reports clustered into 4 unique locations, and a community clinic sits 380m away.
+          <!-- Beat 1: Multi-Signal Detection (Synced dynamically to live Rank #1 DMA) -->
+          <div id="heroBeat1" class="hero-beat-card hero-beat-hidden hero-glass">
+            <span class="hero-kicker">02 / Multi-Signal Detection • Rank #1</span>
+            <h2 class="hero-title">4 Intelligence Roles.<br />One Ranked Queue.</h2>
+            <p class="hero-copy">
+              Top priority DMA combines STL night-flow drift against a 28-day baseline, Huber hydraulic residuals, deduplicated Bangla/English reports, and critical-site impact.
             </p>
-            <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Temporal</div><div class="font-mono font-bold text-white text-sm">86</div></div>
-              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Hydraulic</div><div class="font-mono font-bold text-white text-sm">78</div></div>
-              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Citizen NLP</div><div class="font-mono font-bold text-white text-sm">74</div></div>
-              <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Impact/SLA</div><div class="font-mono font-bold text-white text-sm">84</div></div>
+            <div class="hero-score-grid">
+              <div class="hero-score-tile"><div class="hero-score-label">Temporal</div><div class="hero-score-val">86</div></div>
+              <div class="hero-score-tile"><div class="hero-score-label">Hydraulic</div><div class="hero-score-val">78</div></div>
+              <div class="hero-score-tile"><div class="hero-score-label">Citizen NLP</div><div class="hero-score-val">74</div></div>
+              <div class="hero-score-tile"><div class="hero-score-label">Impact/SLA</div><div class="hero-score-val">84</div></div>
             </div>
           </div>
 
-          <!-- Beat 2: Conflict & Degraded Mode (Focus DMA-MDP-007) -->
-          <div id="heroBeat2" class="hero-beat-card hero-beat-hidden absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
-            <div class="splash-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600/60 text-[11px] font-mono text-slate-200 mb-3">
-              <span>03 / FUSION &amp; UNCERTAINTY • SCENARIOS B &amp; C</span>
-            </div>
-            <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
-              Honest When Feeds<br />
-              <span class="splash-ink text-slate-400">Conflict or Go Stale.</span>
-            </h2>
-            <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
-              When viral report floods hit <strong>DMA-MDP-007</strong> while SCADA stays flat, or pressure telemetry lags 45 minutes, the fusion policy lowers confidence, freezes ranks, and enforces <strong>Verification-First</strong> instead of blind dispatch.
+          <!-- Beat 2: Conflict & Degraded Mode -->
+          <div id="heroBeat2" class="hero-beat-card hero-beat-hidden hero-glass">
+            <span class="hero-kicker">03 / Fusion &amp; Uncertainty • Scenarios B &amp; C</span>
+            <h2 class="hero-title">Honest When Feeds<br />Conflict or Go Stale.</h2>
+            <p class="hero-copy">
+              When viral report floods hit while SCADA stays flat, or pressure sensors lag, the fusion policy lowers confidence and enforces <strong>Verification-First</strong> instead of blind dispatch.
             </p>
-            <div class="mt-4 flex flex-wrap gap-2">
-              <button id="heroReplayBBtn" type="button" class="btn-3d px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-100 text-xs font-semibold">
-                Jump &amp; Replay Scenario B →
-              </button>
-              <button id="heroReplayCBtn" type="button" class="btn-3d px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-100 text-xs font-semibold">
-                Jump &amp; Replay Scenario C →
-              </button>
+            <div class="hero-actions">
+              <button id="heroReplayBBtn" type="button" class="nrw-cta-secondary">Replay Scenario B →</button>
+              <button id="heroReplayCBtn" type="button" class="nrw-cta-secondary">Replay Scenario C →</button>
             </div>
           </div>
 
           <!-- Beat 3: Human-in-the-Loop Command -->
-          <div id="heroBeat3" class="hero-beat-card hero-beat-hidden absolute inset-x-0 hero-glass rounded-2xl p-6 sm:p-7">
-            <div class="splash-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[11px] font-mono text-emerald-200 mb-3">
-              <span>04 / HUMAN-IN-THE-LOOP COMMAND</span>
-            </div>
-            <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
-              Assign Crews Safely.<br />
-              <span class="splash-ink text-slate-400">Audit Every Decision.</span>
-            </h2>
-            <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
-              No punitive automation, no unverified valve shutoffs. Inspect bilingual English/বাংলা alerts, assign available night crews under shift constraints, export immutable audit logs, and test schema resilience live.
+          <div id="heroBeat3" class="hero-beat-card hero-beat-hidden hero-glass">
+            <span class="hero-kicker">04 / Human-in-the-Loop Command</span>
+            <h2 class="hero-title">Assign Crews Safely.<br />Audit Every Decision.</h2>
+            <p class="hero-copy">
+              Zero punitive automation and zero valve shutoffs. Inspect bilingual English/বাংলা briefs, allocate night crews with MILP optimization, and export immutable audit trails.
             </p>
-            <div class="mt-5 flex flex-wrap gap-2.5">
-              <button id="heroEnterAppBtn" type="button" class="btn-3d px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-onaccent font-extrabold text-xs flex items-center gap-2">
+            <div class="hero-actions">
+              <a id="heroEnterAppBtn" href="/#queue" class="nrw-cta-solid">
                 <span>Enter Live Command Platform</span>
-                <i data-lucide="arrow-down" class="w-4 h-4"></i>
-              </button>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </a>
+              <button id="heroInspect3dBtn" type="button" class="nrw-cta-secondary">Inspect 3D Twin ↓</button>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Right Vertical Interactive Scroll Chapter Rail -->
-      <div class="hidden md:flex flex-col items-end gap-2.5 absolute right-6 top-1/2 -translate-y-1/2 z-20">
-        <button data-beat="0" type="button" class="hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-cyan-200">
-          <span class="opacity-80 group-hover:opacity-100">01 Overview</span>
-          <span class="hero-rail-dot w-2.5 h-2.5 rounded-full bg-white transition-all"></span>
-        </button>
-        <button data-beat="1" type="button" class="hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-sky-300/60">
-          <span class="opacity-70 group-hover:opacity-100">02 Detect</span>
-          <span class="hero-rail-dot w-2 h-2 rounded-full bg-sky-500/40 transition-all"></span>
-        </button>
-        <button data-beat="2" type="button" class="hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-sky-300/60">
-          <span class="opacity-70 group-hover:opacity-100">03 Fuse</span>
-          <span class="hero-rail-dot w-2 h-2 rounded-full bg-sky-500/40 transition-all"></span>
-        </button>
-        <button data-beat="3" type="button" class="hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-sky-300/60">
-          <span class="opacity-70 group-hover:opacity-100">04 Command</span>
-          <span class="hero-rail-dot w-2 h-2 rounded-full bg-sky-500/40 transition-all"></span>
-        </button>
-      </div>
-
-      <!-- Bottom Scroll Progress Bar & Cue -->
-      <div class="relative z-20 max-w-[1520px] w-full mx-auto px-4 sm:px-8 pb-5 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-2.5 text-[11px] font-mono text-sky-200/80">
-          <span id="heroScrollPct" class="text-cyan-300 font-bold">0%</span>
-          <div class="w-28 sm:w-44 h-1.5 rounded-full bg-slate-900/80 border border-cyan-500/25 overflow-hidden">
-            <div id="heroScrollBar" class="splash-fill h-full bg-slate-200 rounded-full transition-all duration-100" style="width: 4%;"></div>
+        <!-- Single Clean Bottom Chapter Dock (replaces floating right rail + % readout + bouncing mouse icon) -->
+        <div class="hero-dock" aria-label="3D story chapters">
+          <div class="hero-dock-row">
+            <button data-beat="0" type="button" class="hero-rail-btn hero-dock-btn hero-dock-btn-active" aria-current="step">01 Overview</button>
+            <button data-beat="1" type="button" class="hero-rail-btn hero-dock-btn">02 Detect</button>
+            <button data-beat="2" type="button" class="hero-rail-btn hero-dock-btn">03 Fuse</button>
+            <button data-beat="3" type="button" class="hero-rail-btn hero-dock-btn">04 Command</button>
+            <span id="heroCameraModeLabel" class="hero-dock-hint">Scroll or pick a step</span>
           </div>
-          <span id="heroCameraModeLabel" class="hidden sm:inline text-sky-300/70">Camera: City Orbit</span>
-        </div>
-        <div class="flex items-center gap-1.5 text-[11px] font-mono text-cyan-200/90 animate-float-slow">
-          <span>Scroll to fly through Dhaka DMAs</span>
-          <i data-lucide="mouse" class="w-4 h-4 text-cyan-300"></i>
+          <div class="hero-dock-track">
+            <div id="heroScrollBar" class="hero-dock-fill" style="width: 25%;"></div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Anchor for Live Command Center -->
+  <!-- Anchor for Interactive 3D Twin Inspector Below -->
   <div id="commandCenter"></div>
 
-  <!-- Top Command Header -->
-  <header class="splash-rule bg-slate-950/90 text-white border-b border-cyan-500/25 sticky top-0 z-30">
+  <!-- Lower 3D Twin Command Bar (matching #0f3a64 masthead) -->
+  <header class="nrw-bezel-bar sticky top-0 z-30" style="background: var(--bezel); color: var(--bezel-fg); border-bottom: 1px solid var(--bezel-border);">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="splash-mark w-9 h-9 rounded-lg bg-slate-800 border border-slate-600/60 flex items-center justify-center shrink-0">
-          <i data-lucide="droplets" class="w-5 h-5 text-cyan-300"></i>
+        <div class="nrw-brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">NRW Command 3D Digital Twin</h1>
-            <span id="policyVersionBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-950/90 text-cyan-300 border border-cyan-500/35">policy fusion-v1.0</span>
+            <h2 class="text-sm sm:text-base font-bold tracking-tight text-white truncate" style="color:#ffffff;">NRW Command • 3D Spatial Explorer</h2>
+            <span id="policyVersionBadge" class="text-[11px] font-mono px-2 py-0.5 rounded" style="background: var(--bezel-elevated); color: var(--bezel-fg); border: 1px solid var(--bezel-border);">policy fusion-v1.0</span>
           </div>
-          <p class="text-[11px] text-sky-300/75 truncate">3D Spatial Digital Twin • Multi-Signal Leak Prioritization &amp; Human-in-the-Loop Dispatch</p>
+          <p class="text-[11px] truncate" style="color: var(--bezel-muted);">Live-wired to /api/queue • Same backend state as the Operator Workbench</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <a href="/#queue" class="nrw-cta-primary" style="padding: 5px 11px; font-size: 12px;">
+          <span>Open Operator Workbench</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </a>
         <!-- Role Selector -->
         <label class="sr-only" for="roleSelect">Operator Role</label>
-        <select id="roleSelect" class="bg-slate-900 text-sky-100 text-xs rounded-lg px-2.5 py-1.5 border border-cyan-500/30 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+        <select id="roleSelect" class="text-xs rounded-lg px-2.5 py-1.5" style="background: var(--bezel-elevated); color: #ffffff; border: 1px solid var(--bezel-border);">
           <option value="coordinator">Role: Control Room Coordinator</option>
           <option value="crew">Role: Field Crew Lead</option>
           <option value="analyst">Role: NRW Analyst</option>
         </select>
 
         <!-- Return to 3D Hero -->
-        <button id="backToHeroBtn" type="button" class="btn-3d text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/30 text-cyan-200 font-medium flex items-center gap-1">
-          <i data-lucide="arrow-up" class="w-3.5 h-3.5 text-cyan-300"></i>
+        <button id="backToHeroBtn" type="button" class="btn-3d text-xs px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1" style="background: var(--bezel-elevated); color: #ffffff; border: 1px solid var(--bezel-border);">
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
           <span>3D Hero</span>
         </button>
 
@@ -427,8 +866,8 @@
         </div>
 
         <!-- Timezone Toggle -->
-        <button id="tzToggleBtn" type="button" class="btn-3d text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/30 text-sky-100 font-mono flex items-center gap-1.5">
-          <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-300"></i>
+        <button id="tzToggleBtn" type="button" class="btn-3d text-xs px-2.5 py-1.5 rounded-lg font-mono flex items-center gap-1.5" style="background: var(--bezel-elevated); color: #ffffff; border: 1px solid var(--bezel-border);">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
           <span id="tzLabel">BST (UTC+6)</span>
         </button>
 
@@ -1055,8 +1494,8 @@
       hudElements: {},
       spherical: { theta: 0.62, phi: 0.92, radius: 34 },
       targetSpherical: { theta: 0.62, phi: 0.92, radius: 34 },
-      lookTarget: new THREE.Vector3(0, 1.2, 0),
-      desiredLookTarget: new THREE.Vector3(0, 1.2, 0),
+      lookTarget: typeof THREE !== 'undefined' ? new THREE.Vector3(0, 1.2, 0) : { x: 0, y: 1.2, z: 0 },
+      desiredLookTarget: typeof THREE !== 'undefined' ? new THREE.Vector3(0, 1.2, 0) : { x: 0, y: 1.2, z: 0 },
       isDragging: false,
       lastPointer: { x: 0, y: 0 },
       clock: null,
@@ -1136,7 +1575,16 @@
     function init3DCity() {
       const canvas = document.getElementById('city3dCanvas');
       const wrapper = document.getElementById('city3dWrapper');
-      if (!canvas || !wrapper || typeof THREE === 'undefined') return;
+      if (!canvas || !wrapper) return;
+      if (typeof THREE === 'undefined') {
+        wrapper.innerHTML = `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:260px;padding:24px;text-align:center;color:var(--body-ink);background:var(--well);">
+            <div style="font-weight:700;font-size:15px;">3D WebGL Offline Fallback Active</div>
+            <p style="font-size:13px;max-width:420px;margin:8px 0 14px;color:rgb(var(--n-400));">External Three.js CDN is unreachable on this network. Live backend priority rankings and all controls remain active below, or open the 100% offline SVG Dhaka DMA Map in the workbench.</p>
+            <a href="/#map" class="nrw-cta-solid">Open Offline Dhaka DMA Map →</a>
+          </div>`;
+        return;
+      }
 
       try {
         twin3d.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -2302,6 +2750,15 @@
     function renderTrendChart(dma) {
       const ctx = document.getElementById('dmaTrendChart');
       if (!ctx) return;
+      if (typeof Chart === 'undefined') {
+        const host = ctx.parentElement;
+        if (host) {
+          const vals = (dma.metrics.observedSeries || []).filter(v => typeof v === 'number');
+          const lastVal = vals.length ? vals[vals.length - 1].toFixed(1) : 'N/A';
+          host.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;height:100%;padding:12px 14px;border-radius:6px;background:var(--well);border:1px solid var(--hairline);font-size:12px;color:var(--body-ink);"><span><strong>Offline Trend Summary:</strong> Latest night flow <strong>${lastVal}</strong> (delta ${dma.metrics.nightFlowDeltaPct >= 0 ? '+' : ''}${dma.metrics.nightFlowDeltaPct}% vs 28d baseline).</span><a href="/#queue" style="color:rgb(var(--accent));font-weight:700;text-decoration:underline;white-space:nowrap;margin-left:10px;">Open Workbench Chart →</a></div>`;
+        }
+        return;
+      }
       if (detailChartInstance) { detailChartInstance.destroy(); detailChartInstance = null; }
 
       detailChartInstance = new Chart(ctx, {
@@ -2495,27 +2952,40 @@
       if (state.activeTab === 'observability') {
         const ctx = document.getElementById('latencyChart');
         if (ctx) {
-          if (latencyChartInstance) { latencyChartInstance.destroy(); latencyChartInstance = null; }
-          latencyChartInstance = new Chart(ctx, {
-            type: 'bar',
-            data: {
-              // Measured: docs/LOAD_TEST_REPORT.md, GET /api/queue in Docker, 0.00% errors.
-              labels: ['10 clients', '25 clients', '50 clients'],
-              datasets: [
-                { label: 'p50 (ms)', data: [28.89, 83.98, 172.01], backgroundColor: PAL.seriesB, borderRadius: 4 },
-                { label: 'p95 (ms)', data: [57.94, 269.17, 716.34], backgroundColor: PAL.seriesA, borderRadius: 4 }
-              ]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { position: 'bottom', labels: { color: PAL.muted, boxWidth: 10, font: { size: 10 } } } },
-              scales: {
-                x: { ticks: { color: PAL.muted, font: { size: 10 } }, grid: { display: false } },
-                y: { beginAtZero: true, ticks: { color: PAL.muted, font: { size: 10 } }, grid: { color: PAL.hair } }
-              }
+          if (typeof Chart === 'undefined') {
+            const host = ctx.parentElement;
+            if (host) {
+              host.innerHTML = `
+                <div style="display:flex;flex-direction:column;gap:8px;padding:10px;font-size:12px;color:var(--body-ink);">
+                  <div style="font-weight:700;">Docker Load Test (GET /api/queue, 0.00% errors)</div>
+                  <div>10 clients: p50 <strong>28.9 ms</strong> | p95 <strong>57.9 ms</strong> (288.7 req/s)</div>
+                  <div>25 clients: p50 <strong>84.0 ms</strong> | p95 <strong>269.2 ms</strong> (241.8 req/s)</div>
+                  <div>50 clients: p50 <strong>172.0 ms</strong> | p95 <strong>716.3 ms</strong> (187.0 req/s)</div>
+                </div>`;
             }
-          });
+          } else {
+            if (latencyChartInstance) { latencyChartInstance.destroy(); latencyChartInstance = null; }
+            latencyChartInstance = new Chart(ctx, {
+              type: 'bar',
+              data: {
+                // Measured: docs/LOAD_TEST_REPORT.md, GET /api/queue in Docker, 0.00% errors.
+                labels: ['10 clients', '25 clients', '50 clients'],
+                datasets: [
+                  { label: 'p50 (ms)', data: [28.89, 83.98, 172.01], backgroundColor: PAL.seriesB, borderRadius: 4 },
+                  { label: 'p95 (ms)', data: [57.94, 269.17, 716.34], backgroundColor: PAL.seriesA, borderRadius: 4 }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { color: PAL.muted, boxWidth: 10, font: { size: 10 } } } },
+                scales: {
+                  x: { ticks: { color: PAL.muted, font: { size: 10 } }, grid: { display: false } },
+                  y: { beginAtZero: true, ticks: { color: PAL.muted, font: { size: 10 } }, grid: { color: PAL.hair } }
+                }
+              }
+            });
+          }
         }
       }
     }
@@ -2524,6 +2994,19 @@
       if (state.activeTab !== 'map') return;
       const container = document.getElementById('dmaMapContainer');
       if (!container) return;
+      if (typeof L === 'undefined') {
+        container.innerHTML = `
+          <div style="padding:16px;color:var(--body-ink);font-size:13px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <strong>Offline Map Fallback (Leaflet CDN unavailable)</strong>
+              <a href="/#map" class="nrw-cta-solid" style="padding:5px 11px;font-size:12px;">Open Offline SVG Dhaka Map →</a>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;">
+              ${ranked.map(d => `<div style="padding:8px 10px;border-radius:6px;background:var(--well);border:1px solid var(--hairline);"><strong>#${d.rank} ${d.id}</strong> (${d.name})<div style="font-size:11px;color:rgb(var(--n-400));">Score ${d.compositeScore} • ${d.sensorStatus.toUpperCase()} • ${d.fusion.nrwBand}</div></div>`).join('')}
+            </div>
+          </div>`;
+        return;
+      }
 
       if (!leafletMap) {
         leafletMap = L.map(container).setView([23.785, 90.388], 12);
@@ -2764,11 +3247,18 @@
     function initHeroScroll3D() {
       const canvas = document.getElementById('hero3dCanvas');
       const stage = document.getElementById('heroStickyStage');
-      if (!canvas || !stage || typeof THREE === 'undefined') return;
+      const offlineBg = document.getElementById('heroOfflineBg');
+      window.addEventListener('scroll', updateHeroScrollProgress, { passive: true });
+      updateHeroScrollProgress();
+      if (!canvas || !stage || typeof THREE === 'undefined') {
+        if (offlineBg) offlineBg.style.display = 'flex';
+        return;
+      }
 
       try {
         hero3d.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       } catch (err) {
+        if (offlineBg) offlineBg.style.display = 'flex';
         return;
       }
 
@@ -2917,7 +3407,6 @@
         hero3d.mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
         hero3d.mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
       });
-      window.addEventListener('scroll', updateHeroScrollProgress, { passive: true });
       window.addEventListener('resize', () => {
         if (!hero3d.ready) return;
         const rw = stage.clientWidth || window.innerWidth;
@@ -2940,10 +3429,8 @@
       hero3d.progress = raw;
 
       const pct = Math.round(raw * 100);
-      const pctEl = document.getElementById('heroScrollPct');
       const barEl = document.getElementById('heroScrollBar');
-      if (pctEl) pctEl.textContent = `${pct}%`;
-      if (barEl) barEl.style.width = `${Math.max(4, pct)}%`;
+      if (barEl) barEl.style.width = `${Math.max(10, pct)}%`;
 
       const beatIdx = raw < 0.25 ? 0 : raw < 0.55 ? 1 : raw < 0.82 ? 2 : 3;
       const camLbl = document.getElementById('heroCameraModeLabel');
@@ -2963,13 +3450,12 @@
 
       document.querySelectorAll('.hero-rail-btn').forEach(btn => {
         const idx = Number(btn.dataset.beat);
-        const dot = btn.querySelector('.hero-rail-dot');
         if (idx === beatIdx) {
-          btn.className = 'hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-cyan-200 font-bold';
-          if (dot) dot.className = 'hero-rail-dot w-2.5 h-2.5 rounded-full bg-white transition-all';
+          btn.classList.add('hero-dock-btn-active');
+          btn.setAttribute('aria-current', 'step');
         } else {
-          btn.className = 'hero-rail-btn group flex items-center gap-2 text-[11px] font-mono text-sky-300/60';
-          if (dot) dot.className = 'hero-rail-dot w-2 h-2 rounded-full bg-sky-500/40 transition-all';
+          btn.classList.remove('hero-dock-btn-active');
+          btn.removeAttribute('aria-current');
         }
       });
     }
@@ -3028,19 +3514,23 @@
     }
 
     function initHeroEvents() {
-      // Landing CTAs open the live workbench; the 3D twin below stays reachable by scrolling or via #twin.
-      const openWorkbench = () => { window.location.href = '/#queue'; };
-      document.getElementById('heroJumpCmdBtn').addEventListener('click', openWorkbench);
-      document.getElementById('heroStartExploreBtn').addEventListener('click', openWorkbench);
-      document.getElementById('heroEnterAppBtn').addEventListener('click', openWorkbench);
-      document.getElementById('heroNextBeatBtn').addEventListener('click', () => scrollToHeroBeat(1));
-      document.getElementById('backToHeroBtn').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      // Top and beat CTAs are standard links to /#queue for native cross-document view transitions.
+      const nextBtn = document.getElementById('heroNextBeatBtn');
+      if (nextBtn) nextBtn.addEventListener('click', () => scrollToHeroBeat(1));
+      const exploreTwinBtn = document.getElementById('heroExploreTwinBtn');
+      if (exploreTwinBtn) exploreTwinBtn.addEventListener('click', scrollToCommandCenter);
+      const inspect3dBtn = document.getElementById('heroInspect3dBtn');
+      if (inspect3dBtn) inspect3dBtn.addEventListener('click', scrollToCommandCenter);
+      const backBtn = document.getElementById('backToHeroBtn');
+      if (backBtn) backBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-      document.getElementById('heroReplayBBtn').addEventListener('click', () => {
+      const replayBBtn = document.getElementById('heroReplayBBtn');
+      if (replayBBtn) replayBBtn.addEventListener('click', () => {
         applyScenario('B');
         scrollToCommandCenter();
       });
-      document.getElementById('heroReplayCBtn').addEventListener('click', () => {
+      const replayCBtn = document.getElementById('heroReplayCBtn');
+      if (replayCBtn) replayCBtn.addEventListener('click', () => {
         applyScenario('C');
         scrollToCommandCenter();
       });
@@ -3097,7 +3587,7 @@
           : { name: 'No critical site on file', distanceM: 0, type: 'None', coords: centre },
         sensorStatus: it.sensor_status === 'live' ? 'live' : it.sensor_status === 'offline' ? 'offline' : 'stale',
         lastLiveAt: it.sensor_last_live_at || it.last_observation_ts,
-        rankFrozenAt: it.degraded_mode ? it.sensor_last_live_at || null : null,
+        rankFrozenAt: it.rank_frozen_at || (it.degraded_mode ? it.sensor_last_live_at || null : null),
         patterns: [it.pattern_label],
         dataQualityFlags: it.data_quality_flags && it.data_quality_flags.length ? it.data_quality_flags : ['ok'],
         scores: { temporal: score('temporal_nrw'), hydraulic: score('hydraulic_stress'), nlp: score('citizen_nlp'), impact: score('impact_ranker') },
@@ -3231,27 +3721,22 @@
       if (beat1) {
         const deltaStr = top.metrics.nightFlowDeltaPct >= 0 ? `+${top.metrics.nightFlowDeltaPct.toFixed(1)}%` : `${top.metrics.nightFlowDeltaPct.toFixed(1)}%`;
         beat1.innerHTML = `
-          <div class="splash-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600/60 text-[11px] font-mono text-slate-200 mb-3">
-            <span>02 / MULTI-SIGNAL DETECTION • ${top.id}</span>
-          </div>
-          <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">
-            4 Intelligence Roles.<br />
-            <span class="splash-ink text-slate-400">One Ranked Queue.</span>
-          </h2>
-          <p class="mt-2.5 text-xs sm:text-sm text-sky-100/80 leading-relaxed">
-            Top priority <strong>${top.name} (Rank #${top.rank})</strong>: Temporal night-flow <strong>${deltaStr}</strong> vs baseline, ${top.reports.rawCount} raw reports clustered into ${top.reports.dedupClusters} unique locations, and the nearest critical site, ${top.criticalSite.name}, is ${top.criticalSite.distanceM}m away.
+          <span class="hero-kicker">02 / Multi-Signal Detection • ${top.id}</span>
+          <h2 class="hero-title">4 Intelligence Roles.<br />One Ranked Queue.</h2>
+          <p class="hero-copy">
+            <strong>${top.name} (Rank #${top.rank})</strong>: night-flow <strong>${deltaStr}</strong> vs 28d baseline, ${top.reports.rawCount} reports merged to ${top.reports.dedupClusters} clusters, ${top.criticalSite.name} ${top.criticalSite.distanceM}m away.
           </p>
-          <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-            <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Temporal</div><div class="font-mono font-bold text-white text-sm">${top.scores.temporal}</div></div>
-            <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Hydraulic</div><div class="font-mono font-bold text-white text-sm">${top.scores.hydraulic}</div></div>
-            <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Citizen NLP</div><div class="font-mono font-bold text-white text-sm">${top.scores.nlp}</div></div>
-            <div class="inset-well rounded-lg p-2"><div class="text-sky-300/70 text-[10px]">Impact/SLA</div><div class="font-mono font-bold text-white text-sm">${top.scores.impact}</div></div>
+          <div class="hero-score-grid">
+            <div class="hero-score-tile"><div class="hero-score-label">Temporal</div><div class="hero-score-val">${top.scores.temporal}</div></div>
+            <div class="hero-score-tile"><div class="hero-score-label">Hydraulic</div><div class="hero-score-val">${top.scores.hydraulic}</div></div>
+            <div class="hero-score-tile"><div class="hero-score-label">Citizen NLP</div><div class="hero-score-val">${top.scores.nlp}</div></div>
+            <div class="hero-score-tile"><div class="hero-score-label">Impact/SLA</div><div class="hero-score-val">${top.scores.impact}</div></div>
           </div>`;
       }
       const conflictDma = ranked.find(d => d.fusion.conflict || d.sensorStatus !== 'live') || ranked[1] || top;
       const beat2Para = document.querySelector('#heroBeat2 p');
       if (beat2Para && conflictDma) {
-        beat2Para.innerHTML = `When viral report floods hit <strong>${conflictDma.id} (${conflictDma.name})</strong> while SCADA stays flat, or pressure telemetry goes stale or offline, the fusion policy lowers confidence, flags degraded feeds, and enforces <strong>Verification-First</strong> instead of blind dispatch.`;
+        beat2Para.innerHTML = `When report floods hit <strong>${conflictDma.id} (${conflictDma.name})</strong> while SCADA stays flat, or sensors go stale, the fusion policy lowers confidence and enforces <strong>Verification-First</strong>.`;
       }
     }
 

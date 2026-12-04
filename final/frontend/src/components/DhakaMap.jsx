@@ -246,7 +246,7 @@ export default function DhakaMap({ mapData, queue, selectedDmaId, motionPaused, 
   return (
     <div className="card">
       <div className="card-title">
-        <span>Dhaka Utility DMA Spatial Command Map (GeoJSON Polygons + All 8 DMAs + Critical Sites)</span>
+        <h2 className="card-heading">Dhaka Utility DMA Spatial Command Map (GeoJSON Polygons + All 8 DMAs + Critical Sites)</h2>
         <span className="meta-row" style={{ marginTop: 0 }}>
           <span className="small-muted">Select any zone to inspect its evidence</span>
           {/* Same origin as the workbench, so the twin reads the same live queue through the /api proxy. */}

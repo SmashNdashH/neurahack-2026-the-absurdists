@@ -6,11 +6,11 @@ export default function MetricsChart({ history, dmaId }) {
   }
 
   const W = 680;
-  const H = 190;
-  const PAD_L = 46;
+  const H = 196;
+  const PAD_L = 52;
   const PAD_R = 16;
   const PAD_T = 18;
-  const PAD_B = 28;
+  const PAD_B = 30;
 
   const nfVals = history.map((r) => Number(r.night_flow_kl_h));
   const minY = Math.max(0, Math.min(...nfVals) * 0.85);
@@ -59,7 +59,7 @@ export default function MetricsChart({ history, dmaId }) {
           return (
             <g key={f}>
               <line x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="#e1e5ea" strokeWidth="1" />
-              <text x={PAD_L - 6} y={y + 3} textAnchor="end" fontSize="12" fill="#46596d">
+              <text x={PAD_L - 6} y={y + 4} textAnchor="end" fontSize="14" fill="#46596d">
                 {val.toFixed(1)}
               </text>
             </g>
@@ -114,10 +114,10 @@ export default function MetricsChart({ history, dmaId }) {
           );
         })}
 
-        <text x={PAD_L} y={H - 8} fontSize="12" fill="#46596d">
-          {history[0].ts.slice(0, 10)} (28d synthetic baseline)
+        <text x={PAD_L} y={H - 8} fontSize="14" fill="#46596d">
+          {history[0].ts.slice(0, 10)} (28d synthetic)
         </text>
-        <text x={W - PAD_R} y={H - 8} textAnchor="end" fontSize="12" fontWeight="700" fill="#0b1b2c">
+        <text x={W - PAD_R} y={H - 8} textAnchor="end" fontSize="14" fontWeight="700" fill="#0b1b2c">
           Latest: {latest.ts.slice(0, 16)}Z ({latest.night_flow_kl_h} kL/h | Loss {latest.apparent_loss_kl} kL)
         </text>
       </svg>

@@ -1,3 +1,23 @@
+/* Seamless cross-document transitions between the 3D landing twin and the live workbench. */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-group(nrw-masthead),
+::view-transition-group(nrw-subnav) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Self-hosted so the venue network never decides the typeface. One family carries Bangla and English. */
 @font-face {
   font-family: "Anek Bangla";
@@ -140,6 +160,7 @@ button {
   background: var(--bezel);
   color: var(--bezel-fg);
   padding: 14px 24px 12px;
+  view-transition-name: nrw-masthead;
 }
 
 .cmd-header-top {
@@ -309,6 +330,7 @@ button {
   display: flex;
   align-items: flex-end;
   gap: 12px;
+  view-transition-name: nrw-subnav;
 }
 
 .tablist {
@@ -430,6 +452,17 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.card-heading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  font-stretch: inherit;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* Queue: a gauge-station table, one row per DMA. */

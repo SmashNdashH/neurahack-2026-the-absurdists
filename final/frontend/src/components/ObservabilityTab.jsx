@@ -104,10 +104,10 @@ export default function ObservabilityTab({ obsData, onRefresh }) {
       {/* NEW: Meaningful AI / ML / NLP / Statistics / Optimization Validation Proof Card */}
       <div className="card" style={{ marginBottom: "14px" }}>
         <div className="card-title">
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+          <h2 className="card-heading">
             <Cpu size={15} aria-hidden="true" />
             AI / ML / NLP / MILP Model Validation &amp; Live Role-Ablation Sensitivity Proof
-          </span>
+          </h2>
           <button type="button" className="btn" onClick={loadValidation} disabled={valLoading}>
             <RefreshCw size={13} aria-hidden="true" />
             {valLoading ? "Evaluating..." : "Re-Run Ablation Proof"}
@@ -220,7 +220,7 @@ export default function ObservabilityTab({ obsData, onRefresh }) {
       <div className="split-grid">
         <div className="card">
           <div className="card-title">
-            <span>Intelligence Role &amp; API Latency Telemetry</span>
+            <h2 className="card-heading">Intelligence Role &amp; API Latency Telemetry</h2>
             <button type="button" className="btn" onClick={onRefresh}>
               <RefreshCw size={13} aria-hidden="true" />
               Refresh

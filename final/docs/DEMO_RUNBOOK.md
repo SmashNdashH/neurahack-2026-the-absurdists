@@ -19,7 +19,7 @@ Shared backend: scenario buttons change the queue for everyone using `:3000` and
 
 Useful direct links: `#queue`, `#map`, `#resilience`, `#observability`, `#whatif` after `http://localhost:3000/`.
 
-Landing page: `http://localhost:3000/` (no `#`) opens the 3D landing page; its **Open Live Operations** button goes to the workbench queue. Every `#queue`, `#map`, ... link above skips the landing page.
+Landing page: `http://localhost:3000/` (no `#`) opens the 3D landing page with the same river-blue masthead and tab strip as the workbench; its **Enter Live Command Platform** button (or any tab in the top strip) transitions smoothly into `/#queue`, `#map`, `#resilience`, `#observability`, or `#whatif` (and degrades cleanly offline with zero JS errors). Every `#queue`, `#map`, ... link above opens that workbench view directly.
 
 3D view: **Open 3D Digital Twin** on the Dhaka DMA Map tab (or `http://localhost:3000/digital-twin.html#twin`) shows the same live queue as 3D beacons over Dhaka. Its scenario, fault, case and invalid-ingest controls act on the shared backend, exactly like the workbench buttons. The workbench header has a **3D Digital Twin** link back to it.
 
@@ -52,7 +52,7 @@ On stage, keep `DEMO_BACKUP.mp4` open and paused on its first frame behind the b
 
 ## 3. Three-minute walk-up demo (judges at the table)
 
-Start from pre-flight state, but with the 3D landing page (`http://localhost:3000/`) on screen. One person drives (Abrar), one talks (Fatema or Salma); swap if a judge asks a technical question. Click **Open Live Operations** as the hook line ends.
+Start from pre-flight state, but with the 3D landing page (`http://localhost:3000/`) on screen. One person drives (Abrar), one talks (Fatema or Salma); swap if a judge asks a technical question. Click **Enter Live Command Platform** as the hook line ends.
 
 **0:00 to 0:20, hook (talker):**
 "One night crew, eight Dhaka zones, and signals that disagree at 2 AM. NRW Command ranks the zones and plans the crew run, and a coordinator approves every dispatch. It runs on a plain CPU."
@@ -68,7 +68,7 @@ Start from pre-flight state, but with the 3D landing page (`http://localhost:300
 - Inspector on `DMA-GUL-014`: "The stale zone keeps its last reading with the original timestamp, confidence is capped, and a human must review it. The report flood is collapsed into one cluster and held for verification, so the crew is not pulled away from a real leak."
 
 **2:10 to 2:45, proof (talker, driver on Observability):**
-"Remove any one model and the scores move, up to 33 points, so none is decorative. Offline macro-F1 is 1.00 on 19 labelled rows the models never see at inference. 16 of 16 automated tests pass, and the load test had zero errors in 900 requests."
+"Remove any one model and the scores move, up to 33 points, so none is decorative. Offline macro-F1 is 1.00 on 19 labelled rows the models never see at inference. 19 of 19 automated tests pass, and the load test had zero errors in 900 requests."
 
 **2:45 to 3:00, close:**
 - Click **Baseline Reset**.

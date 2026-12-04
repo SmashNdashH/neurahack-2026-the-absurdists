@@ -217,7 +217,7 @@ export default function ResilienceTab({ health, resilienceState, onRefresh, onNo
     <div className="split-grid">
       <div className="card">
         <div className="card-title">
-          <span>Live Resilience &amp; Fault Injection Controls (Section 10 Demo)</span>
+          <h2 className="card-heading">Live Resilience &amp; Fault Injection Controls (Section 10 Demo)</h2>
           <button type="button" className="btn" onClick={resetAllFaults} disabled={busy}>
             <RotateCcw size={14} aria-hidden="true" />
             Clear All Faults

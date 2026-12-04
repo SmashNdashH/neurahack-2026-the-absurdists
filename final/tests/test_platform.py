@@ -490,6 +490,87 @@ class TestNRWCommandPlatform(unittest.TestCase):
         self.assertNotIn("আস্থা উচ্চ", healed_bn)
         self.client.post("/api/scenarios/reset")
 
+    def test_18_csv_upload_raw_invalid_ingest_and_partial_holdout(self):
+        self.client.post("/api/scenarios/reset")
+        data_pack = Path(__file__).resolve().parent.parent / "Data_Pack" / "samples"
+
+        # 1) Upload raw samples/invalid_ingest.csv verbatim through POST /api/ingest/upload
+        invalid_csv = (data_pack / "invalid_ingest.csv").read_text(encoding="utf-8")
+        r1 = self.client.post(
+            "/api/ingest/upload",
+            json={"record_type": "dma_metric", "csv_text": invalid_csv, "filename": "invalid_ingest.csv"},
+        )
+        self.assertEqual(r1.status_code, 200)
+        d1 = r1.json()
+        self.assertEqual(d1["total_rows"], 6)
+        self.assertEqual(d1["accepted"], 0)
+        self.assertEqual(d1["rejected"], 6)
+        self.assertEqual(len(d1["rejections"]), 6)
+
+        # 2) Upload partial-column samples/holdout_injection.csv (missing metered/inflow/flags + extra column)
+        holdout_csv = (data_pack / "holdout_injection.csv").read_text(encoding="utf-8")
+        r2 = self.client.post(
+            "/api/ingest/upload",
+            json={"record_type": "dma_metric", "csv_text": holdout_csv, "filename": "holdout_injection.csv"},
+        )
+        self.assertEqual(r2.status_code, 200)
+        d2 = r2.json()
+        self.assertEqual(d2["total_rows"], 2)
+        self.assertEqual(d2["accepted"], 0)
+        self.assertEqual(d2["rejected"], 2)
+        for rej in d2["rejections"]:
+            self.assertTrue(len(rej["errors"]) >= 1)
+
+        self.client.post("/api/scenarios/reset")
+
+    def test_19_sequential_scenario_click_path_and_wal_persistence(self):
+        # Full judge click-path: Baseline -> A -> B -> C -> D -> E -> Reset WITHOUT reset_first
+        r0 = self.client.post("/api/scenarios/reset")
+        self.assertEqual(r0.status_code, 200)
+
+        for sc_id in ("A", "B", "C", "D", "E"):
+            resp = self.client.post(f"/api/scenarios/{sc_id}/replay", json={"reset_first": False})
+            self.assertEqual(resp.status_code, 200, f"Sequential replay failed on scenario {sc_id}")
+            q = resp.json()["queue"]
+            self.assertEqual(len(q["items"]), 8)
+            self.assertIn(sc_id, q["active_scenarios"])
+
+        # Confirm B conflict + C degraded survived cumulative click-through
+        q_all = self.client.get("/api/queue").json()
+        dhn = next(it for it in q_all["items"] if it["dma_id"] == "DMA-DHN-003")
+        gul = next(it for it in q_all["items"] if it["dma_id"] == "DMA-GUL-014")
+        self.assertTrue(dhn["conflict_detected"])
+        self.assertTrue(gul["degraded_mode"])
+
+        # Write a case and verify SQLite WAL persistence via an independent fresh DB connection
+        created = self.client.post(
+            "/api/cases",
+            json={
+                "dma_id": "DMA-UTT-011",
+                "type": "suspected_leak",
+                "assignee_role": "control_room_coordinator",
+                "actor": "test_19_wal",
+                "notes": "Sequential WAL persistence verification",
+            },
+        )
+        self.assertIn(created.status_code, (200, 201))
+        wo_id = created.json()["case"]["wo_id"]
+
+        from backend.db import fetch_one
+
+        persisted = fetch_one(
+            "SELECT wo_id, status FROM work_orders WHERE wo_id = ?",
+            (wo_id,),
+            db_path=Path(os.environ["NRW_DB_PATH"]),
+        )
+        self.assertIsNotNone(persisted)
+        self.assertEqual(persisted["wo_id"], wo_id)
+
+        # Clean reset restores baseline cleanly
+        r_end = self.client.post("/api/scenarios/reset")
+        self.assertEqual(r_end.status_code, 200)
+        self.assertEqual(r_end.json()["queue"]["active_scenarios"], [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
