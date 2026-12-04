@@ -22,7 +22,7 @@ docker compose up --build
 - **Architecture & Resilience:** [final/docs/ARCHITECTURE.md](final/docs/ARCHITECTURE.md) | [final/docs/architecture_diagram.html](final/docs/architecture_diagram.html) | [final/docs/architecture_diagram.pdf](final/docs/architecture_diagram.pdf)
 - **Data Methodology & Responsible Design:** [final/docs/DATA_NOTE.md](final/docs/DATA_NOTE.md) | [final/docs/RESPONSIBLE_DESIGN.md](final/docs/RESPONSIBLE_DESIGN.md)
 - **Load Test Report:** [final/docs/LOAD_TEST_REPORT.md](final/docs/LOAD_TEST_REPORT.md)
-- **Pitch Deck, Demo Runbook & Q&A:** [final/docs/presentation.html](final/docs/presentation.html) | [final/docs/The_Absurdists_Pitch_Deck.pdf](final/docs/The_Absurdists_Pitch_Deck.pdf) | [final/docs/DEMO_RUNBOOK.md](final/docs/DEMO_RUNBOOK.md) | [final/docs/QA_CHEATSHEET.md](final/docs/QA_CHEATSHEET.md)
+- **Pitch Deck, Backup Video & Study Guide:** [final/docs/presentation.html](final/docs/presentation.html) | [final/docs/The_Absurdists_Pitch_Deck.pdf](final/docs/The_Absurdists_Pitch_Deck.pdf) | [final/docs/DEMO_BACKUP.mp4](final/docs/DEMO_BACKUP.mp4) | [final/docs/team_beginner_explainer_diagram.html](final/docs/team_beginner_explainer_diagram.html) | [final/docs/DEMO_RUNBOOK.md](final/docs/DEMO_RUNBOOK.md) | [final/docs/QA_CHEATSHEET.md](final/docs/QA_CHEATSHEET.md)
 
 ---
 

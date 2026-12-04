@@ -9,3 +9,4 @@ frontend/dist/
 .git/
 .env
 *.eml
+*.mp4
