@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from .config import APP_VERSION, BASE_DIR, DB_PATH, MODEL_VERSION, POLICY_VERSION, SAMPLES_DIR
 from .db import (
     _DB_LOCK,
+    bump_state_version,
     fetch_all,
     fetch_one,
     get_active_scenarios,
@@ -161,8 +162,8 @@ async def prometheus_metrics() -> str:
 
 
 @app.get("/api/queue")
-async def get_priority_queue() -> Dict[str, Any]:
-    return compute_fused_queue(db_path=DB_PATH)
+async def get_priority_queue(fresh: bool = False) -> Dict[str, Any]:
+    return compute_fused_queue(db_path=DB_PATH, force_fresh=fresh)
 
 
 @app.get("/api/dmas/{dma_id}")
@@ -328,6 +329,7 @@ async def create_case(req: CreateCaseRequest) -> Dict[str, Any]:
         finally:
             conn.close()
 
+    bump_state_version()
     metrics.inc_case_transition()
     metrics.log_event("INFO", "cases", "case_created", {"wo_id": wo_id, "dma_id": req.dma_id, "status": status, "owner": req.assignee_role})
     wo = fetch_one("SELECT * FROM work_orders WHERE wo_id = ?", (wo_id,), db_path=DB_PATH)
@@ -387,6 +389,7 @@ async def update_case(wo_id: str, req: UpdateCaseRequest) -> Dict[str, Any]:
         finally:
             conn.close()
 
+    bump_state_version()
     metrics.inc_case_transition()
     metrics.log_event(
         "INFO",
@@ -500,6 +503,7 @@ async def api_ingest_records(req: CustomIngestRequest) -> Dict[str, Any]:
             conn.close()
 
     if accepted:
+        bump_state_version()
         metrics.inc_ingest(accepted=accepted)
     return {"accepted": accepted, "rejected": len(rejected), "rejections": rejected}
 

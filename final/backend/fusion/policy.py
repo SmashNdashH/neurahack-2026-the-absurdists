@@ -1,9 +1,11 @@
+import copy
 import json
+import threading
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..config import DB_PATH, DEFAULT_AS_OF_TS, MODEL_VERSION, POLICY_VERSION
-from ..db import fetch_all, get_active_scenarios, get_state
+from ..db import fetch_all, get_active_scenarios, get_state, get_state_version
 from ..intelligence.citizen_nlp import evaluate_citizen_nlp
 from ..intelligence.explainer import build_bilingual_explanation
 from ..intelligence.hydraulic_stress import evaluate_hydraulic_stress
@@ -31,7 +33,11 @@ ROLE_LABELS = {
 }
 
 
-def compute_fused_queue(db_path: Path = DB_PATH) -> Dict[str, Any]:
+_QUEUE_CACHE_LOCK = threading.Lock()
+_QUEUE_CACHE: Dict[Tuple[Any, ...], Dict[str, Any]] = {}
+
+
+def compute_fused_queue(db_path: Path = DB_PATH, force_fresh: bool = False) -> Dict[str, Any]:
     """
     Dedicated Fusion Policy Layer:
       1. Runs all 4 enabled intelligence roles (handling disabled roles gracefully).
@@ -40,6 +46,8 @@ def compute_fused_queue(db_path: Path = DB_PATH) -> Dict[str, Any]:
       3. Enforces per-DMA degraded mode on stale/offline feeds (Scenario C).
       4. Falls back cleanly to deterministic Fallback Ranker when model_service_down=True
          or serves last known cached snapshot when db_read_only_snapshot=True.
+      5. Uses mutation-versioned caching (invalidated on every ingest, replay, case edit,
+         or resilience fault change) with `force_fresh=True` bypass for cold recompute benchmarks.
     """
     faults = resilience.get_state()
 
@@ -54,6 +62,13 @@ def compute_fused_queue(db_path: Path = DB_PATH) -> Dict[str, Any]:
                 if "DB/cache read-only snapshot active" not in item["caveats"]:
                     item["caveats"].append("DB/cache read-only snapshot active (serving cached ranking)")
             return snap
+
+    cache_k = (str(db_path), get_state_version(), resilience.cache_key())
+    if not force_fresh:
+        with _QUEUE_CACHE_LOCK:
+            cached = _QUEUE_CACHE.get(cache_k)
+            if cached is not None:
+                return copy.deepcopy(cached)
 
     dma_master = fetch_all("SELECT * FROM dma_master ORDER BY dma_id", db_path=db_path)
     all_metrics = fetch_all("SELECT * FROM dma_metrics ORDER BY dma_id, ts, id", db_path=db_path)
@@ -428,4 +443,8 @@ def compute_fused_queue(db_path: Path = DB_PATH) -> Dict[str, Any]:
         "items": items,
     }
     resilience.save_snapshot(payload)
+    with _QUEUE_CACHE_LOCK:
+        if len(_QUEUE_CACHE) > 8:
+            _QUEUE_CACHE.clear()
+        _QUEUE_CACHE[cache_k] = copy.deepcopy(payload)
     return payload

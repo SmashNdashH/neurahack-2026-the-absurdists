@@ -81,15 +81,18 @@ async def run_tier(base_url: str, path: str, concurrency: int, total_requests: i
 
 async def run_all(base_url: str, tiers: List[int], requests_per_tier: int) -> Dict[str, Any]:
     results = []
+    # Steady-state mutation-versioned cached queue reads (operator control-room polling)
     for c in tiers:
         results.append(await run_tier(base_url, "/api/queue", c, requests_per_tier))
+    # Cold full-recompute path (?fresh=true runs all 4 ML/NLP roles + Fusion on every request)
+    results.append(await run_tier(base_url, "/api/queue?fresh=true", 10, max(60, requests_per_tier // 2)))
     results.append(await run_tier(base_url, "/api/map", 25, max(100, requests_per_tier // 2)))
     results.append(await run_tier(base_url, "/health", 50, max(100, requests_per_tier // 2)))
 
     payload = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "target_base_url": base_url,
-        "method": "Async httpx concurrency load harness (CPU-only FastAPI + SQLite WAL + 4 intelligence roles + Fusion Policy)",
+        "method": "Async httpx concurrency load harness testing steady-state mutation-versioned cache (/api/queue) and forced cold full-pipeline recompute (/api/queue?fresh=true)",
         "tiers": results,
     }
 

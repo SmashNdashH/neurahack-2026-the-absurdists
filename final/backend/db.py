@@ -7,6 +7,19 @@ from typing import Any, Dict, List, Optional
 from .config import DB_PATH, DEFAULT_AS_OF_TS
 
 _DB_LOCK = threading.RLock()
+_STATE_VERSION = 1
+
+
+def get_state_version() -> int:
+    with _DB_LOCK:
+        return _STATE_VERSION
+
+
+def bump_state_version() -> int:
+    global _STATE_VERSION
+    with _DB_LOCK:
+        _STATE_VERSION += 1
+        return _STATE_VERSION
 
 
 def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:

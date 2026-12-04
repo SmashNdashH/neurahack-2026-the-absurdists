@@ -24,6 +24,10 @@ class ResilienceController:
                 "has_cached_snapshot": self._cached_queue is not None,
             }
 
+    def cache_key(self) -> tuple:
+        with self._lock:
+            return (self.model_service_down, tuple(self.disabled_roles), self.db_read_only_snapshot)
+
     def update(
         self,
         model_service_down: Optional[bool] = None,
@@ -43,6 +47,10 @@ class ResilienceController:
                 "db_read_only_snapshot": self.db_read_only_snapshot,
                 "has_cached_snapshot": self._cached_queue is not None,
             }
+
+    def cache_key(self) -> tuple:
+        with self._lock:
+            return (self.model_service_down, tuple(self.disabled_roles), self.db_read_only_snapshot)
 
     def reset(self) -> Dict[str, Any]:
         return self.update(model_service_down=False, disabled_roles=[], db_read_only_snapshot=False)

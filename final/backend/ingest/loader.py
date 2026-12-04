@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Set, Tuple
 from ..config import DB_PATH, DEFAULT_AS_OF_TS, SAMPLES_DIR, SCENARIOS_DIR
 from ..db import (
     _DB_LOCK,
+    bump_state_version,
     clear_all_tables,
     fetch_all,
     fetch_one,
@@ -103,6 +104,7 @@ def ingest_metrics_csv(
         finally:
             conn.close()
     if accepted:
+        bump_state_version()
         metrics.inc_ingest(accepted=accepted)
         metrics.log_event("INFO", "ingest", "metrics_ingested", {"file": csv_path.name, "accepted": accepted, "rejected": len(rejected)})
     return accepted, rejected
@@ -153,6 +155,7 @@ def ingest_reports_csv(
         finally:
             conn.close()
     if accepted:
+        bump_state_version()
         metrics.inc_ingest(accepted=accepted)
         metrics.log_event("INFO", "ingest", "reports_ingested", {"file": csv_path.name, "accepted": accepted, "rejected": len(rejected)})
     return accepted, rejected
@@ -373,6 +376,7 @@ def load_baseline_data(db_path: Path = DB_PATH, extend_history: bool = True) -> 
     rep_acc, _ = ingest_reports_csv(SAMPLES_DIR / "citizen_reports.csv", source_tag="starter", db_path=db_path)
     counts["citizen_reports"] = rep_acc
 
+    bump_state_version()
     metrics.log_event("INFO", "ingest", "baseline_loaded", counts)
     return counts
 
@@ -462,6 +466,7 @@ def _apply_scenario_c(db_path: Path = DB_PATH) -> Dict[str, Any]:
 
     set_state("as_of_ts", latest_overlay_ts, db_path)
     record_active_scenario("C", db_path)
+    bump_state_version()
     metrics.inc_ingest(accepted=updated_sensors + updated_overlays)
     metrics.log_event(
         "WARN",
@@ -539,6 +544,7 @@ def _apply_scenario_e(db_path: Path = DB_PATH) -> Dict[str, Any]:
 
     acc, rej = ingest_metrics_csv(csv_path, source_tag="scenario_e", db_path=db_path)
     record_active_scenario("E", db_path)
+    bump_state_version()
     metrics.inc_case_transition()
     metrics.log_event(
         "INFO",
