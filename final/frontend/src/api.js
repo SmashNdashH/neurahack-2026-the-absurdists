@@ -47,3 +47,17 @@ export const api = {
     return res.text();
   },
 };
+
+// Fetches the immutable audit export for one case and saves it as <wo_id>_audit.json.
+export async function downloadCaseAudit(woId) {
+  const data = await api.getCaseAudit(woId);
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: `${woId}_audit.json` });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Revoking in the same tick can cancel the download in some browsers.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const n = data.audit_trail?.length ?? 0;
+  return `Saved ${woId}_audit.json (${n} audit ${n === 1 ? "entry" : "entries"}).`;
+}

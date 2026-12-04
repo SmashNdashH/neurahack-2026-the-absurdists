@@ -96,14 +96,14 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
                 strokeWidth="1.2"
               />
               <circle cx="27" cy={rm.y} r="4" fill={isUp ? lineColor : "#c83e2b"} />
-              <text x="38" y={rm.y + 4} fontSize="11" fontWeight="600" fill="#0e1d25">
+              <text x="38" y={rm.y + 4.5} fontSize="12.5" fontWeight="600" fill="#0e1d25">
                 {rm.label}
               </text>
               <text
                 x="177"
-                y={rm.y + 4}
+                y={rm.y + 4.5}
                 textAnchor="end"
-                fontSize="11"
+                fontSize="12.5"
                 fontWeight="700"
                 fill={isUp ? "#0b6e75" : "#c83e2b"}
               >
@@ -124,13 +124,13 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
           stroke={gateStroke}
           strokeWidth="2.5"
         />
-        <text x="394" y="69" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#ffffff">
+        <text x="394" y="68" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffffff">
           {gateLabel}
         </text>
-        <text x="394" y="88" textAnchor="middle" fontSize="16" fontWeight="700" fill="#7ce3eb">
+        <text x="394" y="90" textAnchor="middle" fontSize="18" fontWeight="700" fill="#7ce3eb">
           Score {item.priority_score}
         </text>
-        <text x="394" y="106" textAnchor="middle" fontSize="10" fill="#b7ced9">
+        <text x="394" y="108" textAnchor="middle" fontSize="10.5" fill="#b7ced9">
           Conf: {item.confidence_label} ({Math.round(item.confidence_score * 100)}%)
           {item.review_required ? " | Review" : ""}
         </text>
@@ -157,13 +157,13 @@ export default function FusionPipelineDiagram({ item, fallbackActive }) {
           stroke={outStroke}
           strokeWidth="2"
         />
-        <text x="592" y="72" textAnchor="middle" fontSize="10" fontWeight="600" fill="#4b616e">
+        <text x="592" y="71" textAnchor="middle" fontSize="11" fontWeight="600" fill="#4b616e">
           Human-Approved Action
         </text>
-        <text x="592" y="92" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#0e1d25">
+        <text x="592" y="92" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0e1d25">
           {outShort}
         </text>
-        <text x="592" y="109" textAnchor="middle" fontSize="10" fill="#4b616e">
+        <text x="592" y="110" textAnchor="middle" fontSize="11" fill="#4b616e">
           Rank #{item.rank} | {item.priority_band}
         </text>
       </svg>

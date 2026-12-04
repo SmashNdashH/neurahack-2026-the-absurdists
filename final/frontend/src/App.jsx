@@ -1,30 +1,40 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  Check,
   CheckCircle2,
   Copy,
   Droplets,
+  FileJson,
+  Loader2,
   MapPin,
+  Pause,
+  Play,
   Radio,
   RotateCcw,
   ShieldAlert,
   Users,
+  X,
 } from "lucide-react";
-import { api } from "./api.js";
+import { api, downloadCaseAudit } from "./api.js";
+import { diffQueues } from "./scenarioDiff.js";
 import DhakaMap from "./components/DhakaMap.jsx";
 import MetricsChart from "./components/MetricsChart.jsx";
 import CasePanel from "./components/CasePanel.jsx";
 import ResilienceTab from "./components/ResilienceTab.jsx";
 import ObservabilityTab from "./components/ObservabilityTab.jsx";
 import FusionPipelineDiagram from "./components/FusionPipelineDiagram.jsx";
+import RoleEvidence from "./components/RoleEvidence.jsx";
+import ScenarioDiffStrip from "./components/ScenarioDiffStrip.jsx";
 
 const TABS = [
-  { id: "queue", label: "Priority Queue & Evidence" },
-  { id: "map", label: "Dhaka DMA Map" },
-  { id: "resilience", label: "Resilience & Chaos Lab" },
-  { id: "observability", label: "Observability & Load Test" },
+  { id: "queue", label: "Priority Queue & Evidence", Icon: Activity },
+  { id: "map", label: "Dhaka DMA Map", Icon: MapPin },
+  { id: "resilience", label: "Resilience & Chaos Lab", Icon: ShieldAlert },
+  { id: "observability", label: "Observability & Load Test", Icon: CheckCircle2 },
 ];
+const TAB_IDS = TABS.map((t) => t.id);
 
 const SCENARIOS = [
   { id: "A", label: "A: Billing Spike" },
@@ -35,8 +45,55 @@ const SCENARIOS = [
   { id: "E", label: "E: Case Closure" },
 ];
 
+// DMA to open after each replay so the inspector lands on the zone the scenario is about.
+const SCENARIO_FOCUS = { A: "DMA-JTR-002", B: "DMA-DHN-003", C: "DMA-GUL-014", E: "DMA-GUL-014", D: "DMA-MDP-007" };
+
+// Native focusgroup handles arrow keys on the tablist; older engines get the small fallback below.
+const HAS_FOCUSGROUP = Object.hasOwn(HTMLElement.prototype, "focusGroup");
+
+// Clipboard write with a last-resort fallback for plain-http LAN addresses, where navigator.clipboard is missing.
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const previousFocus = document.activeElement;
+    const field = Object.assign(document.createElement("textarea"), { value: text });
+    field.setAttribute("readonly", "");
+    field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+    document.body.append(field);
+    field.select();
+    try {
+      return document.execCommand("copy");
+    } finally {
+      field.remove();
+      previousFocus?.focus({ preventScroll: true });
+    }
+  }
+}
+
+// Screen reader announcement: ariaNotify where supported, otherwise the pre-rendered live region.
+function announce(text, isError, liveRegion) {
+  if (typeof document.ariaNotify === "function") {
+    try {
+      document.ariaNotify(text, { priority: isError ? "high" : "normal" });
+    } catch {
+      document.ariaNotify(text);
+    }
+    return;
+  }
+  if (!liveRegion) return;
+  liveRegion.textContent = "";
+  requestAnimationFrame(() => {
+    liveRegion.textContent = text;
+  });
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState("queue");
+  const [activeTab, setActiveTab] = useState(() => {
+    const fromHash = window.location.hash.slice(1);
+    return TAB_IDS.includes(fromHash) ? fromHash : "queue";
+  });
   const [operatorRole, setOperatorRole] = useState("control_room_coordinator");
   const [alertLang, setAlertLang] = useState("en");
 
@@ -52,39 +109,104 @@ export default function App() {
     db_read_only_snapshot: false,
   });
   const [obsData, setObsData] = useState(null);
+  const [loadError, setLoadError] = useState(null);
 
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState(null);
+  const busy = busyAction !== null;
   const [toast, setToast] = useState(null);
+  const [scenarioDiff, setScenarioDiff] = useState(null);
+  const [copyStatus, setCopyStatus] = useState(null);
+  const [motionPaused, setMotionPaused] = useState(false);
+
+  const toastRef = useRef(null);
+  const liveRef = useRef(null);
+  const toastTriggerRef = useRef(null);
+  const copyTimerRef = useRef(null);
+  const lastCopyMsgRef = useRef("");
 
   const notify = useCallback((msg, isError = false) => {
-    setToast({ msg, isError });
+    toastTriggerRef.current = document.activeElement;
+    setToast({ msg, isError, id: Date.now() });
+    announce(msg, isError, liveRef.current);
   }, []);
 
-  const refreshAll = useCallback(async (preferredDma = null) => {
+  // Show each new toast in the top layer (a manual popover never light-dismisses).
+  useEffect(() => {
+    const el = toastRef.current;
+    if (!toast || !el) return;
     try {
-      const [q, m, h, r, o] = await Promise.all([
-        api.getQueue(),
-        api.getMap(),
-        api.getHealth(),
-        api.getResilience(),
-        api.getObservability(),
-      ]);
-      setQueueData(q);
-      setMapData(m);
-      setHealth(h);
-      setResilienceState(r);
-      setObsData(o);
-
-      const targetDma = preferredDma || selectedDmaId || q.items?.[0]?.dma_id;
-      if (targetDma) {
-        setSelectedDmaId(targetDma);
-        const det = await api.getDmaDetail(targetDma);
-        setDmaDetail(det);
-      }
-    } catch (err) {
-      notify(`Backend sync warning: ${err.message}`, true);
+      el.showPopover?.();
+    } catch {
+      // Already open or popover unsupported: it still renders as a fixed element.
     }
-  }, [selectedDmaId, notify]);
+  }, [toast]);
+
+  // Confirmations close after 6s unless hovered or focused; errors stay until dismissed.
+  useEffect(() => {
+    if (!toast || toast.isError) return undefined;
+    let timer;
+    const tick = () => {
+      if (toastRef.current?.matches(":hover, :focus-within")) timer = setTimeout(tick, 1500);
+      else setToast(null);
+    };
+    timer = setTimeout(tick, 6000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const dismissToast = () => {
+    const hadFocus = toastRef.current?.contains(document.activeElement);
+    setToast(null);
+    if (hadFocus && toastTriggerRef.current?.isConnected) toastTriggerRef.current.focus({ preventScroll: true });
+  };
+
+  // Keep the open view in the URL so a refresh mid-demo returns to the same tab.
+  useEffect(() => {
+    window.history.replaceState(null, "", `#${activeTab}`);
+  }, [activeTab]);
+
+  // A typed or linked hash (#map, #observability) opens that tab without a reload.
+  useEffect(() => {
+    const onHash = () => {
+      const id = window.location.hash.slice(1);
+      if (TAB_IDS.includes(id)) setActiveTab(id);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
+
+  const refreshAll = useCallback(
+    async (preferredDma = null) => {
+      try {
+        const [q, m, h, r, o] = await Promise.all([
+          api.getQueue(),
+          api.getMap(),
+          api.getHealth(),
+          api.getResilience(),
+          api.getObservability(),
+        ]);
+        setQueueData(q);
+        setMapData(m);
+        setHealth(h);
+        setResilienceState(r);
+        setObsData(o);
+        setLoadError(null);
+
+        const targetDma = preferredDma || selectedDmaId || q.items?.[0]?.dma_id;
+        if (targetDma) {
+          setSelectedDmaId(targetDma);
+          setDmaDetail(await api.getDmaDetail(targetDma));
+        }
+        return q;
+      } catch (err) {
+        setLoadError(err.message);
+        notify(`Backend sync warning: ${err.message}`, true);
+        return null;
+      }
+    },
+    [selectedDmaId, notify]
+  );
 
   useEffect(() => {
     refreshAll();
@@ -93,58 +215,51 @@ export default function App() {
   const handleSelectDma = async (dmaId) => {
     setSelectedDmaId(dmaId);
     try {
-      const det = await api.getDmaDetail(dmaId);
-      setDmaDetail(det);
+      setDmaDetail(await api.getDmaDetail(dmaId));
     } catch (err) {
       notify(`Could not load details for ${dmaId}: ${err.message}`, true);
     }
   };
 
-  const handleReplay = async (scenarioId) => {
-    setBusy(true);
+  const openDmaInQueue = (dmaId) => {
+    handleSelectDma(dmaId);
+    setActiveTab("queue");
+  };
+
+  const handleReplay = async (sc) => {
+    const before = queueData?.items || [];
+    setBusyAction(sc.id);
     try {
-      if (queueData?.items) {
-        const snap = {};
-        queueData.items.forEach((it) => { snap[it.dma_id] = it.rank; });
-        setPrevRanks(snap);
-      }
-      const resetFirst = scenarioId !== "E";
-      const res = await api.replayScenario(scenarioId, resetFirst);
+      if (before.length) setPrevRanks(Object.fromEntries(before.map((it) => [it.dma_id, it.rank])));
+      const res = await api.replayScenario(sc.id, sc.id !== "E");
       notify(res.summary);
-      const focusDma =
-        scenarioId === "A"
-          ? "DMA-JTR-002"
-          : scenarioId === "B"
-          ? "DMA-DHN-003"
-          : scenarioId === "C" || scenarioId === "E"
-          ? "DMA-GUL-014"
-          : scenarioId === "D"
-          ? "DMA-MDP-007"
-          : res.queue?.items?.[0]?.dma_id;
-      await refreshAll(focusDma);
+      const q = await refreshAll(SCENARIO_FOCUS[sc.id] || res.queue?.items?.[0]?.dma_id);
+      if (q) setScenarioDiff({ label: `Scenario ${sc.label}`, changes: diffQueues(before, q.items) });
     } catch (err) {
       notify(`Scenario replay failed: ${err.message}`, true);
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   };
 
   const handleReset = async () => {
-    setBusy(true);
+    const before = queueData?.items || [];
+    setBusyAction("reset");
     try {
       setPrevRanks({});
       await api.resetBaseline();
       notify("Reset to clean Data_Pack baseline + 28-day extended synthetic history.");
-      await refreshAll("DMA-MDP-007");
+      const q = await refreshAll("DMA-MDP-007");
+      if (q) setScenarioDiff({ label: "Baseline reset", changes: diffQueues(before, q.items) });
     } catch (err) {
       notify(`Reset failed: ${err.message}`, true);
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   };
 
   const handleQuickInvalidTest = async () => {
-    setBusy(true);
+    setBusyAction("invalid");
     try {
       const res = await api.runInvalidIngestTest();
       notify(`Validated invalid_ingest.csv: ${res.rejected_rows}/${res.total_rows} malformed rows rejected & logged (0 accepted).`);
@@ -153,22 +268,51 @@ export default function App() {
     } catch (err) {
       notify(`Invalid ingest test error: ${err.message}`, true);
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
-  };
-
-  const copyAlert = (text) => {
-    navigator.clipboard?.writeText(text).then(() => notify("Alert text copied to clipboard."));
   };
 
   const selectedItem =
     queueData?.items?.find((it) => it.dma_id === selectedDmaId) || queueData?.items?.[0] || null;
 
+  const copyBrief = async () => {
+    if (!selectedItem) return;
+    const ok = await copyText(alertLang === "en" ? selectedItem.alert_en : selectedItem.alert_bn);
+    let msg = ok ? "Copied" : "Copy failed";
+    // A trailing no-break space makes a repeated message count as new, so VoiceOver reads it again.
+    if (msg === lastCopyMsgRef.current) msg += " ";
+    lastCopyMsgRef.current = msg;
+    clearTimeout(copyTimerRef.current);
+    setCopyStatus({ ok, msg });
+    copyTimerRef.current = setTimeout(() => setCopyStatus(null), 2000);
+  };
+
+  const exportActiveAudit = async () => {
+    const woId = selectedItem?.active_case_id;
+    if (!woId) return;
+    try {
+      notify(await downloadCaseAudit(woId));
+    } catch (err) {
+      notify(`Audit export failed for ${woId}: ${err.message}`, true);
+    }
+  };
+
+  // Roving focus fallback for engines without focusgroup: arrows move focus, Enter or Space selects.
+  const onTabKeyDown = (e) => {
+    if (HAS_FOCUSGROUP) return;
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')];
+    const i = tabs.indexOf(document.activeElement);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (i < 0 || next === undefined) return;
+    e.preventDefault();
+    tabs[(next + tabs.length) % tabs.length].focus();
+  };
+
   const availCrews = queueData?.crew_summary?.available_now || [];
   const activeScenarios = queueData?.active_scenarios || [];
 
   return (
-    <div>
+    <div data-motion={motionPaused ? "paused" : "playing"}>
       <a href="#main-content" className="skip-link visually-hidden">
         Skip to main content
       </a>
@@ -181,27 +325,19 @@ export default function App() {
             </span>
             <div>
               <h1>NRW Command</h1>
-              <div className="brand-sub">
-                Dhaka Utility Water Loss &amp; Leak Prioritization Workbench
-              </div>
+              <div className="brand-sub">Dhaka Utility Water Loss &amp; Leak Prioritization Workbench</div>
             </div>
           </div>
 
           <div className="status-cluster">
-            <span
-              className={`pill ${
-                queueData?.global_ingest_status === "ok" ? "pill-header-ok" : "pill-header-warn"
-              }`}
-            >
+            <span className={`pill ${queueData?.global_ingest_status === "ok" ? "pill-header-ok" : "pill-header-warn"}`}>
               <Radio size={12} aria-hidden="true" />
               INGEST: {(queueData?.global_ingest_status || "loading").toUpperCase()}
             </span>
 
-            {queueData?.fallback_ranker_active && (
-              <span className="pill pill-critical">FALLBACK RANKER ACTIVE</span>
-            )}
+            {queueData?.fallback_ranker_active && <span className="pill pill-critical">FALLBACK RANKER ACTIVE</span>}
 
-            <span className="pill pill-slate" style={{ background: "#1e293b", color: "#e2e8f0", borderColor: "#475569" }}>
+            <span className="pill pill-header-neutral">
               <Users size={12} aria-hidden="true" />
               Night Crews: {availCrews.length} Free ({availCrews.map((c) => c.crew_id).join(", ") || "None"}) |{" "}
               {(queueData?.crew_summary?.busy_now || []).length} Busy
@@ -212,16 +348,9 @@ export default function App() {
             </label>
             <select
               id="role-select"
+              className="role-select"
               value={operatorRole}
               onChange={(e) => setOperatorRole(e.target.value)}
-              style={{
-                background: "#1e293b",
-                color: "#f8fafc",
-                border: "1px solid #475569",
-                borderRadius: "6px",
-                padding: "4px 8px",
-                fontSize: "0.78rem",
-              }}
             >
               <option value="control_room_coordinator">View: Control Room Coordinator</option>
               <option value="crew_lead_night">View: Night Crew Lead</option>
@@ -230,11 +359,15 @@ export default function App() {
           </div>
         </div>
 
-        {/* One-Click Scenario Replay Strip */}
+        {/* One-click scenario replay strip */}
         <div className="scenario-bar" role="toolbar" aria-label="Scenario replay controls">
           <span className="scenario-label">Scenarios:</span>
-          <button type="button" className="btn btn-dark" onClick={handleReset} disabled={busy}>
-            <RotateCcw size={13} aria-hidden="true" />
+          <button type="button" className="btn btn-dark" onClick={handleReset} disabled={busy} aria-busy={busyAction === "reset"}>
+            {busyAction === "reset" ? (
+              <Loader2 size={13} className="spin" aria-hidden="true" />
+            ) : (
+              <RotateCcw size={13} aria-hidden="true" />
+            )}
             Baseline Reset
           </button>
           {SCENARIOS.map((sc) => {
@@ -247,66 +380,102 @@ export default function App() {
                 key={sc.id}
                 type="button"
                 className={`btn btn-dark ${isAct ? "active" : ""}`}
-                onClick={() => handleReplay(sc.id)}
+                aria-pressed={isAct}
+                aria-busy={busyAction === sc.id}
+                onClick={() => handleReplay(sc)}
                 disabled={busy}
               >
+                {busyAction === sc.id && <Loader2 size={13} className="spin" aria-hidden="true" />}
                 {sc.label}
               </button>
             );
           })}
-          <button type="button" className="btn btn-dark" onClick={handleQuickInvalidTest} disabled={busy}>
-            <ShieldAlert size={13} aria-hidden="true" />
+          <button
+            type="button"
+            className="btn btn-dark"
+            onClick={handleQuickInvalidTest}
+            disabled={busy}
+            aria-busy={busyAction === "invalid"}
+          >
+            {busyAction === "invalid" ? (
+              <Loader2 size={13} className="spin" aria-hidden="true" />
+            ) : (
+              <ShieldAlert size={13} aria-hidden="true" />
+            )}
             Test Invalid Ingest (6 Bad Rows)
           </button>
         </div>
       </header>
 
-      {/* Accessible Single-Row Tablist (modern-web-guidance: focusgroup + aria-selected + border indicator) */}
-      <div
-        className="tablist-bar"
-        role="tablist"
-        aria-label="Platform views"
-        {...{ focusgroup: "tablist nomemory" }}
-      >
-        {TABS.map((t) => {
-          const isSel = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              id={`tab-${t.id}`}
-              type="button"
-              role="tab"
-              aria-selected={isSel ? "true" : "false"}
-              {...(isSel ? { focusgroupstart: "" } : {})}
-              className="tab-btn"
-              onClick={() => setActiveTab(t.id)}
-            >
-              {t.id === "queue" && <Activity size={15} aria-hidden="true" />}
-              {t.id === "map" && <MapPin size={15} aria-hidden="true" />}
-              {t.id === "resilience" && <ShieldAlert size={15} aria-hidden="true" />}
-              {t.id === "observability" && <CheckCircle2 size={15} aria-hidden="true" />}
-              {t.label}
-            </button>
-          );
-        })}
+      <div className="tablist-bar">
+        <div
+          className="tablist"
+          role="tablist"
+          aria-label="Platform views"
+          onKeyDown={onTabKeyDown}
+          {...{ focusgroup: "tablist nomemory" }}
+        >
+          {TABS.map(({ id, label, Icon }) => {
+            const isSel = activeTab === id;
+            return (
+              <button
+                key={id}
+                id={`tab-${id}`}
+                type="button"
+                role="tab"
+                aria-selected={isSel ? "true" : "false"}
+                tabIndex={HAS_FOCUSGROUP ? undefined : isSel ? 0 : -1}
+                {...(isSel ? { focusgroupstart: "" } : {})}
+                className="tab-btn"
+                onClick={() => setActiveTab(id)}
+              >
+                <Icon size={15} aria-hidden="true" />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <button type="button" className="btn motion-toggle" onClick={() => setMotionPaused((p) => !p)}>
+          {motionPaused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+          {motionPaused ? "Play motion" : "Pause motion"}
+        </button>
       </div>
 
       <main id="main-content" tabIndex={-1} className="main-wrap">
-        {toast && (
-          <div
-            role={toast.isError ? "alert" : "status"}
-            aria-live={toast.isError ? "assertive" : "polite"}
-            className={toast.isError ? "banner-alert" : "banner-toast"}
-          >
-            <span>{toast.msg}</span>
-            <button type="button" className="btn" onClick={() => setToast(null)}>
-              Dismiss
-            </button>
-          </div>
-        )}
+        <ScenarioDiffStrip
+          diff={scenarioDiff}
+          selectedDmaId={selectedDmaId}
+          onSelect={openDmaInQueue}
+          onDismiss={() => setScenarioDiff(null)}
+        />
 
         {/* TAB 1: PRIORITY QUEUE & EVIDENCE */}
         <div role="tabpanel" aria-labelledby="tab-queue" hidden={activeTab !== "queue"}>
+          {!queueData && (
+            <div className="card empty-state">
+              {loadError ? (
+                <>
+                  <p>
+                    <strong>Cannot reach the NRW Command backend.</strong>
+                  </p>
+                  <p className="small-muted">
+                    The request failed with <code>{loadError}</code>. Check that the backend is running on port 8000, then
+                    retry.
+                  </p>
+                  <button type="button" className="btn btn-primary" onClick={() => refreshAll()}>
+                    <RotateCcw size={13} aria-hidden="true" />
+                    Retry connection
+                  </button>
+                </>
+              ) : (
+                <p className="small-muted" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                  <Loader2 size={14} className="spin" aria-hidden="true" />
+                  Loading the ranked DMA queue...
+                </p>
+              )}
+            </div>
+          )}
+
           {queueData && (
             <div className="split-grid">
               {/* LEFT: RANKED QUEUE */}
@@ -326,6 +495,7 @@ export default function App() {
                         <button
                           type="button"
                           className={`queue-item-btn band-${item.priority_band} ${isSel ? "selected" : ""}`}
+                          aria-current={isSel ? "true" : undefined}
                           onClick={() => handleSelectDma(item.dma_id)}
                         >
                           <div className="queue-top">
@@ -348,9 +518,7 @@ export default function App() {
                             </div>
                             <div style={{ textAlign: "right", flexShrink: 0 }}>
                               <div className="score-big">{item.priority_score}</div>
-                              <span className={`pill pill-${item.priority_band}`}>
-                                {item.priority_band}
-                              </span>
+                              <span className={`pill pill-${item.priority_band}`}>{item.priority_band}</span>
                             </div>
                           </div>
 
@@ -372,23 +540,22 @@ export default function App() {
                                 {item.sensor_status.toUpperCase()} ({item.staleness_minutes}m)
                               </span>
                             )}
-                            {item.conflict_detected && (
-                              <span className="pill pill-high">SIGNAL CONFLICT</span>
-                            )}
-                            {item.review_required && (
-                              <span className="pill pill-critical">REVIEW REQUIRED</span>
-                            )}
+                            {item.conflict_detected && <span className="pill pill-high">SIGNAL CONFLICT</span>}
+                            {item.review_required && <span className="pill pill-critical">REVIEW REQUIRED</span>}
                           </div>
 
                           <div className="small-muted" style={{ marginTop: "6px" }}>
-                            <strong>Crew:</strong> {item.crew_allocation.slot_label} |{" "}
-                            <strong>NRW:</strong> {item.nrw_band_kl_day}
+                            <strong>Crew:</strong> {item.crew_allocation.slot_label} | <strong>NRW:</strong>{" "}
+                            {item.nrw_band_kl_day}
                             {item.active_case_id && (
-                              <> | <strong>Case:</strong> {item.active_case_id} ({item.active_case_status})</>
+                              <>
+                                {" "}
+                                | <strong>Case:</strong> {item.active_case_id} ({item.active_case_status})
+                              </>
                             )}
                           </div>
 
-                          {/* Explicit 4-Role Factor Breakdown Bars */}
+                          {/* 4-role factor breakdown bars */}
                           <div className="factor-bars">
                             {item.ranking_factors.map((f, i) => (
                               <div key={i} className="factor-mini">
@@ -397,10 +564,7 @@ export default function App() {
                                   <strong>+{f.contribution}</strong>
                                 </div>
                                 <div className="bar-track">
-                                  <div
-                                    className="bar-fill"
-                                    style={{ width: `${Math.min(100, (f.contribution / 35) * 100)}%` }}
-                                  />
+                                  <div className="bar-fill" style={{ width: `${Math.min(100, (f.contribution / 35) * 100)}%` }} />
                                 </div>
                               </div>
                             ))}
@@ -412,9 +576,9 @@ export default function App() {
                 </ul>
               </div>
 
-              {/* RIGHT: DEEP INSPECTOR, BILINGUAL ALERT & CASE WORKFLOW */}
+              {/* RIGHT: INSPECTOR, BILINGUAL BRIEF & CASE WORKFLOW */}
               {selectedItem && (
-                <div className="card">
+                <div className="card inspector">
                   <div className="card-title">
                     <span>
                       Case Inspector: {selectedItem.dma_id} ({selectedItem.dma_name})
@@ -423,54 +587,65 @@ export default function App() {
                       <button
                         type="button"
                         className={`btn ${alertLang === "en" ? "btn-primary" : ""}`}
+                        aria-pressed={alertLang === "en"}
                         onClick={() => setAlertLang("en")}
                       >
                         English Brief
                       </button>
                       <button
                         type="button"
+                        lang="bn"
                         className={`btn ${alertLang === "bn" ? "btn-primary" : ""}`}
+                        aria-pressed={alertLang === "bn"}
                         onClick={() => setAlertLang("bn")}
                       >
                         বাংলা অ্যালার্ট
                       </button>
-                      <button
-                        type="button"
-                        className="btn"
-                        onClick={() => copyAlert(alertLang === "en" ? selectedItem.alert_en : selectedItem.alert_bn)}
-                        aria-label="Copy operational alert"
-                      >
-                        <Copy size={13} aria-hidden="true" />
-                      </button>
+                      <span className="copy-wrap">
+                        <button type="button" className="btn" onClick={copyBrief}>
+                          {copyStatus?.ok ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                          Copy brief
+                        </button>
+                        <span role="status" className={`copy-status ${copyStatus && !copyStatus.ok ? "failed" : ""}`}>
+                          {copyStatus?.msg || ""}
+                        </span>
+                      </span>
+                      {selectedItem.active_case_id && (
+                        <button type="button" className="btn" onClick={exportActiveAudit}>
+                          <FileJson size={13} aria-hidden="true" />
+                          Audit JSON ({selectedItem.active_case_id})
+                        </button>
+                      )}
                     </div>
                   </div>
 
-                  {/* Live 4-Role -> Fusion Policy Signal Flow Visual */}
-                  <FusionPipelineDiagram
-                    item={selectedItem}
-                    fallbackActive={Boolean(queueData?.fallback_ranker_active)}
-                  />
+                  {/* Live 4-role to fusion policy signal flow */}
+                  <FusionPipelineDiagram item={selectedItem} fallbackActive={Boolean(queueData?.fallback_ranker_active)} />
 
-                  {/* Unresolved Ambiguous Location Queue (if any) */}
+                  {/* Unresolved ambiguous locations (flagged, never guessed) */}
                   {queueData?.unresolved_reports?.length > 0 && (
-                    <div className="banner-toast" style={{ marginBottom: "10px", background: "#fef4df", borderColor: "#f2ca7d", color: "#7a4900" }}>
+                    <div
+                      className="banner-toast"
+                      style={{ marginBottom: "10px", background: "#fef4df", borderColor: "#f2ca7d", color: "#7a4900" }}
+                    >
                       <span>
-                        <strong>{queueData.unresolved_reports.length} ambiguous report(s) flagged for location review</strong> (not guessed):{" "}
-                        {queueData.unresolved_reports.map((u) => `${u.report_id} ("${u.landmark || u.text.slice(0, 24)}")`).join(", ")}
+                        <strong>{queueData.unresolved_reports.length} ambiguous report(s) flagged for location review</strong>{" "}
+                        (not guessed):{" "}
+                        {queueData.unresolved_reports
+                          .map((u) => `${u.report_id} ("${u.landmark || u.text.slice(0, 24)}")`)
+                          .join(", ")}
                       </span>
                     </div>
                   )}
 
-                  {/* Conflict / Degraded Alert Banner */}
+                  {/* Conflict / degraded disclosure */}
                   {(selectedItem.conflict_detected || selectedItem.degraded_mode) && (
                     <div className="banner-alert" style={{ marginBottom: "10px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 700 }}>
                         <AlertTriangle size={15} aria-hidden="true" />
                         Fusion Policy Caveat &amp; Uncertainty Disclosure
                       </div>
-                      {selectedItem.conflict_summary && (
-                        <p style={{ margin: "4px 0 0" }}>{selectedItem.conflict_summary}</p>
-                      )}
+                      {selectedItem.conflict_summary && <p style={{ margin: "4px 0 0" }}>{selectedItem.conflict_summary}</p>}
                       {selectedItem.caveats.map((c, idx) => (
                         <p key={idx} style={{ margin: "4px 0 0" }}>
                           &bull; {c}
@@ -479,32 +654,15 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Grounded Bilingual Operational Alert */}
-                  <div
-                    className={`alert-box ${alertLang === "bn" ? "bn" : ""}`}
-                    lang={alertLang === "bn" ? "bn" : "en"}
-                  >
+                  {/* Grounded bilingual operational brief */}
+                  <div className={`alert-box ${alertLang === "bn" ? "bn" : ""}`} lang={alertLang === "bn" ? "bn" : "en"}>
                     {alertLang === "en" ? selectedItem.alert_en : selectedItem.alert_bn}
                   </div>
 
-                  {/* 4 Distinct Intelligence Roles Breakdown */}
-                  <div className="roles-grid">
-                    {Object.entries(selectedItem.role_scores).map(([roleKey, rData]) => (
-                      <div key={roleKey} className={`role-box ${rData.available ? "" : "down"}`}>
-                        <div className="queue-top">
-                          <strong style={{ fontSize: "0.82rem" }}>{roleKey}</strong>
-                          <span className={`pill ${rData.available ? "pill-medium" : "pill-critical"}`}>
-                            {rData.available ? `${rData.score} / 100` : "DOWN"}
-                          </span>
-                        </div>
-                        <p className="small-muted" style={{ margin: "5px 0 0" }}>
-                          {rData.summary}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+                  {/* Per-role model evidence */}
+                  <RoleEvidence item={selectedItem} />
 
-                  {/* Alternatives Considered & Human Boundary */}
+                  {/* Alternatives considered & human boundary */}
                   <div
                     className="section-gap"
                     style={{
@@ -530,7 +688,7 @@ export default function App() {
                     </ul>
                   </div>
 
-                  {/* 28-Day Extended Baseline + Observed Night Flow Chart */}
+                  {/* 28-day baseline + observed night flow */}
                   {dmaDetail?.metrics_history && (
                     <div className="section-gap">
                       <h3 style={{ fontSize: "0.88rem", margin: "0 0 6px" }}>
@@ -540,7 +698,7 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Deduplicated Citizen Reports Table */}
+                  {/* Deduplicated citizen reports */}
                   {dmaDetail?.citizen_reports && dmaDetail.citizen_reports.length > 0 && (
                     <div className="section-gap">
                       <div
@@ -567,7 +725,9 @@ export default function App() {
                               <tr key={rep.report_id}>
                                 <td>
                                   <strong>{rep.report_id}</strong>
-                                  <div className="small-muted">{rep.channel} | {rep.detected_language}</div>
+                                  <div className="small-muted">
+                                    {rep.channel} | {rep.detected_language}
+                                  </div>
                                 </td>
                                 <td lang={rep.detected_language === "bn" ? "bn" : "en"}>
                                   {rep.text}
@@ -590,7 +750,7 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Case Workflow & Audit Trail */}
+                  {/* Case workflow & audit trail */}
                   <CasePanel
                     dmaId={selectedItem.dma_id}
                     workOrders={dmaDetail?.work_orders || []}
@@ -608,11 +768,10 @@ export default function App() {
         <div role="tabpanel" aria-labelledby="tab-map" hidden={activeTab !== "map"}>
           <DhakaMap
             mapData={mapData}
+            queue={queueData}
             selectedDmaId={selectedDmaId}
-            onSelectDma={(id) => {
-              handleSelectDma(id);
-              setActiveTab("queue");
-            }}
+            motionPaused={motionPaused}
+            onSelectDma={openDmaInQueue}
           />
         </div>
 
@@ -631,6 +790,21 @@ export default function App() {
           <ObservabilityTab obsData={obsData} onRefresh={() => refreshAll(selectedDmaId)} />
         </div>
       </main>
+
+      {/* Notifications: one named region; the live region is the fallback when ariaNotify is unavailable */}
+      <div role="region" aria-label="Notifications">
+        <p className="visually-hidden">Screen reader announcements</p>
+        <div ref={liveRef} aria-live="polite" className="visually-hidden" />
+        {toast && (
+          <div key={toast.id} ref={toastRef} popover="manual" className={`toast ${toast.isError ? "toast-error" : ""}`}>
+            {toast.isError ? <AlertTriangle size={16} aria-hidden="true" /> : <CheckCircle2 size={16} aria-hidden="true" />}
+            <span>{toast.msg}</span>
+            <button type="button" className="toast-close" onClick={dismissToast} aria-label="Dismiss notification">
+              <X size={14} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

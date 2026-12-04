@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Download, CheckCircle2, AlertTriangle, PlusCircle } from "lucide-react";
-import { api } from "../api.js";
+import { api, downloadCaseAudit } from "../api.js";
 
 const ROLES = [
   "crew_lead_night",
@@ -61,15 +61,7 @@ export default function CasePanel({ dmaId, workOrders, operatorRole, onRefresh, 
 
   const handleExportAudit = async (woId) => {
     try {
-      const data = await api.getCaseAudit(woId);
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${woId}_audit.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      onNotify(`Exported immutable audit trail for ${woId}.`);
+      onNotify(await downloadCaseAudit(woId));
     } catch (err) {
       onNotify(`Export failed: ${err.message}`, true);
     }

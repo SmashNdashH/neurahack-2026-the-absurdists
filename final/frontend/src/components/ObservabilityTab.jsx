@@ -1,6 +1,49 @@
 import React, { useEffect, useState } from "react";
-import { RefreshCw, Cpu, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowUp, RefreshCw, Cpu, ShieldCheck } from "lucide-react";
 import { api } from "../api.js";
+
+// Diverging bars: each role's largest single-DMA score swing when that role is removed.
+function AblationChart({ roles }) {
+  const scale = Math.max(10, ...roles.map((r) => Math.abs(r.top_affected_score_shift)));
+  return (
+    <div>
+      <ul className="abl-chart">
+        {roles.map((r) => {
+          const v = r.top_affected_score_shift;
+          const width = `${(Math.abs(v) / scale) * 50}%`;
+          return (
+            <li key={r.role_key} className="abl-row">
+              <div className="abl-name">
+                {r.role_label}
+                <span>{Math.round(r.configured_weight * 100)}% weight</span>
+              </div>
+              <div className="abl-track" aria-hidden="true">
+                <span className={`abl-bar ${v < 0 ? "neg" : "pos"}`} style={{ width }} />
+              </div>
+              <div className="abl-val">
+                {v < 0 ? <ArrowDown size={14} aria-hidden="true" /> : <ArrowUp size={14} aria-hidden="true" />}
+                {v > 0 ? "+" : ""}
+                {v}
+              </div>
+              <div className="abl-meta">
+                {r.top_affected_dma} moves most. Mean shift {r.mean_abs_score_delta} pts across DMAs, {r.rank_changes_count} rank
+                {r.rank_changes_count === 1 ? " change" : " changes"}, Kendall tau {Number(r.kendall_tau_vs_full).toFixed(3)}.
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="abl-axis" aria-hidden="true">
+        <span />
+        <span>
+          <span>Score falls without role</span>
+          <span>Score rises</span>
+        </span>
+        <span />
+      </div>
+    </div>
+  );
+}
 
 export default function ObservabilityTab({ obsData, onRefresh }) {
   const [promText, setPromText] = useState("");
@@ -84,36 +127,10 @@ export default function ObservabilityTab({ obsData, onRefresh }) {
                     {ablation?.all_roles_meaningful ? "ALL 4 ROLES DRIVE RANK" : "CHECK ABLATION"}
                   </span>
                 </div>
-                <div className="table-wrapper" tabIndex={0} role="region" aria-label="Role ablation sensitivity proof">
-                  <table className="data-table">
-                    <caption>Priority score &amp; rank impact when each intelligence role is ablated</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Role Ablated</th>
-                        <th scope="col">Weight</th>
-                        <th scope="col">Mean Shift</th>
-                        <th scope="col">Max Swing (DMA)</th>
-                        <th scope="col">Rank Moves</th>
-                        <th scope="col">Kendall Tau</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(ablation?.roles || []).map((r) => (
-                        <tr key={r.role_key}>
-                          <td><strong>{r.role_label}</strong></td>
-                          <td>{Math.round(r.configured_weight * 100)}%</td>
-                          <td>{r.mean_abs_score_delta} pts</td>
-                          <td>
-                            <code>{r.top_affected_dma}</code> ({r.top_affected_score_shift > 0 ? "+" : ""}
-                            {r.top_affected_score_shift})
-                          </td>
-                          <td>{r.rank_changes_count}</td>
-                          <td>{r.kendall_tau_vs_full}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <p className="small-muted" style={{ margin: "0 0 10px" }}>
+                  Largest single-DMA priority score swing when each role is removed and the rest are re-fused.
+                </p>
+                <AblationChart roles={ablation?.roles || []} />
               </div>
 
               {/* Right: Offline Holdout + Starter F1 + MILP Crew Solver */}
@@ -122,15 +139,17 @@ export default function ObservabilityTab({ obsData, onRefresh }) {
                   <h3 style={{ fontSize: "0.86rem", margin: 0 }}>
                     Strictly Offline Classification Metrics (Zero Label Leakage)
                   </h3>
-                  <span className="pill pill-low">
-                    <ShieldCheck size={11} aria-hidden="true" style={{ marginRight: "3px" }} />
-                    Acc {(offline.accuracy * 100).toFixed(0)}% | Holdout {offline.all_holdout_passed ? "2/2 PASS" : "FAIL"}
-                  </span>
+                  {offline && (
+                    <span className="pill pill-low">
+                      <ShieldCheck size={11} aria-hidden="true" style={{ marginRight: "3px" }} />
+                      Acc {(offline.accuracy * 100).toFixed(0)}% | Holdout {offline.all_holdout_passed ? "2/2 PASS" : "FAIL"}
+                    </span>
+                  )}
                 </div>
                 <div className="table-wrapper" tabIndex={0} role="region" aria-label="Offline classification metrics">
                   <table className="data-table">
                     <caption>
-                      {offline.starter_rows_evaluated} causal starter + {offline.holdout_rows_evaluated} holdout rows
+                      {offline?.starter_rows_evaluated ?? 0} causal starter + {offline?.holdout_rows_evaluated ?? 0} holdout rows
                     </caption>
                     <thead>
                       <tr>
