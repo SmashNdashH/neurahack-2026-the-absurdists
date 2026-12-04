@@ -195,6 +195,7 @@ async def health_check() -> Dict[str, Any]:
         "version": APP_VERSION,
         "policy_version": POLICY_VERSION,
         "model_version": MODEL_VERSION,
+        "fusion_method": "jev_structured_local_policy",
         "active_scenarios": get_active_scenarios(db_path=DB_PATH),
         "global_ingest_status": global_ingest,
         "fallback_ranker_active": model_down,
@@ -209,6 +210,7 @@ async def prometheus_metrics() -> str:
 
 
 @app.get("/api/queue")
+@app.get("/api/prioritize")
 async def get_priority_queue(fresh: bool = False) -> Dict[str, Any]:
     return compute_fused_queue(db_path=DB_PATH, force_fresh=fresh)
 

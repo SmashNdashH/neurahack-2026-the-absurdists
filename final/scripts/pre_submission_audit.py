@@ -154,7 +154,7 @@ def check_stray_packaging_files() -> Tuple[bool, str]:
 
 def check_live_api(base_url: str) -> List[Tuple[str, bool, str]]:
     out: List[Tuple[str, bool, str]] = []
-    with httpx.Client(base_url=base_url.rstrip("/"), timeout=20.0) as c:
+    with httpx.Client(base_url=base_url.rstrip("/"), timeout=20.0, trust_env=False) as c:
         # Reset resilience faults and baseline first so health check evaluates a clean known baseline
         c.post("/api/resilience", json={"model_service_down": False, "disabled_roles": [], "db_read_only_snapshot": False})
         c.post("/api/scenarios/reset")

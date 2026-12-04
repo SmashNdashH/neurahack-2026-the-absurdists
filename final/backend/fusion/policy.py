@@ -420,6 +420,7 @@ def compute_fused_queue(
                 "degraded_mode": degraded_mode,
                 "sensor_status": sensor_status,
                 "sensor_last_live_at": sensor_last_live,
+                "rank_frozen_at": sensor_last_live if (degraded_mode and sensor_status in ("stale", "offline")) else None,
                 "staleness_minutes": staleness_min,
                 "last_observation_ts": latest_obs_ts,
                 "overlay_ts": overlay_ts,
@@ -457,6 +458,8 @@ def compute_fused_queue(
         item["pattern_label"] = exp["pattern_label"]
         item["alert_en"] = exp["alert_en"]
         item["alert_bn"] = exp["alert_bn"]
+        item["sop_reference"] = exp["sop_reference"]
+        item["self_healing_audit"] = exp["self_healing_audit"]
         item["alternatives_considered"] = exp["alternatives_considered"]
         item["human_decision_required"] = exp["human_decision_required"]
 
@@ -481,6 +484,7 @@ def compute_fused_queue(
         "generated_at": as_of_ts,
         "policy_version": POLICY_VERSION,
         "model_version": MODEL_VERSION,
+        "fusion_method": "jev_structured_local_policy",
         "global_ingest_status": "degraded" if (global_ingest_status != "ok" or degraded_count > 0 or use_fallback or disabled_roles) else "ok",
         "active_scenarios": active_scenarios,
         "fallback_ranker_active": use_fallback,

@@ -455,6 +455,41 @@ class TestNRWCommandPlatform(unittest.TestCase):
         self.assertEqual(audit["case"]["status"], "closed")
         self.client.post("/api/scenarios/reset")
 
+    def test_17_self_healing_explainer_sop_and_rank_frozen(self):
+        from backend.intelligence.explainer import verify_and_self_heal_advisory
+
+        self.client.post("/api/scenarios/reset")
+        # Verify /api/prioritize alias + SOP grounding + clean self-healing audit on baseline
+        p = self.client.get("/api/prioritize")
+        self.assertEqual(p.status_code, 200)
+        q = p.json()
+        self.assertEqual(q["fusion_method"], "jev_structured_local_policy")
+        gul = next(it for it in q["items"] if it["dma_id"] == "DMA-GUL-014")
+        self.assertEqual(gul["sop_reference"]["sop_id"], "SOP-NRW-04")
+        self.assertTrue(gul["self_healing_audit"]["verified"])
+        self.assertEqual(gul["self_healing_audit"]["repairs_applied"], 0)
+        self.assertIsNone(gul["rank_frozen_at"])
+
+        # Replay Scenario C and verify rank_frozen_at ("2025-12-01T14:32:00Z" -> 14:32 UTC)
+        rc = self.client.post("/api/scenarios/C/replay", json={"reset_first": True}).json()
+        gul_c = next(it for it in rc["queue"]["items"] if it["dma_id"] == "DMA-GUL-014")
+        self.assertEqual(gul_c["rank_frozen_at"], "2025-12-01T14:32:00Z")
+        self.assertIn("rank frozen 14:32 UTC", gul_c["alert_en"])
+
+        # Adversarial fault injection into self-healing verifier: drifted metric + banned theft claim + stale high-confidence
+        corrupted_en = "Illegal use proven with high confidence."
+        corrupted_bn = "এলাকায় চুরি প্রমাণিত এবং আস্থা উচ্চ।"
+        healed_en, healed_bn, heal_audit = verify_and_self_heal_advisory(
+            corrupted_en, corrupted_bn, gul_c, gul_c["sop_reference"]
+        )
+        self.assertGreaterEqual(heal_audit["repairs_applied"], 5)
+        self.assertNotIn("Illegal use proven", healed_en)
+        self.assertNotIn("high confidence", healed_en.lower())
+        self.assertIn("rank frozen 14:32 UTC", healed_en)
+        self.assertNotIn("চুরি প্রমাণিত", healed_bn)
+        self.assertNotIn("আস্থা উচ্চ", healed_bn)
+        self.client.post("/api/scenarios/reset")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
