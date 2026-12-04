@@ -1,15 +1,15 @@
-# Secrets and environment files
+# Secrets and environment files (NEVER commit)
 .env
 **/.env
 *.token
 *.key
 
-# Local working notes, handoffs, emails, and results sheets
-**/HANDOFF*.md
-*Top_35_Teams_Preliminary_Results*.pdf
+# Personal emails, raw organizer zips, and duplicate local skill mirror
 *.eml
-Hackathon_Winners_Context.md
-neurahack_2026_final_winning_playbook.md
+*Top_35_Teams_Preliminary_Results*.pdf
+.puku-cli/
+NeuraHack 2026 - AI Hackathon Final/
+preliminary/HANDOFF.md
 
 # Python and Jupyter artifacts
 __pycache__/
@@ -26,11 +26,10 @@ Thumbs.db
 .vscode/
 **/__MACOSX/
 
-# Final build artifacts, SQLite runtime files, and raw downloaded archive
+# Build caches and runtime SQLite files
 node_modules/
 **/node_modules/
 final/frontend/dist/
 *.db
 *.db-wal
 *.db-shm
-NeuraHack 2026 - AI Hackathon Final/
